@@ -4,7 +4,7 @@ import { z } from "zod";
 import { Alert, AuthShell, SubmitButton, TextField } from "~/components/form";
 import { type FormResult, text } from "~/lib/forms";
 import { clientIp, HOUR, withinLimits } from "~/lib/rate-limit.server";
-import { assertSameOrigin } from "~/lib/security.server";
+import { assertSameOrigin, publicUrl } from "~/lib/security.server";
 import { createSupabase } from "~/lib/supabase.server";
 import type { Route } from "./+types/mot-de-passe-oublie";
 
@@ -24,7 +24,7 @@ export async function action({ request }: Route.ActionArgs) {
   const ip = clientIp(request);
   if (withinLimits([[`reset:email:${parsed.data.email}`, 3, HOUR], [ip && `reset:ip:${ip}`, 10, HOUR]])) {
     const { supabase } = createSupabase(request);
-    const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email);
+    const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, { redirectTo: publicUrl(request) });
     if (error && error.status !== 429) console.error("Échec de l'envoi du lien :", error.code, error.message);
   }
 
