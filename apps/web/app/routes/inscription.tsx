@@ -5,7 +5,7 @@ import { Alert, AuthShell, ChipGroup, PasswordField, RadioGroup, SubmitButton, T
 import { type FormResult, list, text } from "~/lib/forms";
 import { isPasswordPwned } from "~/lib/pwned.server";
 import { clientIp, HOUR, withinLimits } from "~/lib/rate-limit.server";
-import { assertSameOrigin } from "~/lib/security.server";
+import { assertSameOrigin, publicUrl } from "~/lib/security.server";
 import { createSupabase, getUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/inscription";
 
@@ -71,6 +71,8 @@ export async function action({ request }: Route.ActionArgs) {
     email: input.email,
     password: input.password,
     options: {
+      // Adresse du lien de l'e-mail : PUBLIC_URL si elle est définie, sinon celle utilisée pour s'inscrire.
+      emailRedirectTo: publicUrl(request),
       // Lues par le déclencheur `handle_new_user` pour créer le profil.
       data: {
         first_name: input.firstName,

@@ -2,7 +2,14 @@ project_id = "ensemble"
 
 [auth]
 site_url = "http://localhost:5173"
-additional_redirect_urls = ["http://localhost:5173/**", "http://127.0.0.1:5173/**"]
+# Adresses vers lesquelles les liens des e-mails peuvent pointer : ce PC et les appareils du réseau local.
+# Cette liste empêche qu'un lien soit détourné vers un site tiers.
+additional_redirect_urls = [
+  "http://localhost:5173", "http://localhost:5173/**",
+  "http://127.0.0.1:5173", "http://127.0.0.1:5173/**",
+  "http://192.168.*.*:5173", "http://192.168.*.*:5173/**",
+  "http://10.*.*.*:5173", "http://10.*.*.*:5173/**",
+]
 # Jeton d'accès court, renouvelé par un jeton de rafraîchissement à usage unique (rotation).
 jwt_expiry = 3600
 enable_refresh_token_rotation = true

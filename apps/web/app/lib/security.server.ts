@@ -4,6 +4,14 @@ export function appOrigin(request: Request): string {
 }
 
 /**
+ * Adresse utilisée dans les liens envoyés par e-mail (confirmation, mot de passe oublié).
+ * PUBLIC_URL permet de la fixer, pour qu'un lien fonctionne sur tous les appareils (ex. http://192.168.1.25:5173).
+ */
+export function publicUrl(request: Request): string {
+  return (process.env.PUBLIC_URL ?? appOrigin(request)).replace(/\/+$/, "");
+}
+
+/**
  * Protection CSRF : refuse toute requête de modification qui ne vient pas d'une page du site.
  * Complète les cookies SameSite=Lax.
  */
