@@ -25,7 +25,13 @@ Le site s'ouvre sur http://localhost:5173.
 
 Le site a besoin de la base pour fonctionner : sans elle, chaque page affiche une erreur.
 
-Les e-mails envoyés en local (confirmation d'inscription, mot de passe oublié) n'arrivent pas dans une vraie boîte : ils sont visibles sur http://127.0.0.1:54324.
+Les e-mails (confirmation d'inscription, mot de passe oublié) sont réellement envoyés via Gmail. Avant `pnpm db:start` :
+
+1. Activez la validation en deux étapes sur votre compte Google.
+2. Créez un mot de passe d'application sur https://myaccount.google.com/apppasswords.
+3. Renseignez `SMTP_USER` (votre adresse Gmail) et `SMTP_PASS` (le mot de passe d'application) dans le fichier `.env` à la racine du projet.
+
+Après toute modification de ce fichier ou de `supabase/config.toml`, relancez la base : `pnpm db:stop` puis `pnpm db:start`.
 
 Les migrations sont dans `supabase/migrations`, et `pnpm db:reset` les rejoue depuis une base vide.
 

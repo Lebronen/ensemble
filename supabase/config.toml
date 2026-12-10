@@ -12,6 +12,10 @@ enable_anonymous_sign_ins = false
 # Les règles de composition (majuscule, chiffre, symbole) sont vérifiées par le site.
 minimum_password_length = 10
 
+[auth.rate_limit]
+# Nombre d'e-mails envoyés par heure (s'applique avec un serveur SMTP réel).
+email_sent = 30
+
 [auth.email]
 enable_signup = true
 # Le compte n'est utilisable qu'après confirmation de l'adresse e-mail.
@@ -21,6 +25,16 @@ double_confirm_changes = true
 # Changer de mot de passe exige une connexion récente.
 secure_password_change = true
 max_frequency = "60s"
+
+# Envoi réel des e-mails via Gmail. Identifiants dans le fichier .env à la racine du projet (voir .env.example).
+[auth.email.smtp]
+enabled = true
+host = "smtp.gmail.com"
+port = 587
+user = "env(SMTP_USER)"
+pass = "env(SMTP_PASS)"
+admin_email = "env(SMTP_USER)"
+sender_name = "Ensemble"
 
 [auth.email.template.confirmation]
 subject = "Confirmez votre adresse e-mail"
