@@ -92,6 +92,10 @@ export async function action({ request }: Route.ActionArgs) {
     if (error.status === 429) {
       return data<FormResult<Values>>({ formError: "Trop de tentatives. Réessayez dans quelques minutes.", values }, { status: 429 });
     }
+    if (error.name === "AuthRetryableFetchError") {
+      console.error("Base Supabase injoignable : vérifiez que Docker Desktop tourne et lancez « pnpm db:start ».");
+      return data<FormResult<Values>>({ formError: "Le service est momentanément indisponible. Réessayez dans quelques instants.", values }, { status: 503 });
+    }
     console.error("Échec de l'inscription :", error.code, error.message);
     return data<FormResult<Values>>({ formError: "L'inscription n'a pas pu aboutir. Réessayez plus tard.", values }, { status: 500 });
   }
