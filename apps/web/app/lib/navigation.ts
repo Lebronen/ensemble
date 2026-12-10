@@ -1,6 +1,7 @@
-import { CalendarDays, Compass, Home, type LucideIcon, Megaphone, Store } from "lucide-react";
+import { CalendarDays, Compass, Home, LogIn, LogOut, type LucideIcon, Megaphone, Store, User, UserPlus } from "lucide-react";
 
-export type NavItem = { to: string; label: string; icon: LucideIcon };
+/** `to` : lien de navigation. `post` : action envoyée en POST (ex. déconnexion). */
+export type NavItem = { label: string; icon: LucideIcon } & ({ to: string; post?: never } | { post: string; to?: never });
 
 /** Source unique : alimente à la fois la barre latérale et la palette de commandes. */
 export const navItems: NavItem[] = [
@@ -10,3 +11,15 @@ export const navItems: NavItem[] = [
   { to: "/evenements", label: "Concerts et événements", icon: CalendarDays },
   { to: "/lieux", label: "Conservatoires et magasins", icon: Store },
 ];
+
+export function accountItems(signedIn: boolean): NavItem[] {
+  return signedIn
+    ? [
+        { to: "/mon-profil", label: "Mon profil", icon: User },
+        { post: "/deconnexion", label: "Se déconnecter", icon: LogOut },
+      ]
+    : [
+        { to: "/connexion", label: "Se connecter", icon: LogIn },
+        { to: "/inscription", label: "Créer un compte", icon: UserPlus },
+      ];
+}

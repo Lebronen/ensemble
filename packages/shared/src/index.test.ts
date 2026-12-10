@@ -1,18 +1,62 @@
 import { expect, test } from "vitest";
-import { profileSchema } from "./index";
+import { resetPasswordSchema, signInSchema, signUpSchema } from "./index";
 
 const valid = {
-  displayName: "Les Fauves",
-  kind: "band",
-  instruments: ["batterie"],
-  genres: ["rock"],
-  city: "Paris",
+  firstName: "Léa",
+  lastName: "N'Diaye-Martin",
+  email: "  Lea.Martin@Example.fr ",
+  password: "Violon&Piano7",
+  passwordConfirm: "Violon&Piano7",
+  instruments: ["violon", "alto"],
+  lookingFor: ["piano"],
+  inBand: false,
+  bio: "Je cherche un pianiste pour de la musique de chambre.",
 };
 
-test("accepte un profil valide", () => {
-  expect(profileSchema.safeParse(valid).success).toBe(true);
+test("accepte une inscription valide et normalise l'e-mail", () => {
+  const result = signUpSchema.safeParse(valid);
+  expect(result.success).toBe(true);
+  expect(result.data?.email).toBe("lea.martin@example.fr");
 });
 
-test("refuse un nom trop court", () => {
-  expect(profileSchema.safeParse({ ...valid, displayName: "A" }).success).toBe(false);
+const withPassword = (password: string) => ({ ...valid, password, passwordConfirm: password });
+
+test("refuse un mot de passe de moins de 10 caractères", () => {
+  expect(signUpSchema.safeParse(withPassword("Court7!")).success).toBe(false);
+});
+
+test("exige une majuscule, un chiffre et un caractère spécial", () => {
+  expect(signUpSchema.safeParse(withPassword("violon&piano7")).success).toBe(false);
+  expect(signUpSchema.safeParse(withPassword("Violon&Piano")).success).toBe(false);
+  expect(signUpSchema.safeParse(withPassword("ViolonPiano7")).success).toBe(false);
+});
+
+test("refuse un mot de passe de plus de 72 octets", () => {
+  expect(signUpSchema.safeParse(withPassword(`A1!${"é".repeat(36)}`)).success).toBe(false);
+});
+
+test("refuse une confirmation différente", () => {
+  expect(signUpSchema.safeParse({ ...valid, passwordConfirm: "Violon&Piano8" }).success).toBe(false);
+  expect(resetPasswordSchema.safeParse({ password: "Violon&Piano7", passwordConfirm: "x" }).success).toBe(false);
+});
+
+test("refuse un mot de passe qui reprend l'adresse e-mail", () => {
+  expect(signUpSchema.safeParse(withPassword("Lea.Martin-2026!")).success).toBe(false);
+});
+
+test("refuse un instrument inconnu ou une liste vide", () => {
+  expect(signUpSchema.safeParse({ ...valid, instruments: ["kazoo"] }).success).toBe(false);
+  expect(signUpSchema.safeParse({ ...valid, instruments: [] }).success).toBe(false);
+});
+
+test("exige de dire si l'on est déjà dans un groupe", () => {
+  expect(signUpSchema.safeParse({ ...valid, inBand: undefined }).success).toBe(false);
+});
+
+test("refuse un prénom avec des caractères spéciaux", () => {
+  expect(signUpSchema.safeParse({ ...valid, firstName: "<script>" }).success).toBe(false);
+});
+
+test("la connexion exige un mot de passe", () => {
+  expect(signInSchema.safeParse({ email: "a@b.fr", password: "" }).success).toBe(false);
 });

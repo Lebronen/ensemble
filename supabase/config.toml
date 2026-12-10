@@ -1,1 +1,31 @@
 project_id = "ensemble"
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/**", "http://127.0.0.1:5173/**"]
+# Jeton d'accès court, renouvelé par un jeton de rafraîchissement à usage unique (rotation).
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+enable_signup = true
+enable_anonymous_sign_ins = false
+# Les règles de composition (majuscule, chiffre, symbole) sont vérifiées par le site.
+minimum_password_length = 10
+
+[auth.email]
+enable_signup = true
+# Le compte n'est utilisable qu'après confirmation de l'adresse e-mail.
+enable_confirmations = true
+# Un changement d'adresse doit être confirmé sur l'ancienne et la nouvelle adresse.
+double_confirm_changes = true
+# Changer de mot de passe exige une connexion récente.
+secure_password_change = true
+max_frequency = "60s"
+
+[auth.email.template.confirmation]
+subject = "Confirmez votre adresse e-mail"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Réinitialisation de votre mot de passe"
+content_path = "./supabase/templates/recovery.html"

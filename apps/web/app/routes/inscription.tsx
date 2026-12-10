@@ -1,0 +1,158 @@
+import { BIO_MAX_LENGTH, INSTRUMENTS, LOOKING_FOR_OPTIONS, signUpSchema } from "@app/shared";
+import { data, Form, Link, redirect } from "react-router";
+import { z } from "zod";
+import { Alert, AuthShell, ChipGroup, PasswordField, RadioGroup, SubmitButton, TextAreaField, TextField } from "~/components/form";
+import { type FormResult, list, text } from "~/lib/forms";
+import { isPasswordPwned } from "~/lib/pwned.server";
+import { clientIp, HOUR, withinLimits } from "~/lib/rate-limit.server";
+import { assertSameOrigin } from "~/lib/security.server";
+import { createSupabase, getUser } from "~/lib/supabase.server";
+import type { Route } from "./+types/inscription";
+
+/** Valeurs saisies, renvoyées au formulaire en cas d'erreur (sans le mot de passe). */
+type Values = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  instruments: string[];
+  lookingFor: string[];
+  inBand?: boolean;
+  bio: string;
+};
+
+export const meta: Route.MetaFunction = () => [{ title: "Créer un compte" }];
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const { user, headers } = await getUser(request);
+  if (user) throw redirect("/", { headers });
+  return data(null, { headers });
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  assertSameOrigin(request);
+  const formData = await request.formData();
+  const inBand = text(formData, "inBand");
+  const raw = {
+    firstName: text(formData, "firstName"),
+    lastName: text(formData, "lastName"),
+    email: text(formData, "email"),
+    password: text(formData, "password"),
+    passwordConfirm: text(formData, "passwordConfirm"),
+    instruments: list(formData, "instruments"),
+    lookingFor: list(formData, "lookingFor"),
+    inBand: inBand === "oui" ? true : inBand === "non" ? false : undefined,
+    bio: text(formData, "bio"),
+  };
+  const { password: _password, passwordConfirm: _passwordConfirm, ...values } = raw;
+
+  const parsed = signUpSchema.safeParse(raw);
+  if (!parsed.success) {
+    return data<FormResult<Values>>({ errors: z.flattenError(parsed.error).fieldErrors, values }, { status: 400 });
+  }
+  const input = parsed.data;
+
+  const ip = clientIp(request);
+  if (!withinLimits([[`signup:email:${input.email}`, 3, HOUR], [ip && `signup:ip:${ip}`, 10, HOUR]])) {
+    return data<FormResult<Values>>({ formError: "Trop de tentatives. Réessayez dans une heure.", values }, { status: 429 });
+  }
+
+  if (await isPasswordPwned(input.password)) {
+    return data<FormResult<Values>>(
+      {
+        errors: { password: ["Ce mot de passe apparaît dans des fuites de données connues. Choisissez-en un autre."] },
+        values,
+      },
+      { status: 400 },
+    );
+  }
+
+  const { supabase, headers } = createSupabase(request);
+  const { error } = await supabase.auth.signUp({
+    email: input.email,
+    password: input.password,
+    options: {
+      // Lues par le déclencheur `handle_new_user` pour créer le profil.
+      data: {
+        first_name: input.firstName,
+        last_name: input.lastName,
+        instruments: input.instruments,
+        looking_for: input.lookingFor,
+        in_band: input.inBand,
+        bio: input.bio,
+      },
+    },
+  });
+
+  if (error) {
+    if (error.code === "weak_password") {
+      return data<FormResult<Values>>({ errors: { password: ["Ce mot de passe est trop faible. Choisissez-en un autre."] }, values }, { status: 400 });
+    }
+    if (error.status === 429) {
+      return data<FormResult<Values>>({ formError: "Trop de tentatives. Réessayez dans quelques minutes.", values }, { status: 429 });
+    }
+    console.error("Échec de l'inscription :", error.code, error.message);
+    return data<FormResult<Values>>({ formError: "L'inscription n'a pas pu aboutir. Réessayez plus tard.", values }, { status: 500 });
+  }
+
+  // Même réponse que l'adresse soit nouvelle ou déjà inscrite : on ne révèle pas qui a un compte.
+  return redirect("/inscription/verifier-email", { headers });
+}
+
+export default function SignUp({ actionData }: Route.ComponentProps) {
+  const errors = actionData?.errors ?? {};
+  const values = actionData?.values ?? {};
+  const inBandDefault = values.inBand === true ? "oui" : values.inBand === false ? "non" : undefined;
+
+  return (
+    <AuthShell
+      title="Créer un compte"
+      subtitle={
+        <>
+          Déjà inscrit ?{" "}
+          <Link to="/connexion" className="text-accent hover:underline">
+            Se connecter
+          </Link>
+        </>
+      }
+    >
+      {actionData?.formError && <Alert>{actionData.formError}</Alert>}
+      <Form method="post" className="space-y-6" noValidate>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField label="Prénom" name="firstName" autoComplete="given-name" required maxLength={50} defaultValue={values.firstName} errors={errors.firstName} hint="Affiché sur votre profil." />
+          <TextField label="Nom" name="lastName" autoComplete="family-name" required maxLength={50} defaultValue={values.lastName} errors={errors.lastName} hint="Jamais affiché publiquement." />
+        </div>
+        <TextField label="Adresse e-mail" name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={values.email} errors={errors.email} />
+        <PasswordField label="Mot de passe" name="password" autoComplete="new-password" showRules errors={errors.password} />
+        <PasswordField label="Confirmez le mot de passe" name="passwordConfirm" autoComplete="new-password" errors={errors.passwordConfirm} />
+        <ChipGroup legend="Vos instruments" name="instruments" options={INSTRUMENTS} defaultValue={values.instruments} errors={errors.instruments} />
+        <ChipGroup
+          legend="Vous recherchez"
+          name="lookingFor"
+          options={LOOKING_FOR_OPTIONS}
+          defaultValue={values.lookingFor}
+          errors={errors.lookingFor}
+          hint="Un groupe à rejoindre, ou des musiciens qui jouent de ces instruments."
+        />
+        <RadioGroup
+          legend="Faites-vous déjà partie d'un groupe ?"
+          name="inBand"
+          options={[
+            { value: "oui", label: "Oui" },
+            { value: "non", label: "Non" },
+          ]}
+          defaultValue={inBandDefault}
+          errors={errors.inBand}
+        />
+        <TextAreaField
+          label="Votre bio"
+          name="bio"
+          maxLength={BIO_MAX_LENGTH}
+          defaultValue={values.bio}
+          errors={errors.bio}
+          placeholder="Votre parcours, vos influences, ce que vous aimeriez jouer…"
+        />
+        <SubmitButton pendingLabel="Création du compte…">Créer mon compte</SubmitButton>
+      </Form>
+    </AuthShell>
+  );
+}
