@@ -151,7 +151,7 @@ export function ChipGroup({
       {hint && <p className="mb-2 text-sm text-muted">{hint}</p>}
       <div className="flex flex-wrap gap-2">
         {options.map((option) => (
-          <label key={option.id} className="cursor-pointer">
+          <label key={option.id} className="relative cursor-pointer">
             <input type="checkbox" name={name} value={option.id} defaultChecked={defaultValue.includes(option.id)} className="peer sr-only" />
             <span className="inline-block rounded-full border border-line px-3 py-1 text-sm text-muted transition peer-checked:border-accent peer-checked:bg-accent/15 peer-checked:text-ink peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
               {option.label}
