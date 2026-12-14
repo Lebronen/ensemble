@@ -1,0 +1,131 @@
+import { adCategory } from "@app/shared";
+import { ArrowLeft, Plus } from "lucide-react";
+import { data, Link } from "react-router";
+import { buttonClass, EmptyState, PageHeader, Pill, Section } from "~/components/page";
+import { RESPONSE_STATUS_LABELS } from "~/lib/ads";
+import { shortDate } from "~/lib/dates";
+import { requireUser } from "~/lib/supabase.server";
+import type { Route } from "./+types/mes-annonces";
+
+type MyAdRow = { id: string; title: string; category: string; status: "open" | "closed"; created_at: string; expires_at: string; band: { name: string } | null };
+type ResponseRow = { id: string; ad_id: string | null; status: "pending" | "accepted" | "declined"; created_at: string };
+
+export const meta: Route.MetaFunction = () => [{ title: "Mes annonces" }];
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const { supabase, user, headers } = await requireUser(request);
+  // Lecture directe : la base ne renvoie que ses annonces et celles des groupes que l'on administre.
+  const [{ data: ads }, { data: sent }] = await Promise.all([
+    supabase.from("ads").select("id, title, category, status, created_at, expires_at, band:bands(name)").order("created_at", { ascending: false }).limit(100),
+    supabase.from("ad_responses").select("id, ad_id, status, created_at").eq("responder_id", user.id).order("created_at", { ascending: false }).limit(50),
+  ]);
+  const myAds = (ads ?? []) as unknown as MyAdRow[];
+
+  const { data: received } = myAds.length
+    ? await supabase.from("ad_responses").select("ad_id, status").in("ad_id", myAds.map((a) => a.id))
+    : { data: [] };
+  const counts = new Map<string, { total: number; pending: number }>();
+  for (const r of (received ?? []) as Array<{ ad_id: string; status: string }>) {
+    const c = counts.get(r.ad_id) ?? { total: 0, pending: 0 };
+    c.total += 1;
+    if (r.status === "pending") c.pending += 1;
+    counts.set(r.ad_id, c);
+  }
+
+  // Titre des annonces auxquelles on a répondu (via ad_detail, qui respecte les blocages).
+  const responses = await Promise.all(
+    ((sent ?? []) as ResponseRow[]).map(async (r) => {
+      if (!r.ad_id) return { ...r, title: null as string | null };
+      const { data: detail } = await supabase.rpc("ad_detail", { p_ad: r.ad_id });
+      return { ...r, title: ((detail ?? []) as Array<{ title: string }>)[0]?.title ?? null };
+    }),
+  );
+
+  const now = Date.now();
+  return data(
+    {
+      ads: myAds.map((a) => ({
+        id: a.id,
+        title: a.title,
+        band: a.band?.name ?? null,
+        category: adCategory(a.category).label,
+        createdAt: a.created_at,
+        state: a.status === "closed" ? "Fermée" : new Date(a.expires_at).getTime() <= now ? "Expirée" : "En ligne",
+        ...(counts.get(a.id) ?? { total: 0, pending: 0 }),
+      })),
+      responses,
+    },
+    { headers },
+  );
+}
+
+export default function MyAds({ loaderData }: Route.ComponentProps) {
+  const { ads, responses } = loaderData;
+  return (
+    <div className="mx-auto max-w-3xl">
+      <Link to="/annonces" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
+        <ArrowLeft size={14} /> Annonces
+      </Link>
+      <PageHeader
+        title="Mes annonces et réponses"
+        actions={
+          <Link to="/annonces/nouvelle" className={buttonClass.primary}>
+            <Plus size={16} /> Publier une annonce
+          </Link>
+        }
+      />
+
+      <Section title="Mes annonces" description="Y compris celles des groupes que vous administrez.">
+        {ads.length === 0 ? (
+          <EmptyState>Vous n'avez publié aucune annonce.</EmptyState>
+        ) : (
+          <ul className="divide-y divide-line rounded-xl border border-line bg-panel">
+            {ads.map((a) => (
+              <li key={a.id}>
+                <Link to={`/annonces/${a.id}`} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-line/40">
+                  <div>
+                    <p className="font-medium">{a.title}</p>
+                    <p className="text-sm text-muted">
+                      {a.category} · {a.band ? `${a.band} · ` : ""}
+                      {shortDate(a.createdAt)} · {a.state}
+                    </p>
+                  </div>
+                  <div className="flex gap-1.5">
+                    {a.pending > 0 && <Pill tone="accent">{a.pending} à traiter</Pill>}
+                    <Pill>
+                      {a.total} réponse{a.total > 1 ? "s" : ""}
+                    </Pill>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
+      <Section title="Mes réponses">
+        {responses.length === 0 ? (
+          <EmptyState>Vous n'avez répondu à aucune annonce.</EmptyState>
+        ) : (
+          <ul className="divide-y divide-line rounded-xl border border-line bg-panel">
+            {responses.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                {r.title && r.ad_id ? (
+                  <Link to={`/annonces/${r.ad_id}`} className="font-medium underline-offset-2 hover:underline">
+                    {r.title}
+                  </Link>
+                ) : (
+                  <span className="text-muted">Annonce supprimée</span>
+                )}
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-muted">{shortDate(r.created_at)}</span>
+                  <Pill tone={r.status === "accepted" ? "accent" : "neutral"}>{RESPONSE_STATUS_LABELS[r.status]}</Pill>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+    </div>
+  );
+}

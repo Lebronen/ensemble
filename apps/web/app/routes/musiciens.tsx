@@ -6,6 +6,8 @@ import { useCallback, useEffect, useId, useState } from "react";
 import { data, Form, Link, useLoaderData, useNavigate, useRevalidator, useSearchParams, useSubmit } from "react-router";
 import { ProfileMedia } from "~/components/profile-media";
 import { mediaByProfile } from "~/lib/media.server";
+import { AdCard } from "~/components/ad-card";
+import { adFeed, rankAdsFor } from "~/lib/ads.server";
 import { requireUser } from "~/lib/supabase.server";
 import { cn } from "~/lib/utils";
 import type { Route } from "./+types/musiciens";
@@ -130,6 +132,12 @@ export async function loader({ request }: Route.LoaderArgs) {
     .slice(0, view === "decouverte" ? 20 : 60);
 
   const incomingRows = (incomingResult.data ?? []) as IncomingRow[];
+  // Annonces qui recherchent ce que l'on joue : les plus pertinentes s'affichent au-dessus des profils.
+  const suggestedAds = rankAdsFor(
+    { id: user.id, instruments: me.instruments, lookingFor: me.looking_for, inBand: me.in_band, genres: me.genres, instrumentLevels: me.instrument_levels },
+    // Sur cette page, seulement les annonces de mise en relation (musiciens, groupes, concerts).
+    (await adFeed(supabase, radius)).filter((r) => r.category === "musique" || r.category === "prestations"),
+  ).slice(0, 4);
   const media = await mediaByProfile(supabase, [...ranked.map((c) => c.id), ...incomingRows.map((r) => r.id)]);
 
   return data(
@@ -140,6 +148,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       band,
       genre,
       level,
+      suggestedAds,
       hasCity: Boolean(me.city),
       matches: (matchesResult.data ?? []) as MatchRow[],
       incoming: incomingRows.map((r) => ({
@@ -196,7 +205,7 @@ async function sendSwipe(target: string, action: "like" | "pass", message = ""):
 }
 
 export default function Musicians({ loaderData }: Route.ComponentProps) {
-  const { view, candidates, matches, incoming, hasCity } = loaderData;
+  const { view, candidates, matches, incoming, hasCity, suggestedAds } = loaderData;
   const [match, setMatch] = useState<{ id: string; name: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -234,6 +243,25 @@ export default function Musicians({ loaderData }: Route.ComponentProps) {
 
       {incoming.length > 0 && <IncomingLikes incoming={incoming} onSwipe={swipe} />}
       {matches.length > 0 && <Matches matches={matches} />}
+      {suggestedAds.length > 0 && (
+        <section aria-labelledby="ads-for-you" className="mt-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="ads-for-you" className="text-lg font-semibold">
+              Annonces pour vous
+            </h2>
+            <Link to="/annonces" className="text-sm text-muted underline-offset-2 hover:text-ink hover:underline">
+              Toutes les annonces
+            </Link>
+          </div>
+          <ul className="mt-3 grid gap-4 md:grid-cols-2">
+            {suggestedAds.map((ad) => (
+              <li key={ad.id}>
+                <AdCard ad={ad} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="mt-8">
         {view === "decouverte" ? <Discovery candidates={candidates} onSwipe={swipe} /> : <List candidates={candidates} onSwipe={swipe} />}

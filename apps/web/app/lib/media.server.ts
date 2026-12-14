@@ -21,6 +21,21 @@ export type MediaRow = {
 
 export type UploadResult = { ok: true; id: string } | { ok: false; error: string };
 
+/** À qui appartient un média : un profil (le membre connecté) ou un groupe qu'il administre. */
+export type MediaOwner = { type: "profile" | "band" | "ad"; id: string };
+
+/** Table, colonne propriétaire et dossier de stockage de chaque type de propriétaire. */
+function target(owner: MediaOwner) {
+  switch (owner.type) {
+    case "profile":
+      return { table: "profile_media", column: "profile_id", folder: owner.id };
+    case "band":
+      return { table: "band_media", column: "band_id", folder: `bands/${owner.id}` };
+    case "ad":
+      return { table: "ad_media", column: "ad_id", folder: `ads/${owner.id}` };
+  }
+}
+
 /**
  * Photo : réorientée, redimensionnée (1 600 px max), réencodée en WebP.
  * Le réencodage retire toutes les métadonnées (dont la position GPS de l'appareil photo)
@@ -34,17 +49,20 @@ async function processPhoto(input: Buffer): Promise<Buffer> {
     .toBuffer();
 }
 
-export async function uploadMedia(supabase: SupabaseClient, userId: string, kind: MediaKind, file: File): Promise<UploadResult> {
+export async function uploadMedia(supabase: SupabaseClient, owner: MediaOwner, kind: MediaKind, file: File): Promise<UploadResult> {
+  // Les annonces n'ont que des photos.
+  if (owner.type === "ad" && kind !== "photo") return { ok: false, error: "Seules les photos sont acceptées sur une annonce." };
   const limits = MEDIA_LIMITS[kind];
+  const { table, column, folder } = target(owner);
   if (file.size === 0) return { ok: false, error: "Le fichier est vide." };
   if (file.size > limits.maxBytes) {
     return { ok: false, error: `Fichier trop lourd (${Math.round(limits.maxBytes / 1024 / 1024)} Mo maximum pour une ${limits.label}).` };
   }
 
   const { count } = await supabase
-    .from("profile_media")
+    .from(table)
     .select("id", { count: "exact", head: true })
-    .eq("profile_id", userId)
+    .eq(column, owner.id)
     .eq("kind", kind);
   if ((count ?? 0) >= limits.max) {
     return { ok: false, error: `Vous avez atteint la limite de ${limits.max} pour ce type de média. Supprimez-en un d'abord.` };
@@ -72,7 +90,7 @@ export async function uploadMedia(supabase: SupabaseClient, userId: string, kind
   }
 
   const id = randomUUID();
-  const path = `${userId}/${id}.${ext}`;
+  const path = `${folder}/${id}.${ext}`;
   const { error: uploadError } = await supabase.storage.from(MEDIA_BUCKET).upload(path, body, {
     contentType: mime,
     upsert: false,
@@ -83,16 +101,17 @@ export async function uploadMedia(supabase: SupabaseClient, userId: string, kind
   }
 
   const { data: last } = await supabase
-    .from("profile_media")
+    .from(table)
     .select("position")
-    .eq("profile_id", userId)
+    .eq(column, owner.id)
     .eq("kind", kind)
     .order("position", { ascending: false })
     .limit(1)
     .maybeSingle<{ position: number }>();
 
-  const { error: insertError } = await supabase.from("profile_media").insert({
+  const { error: insertError } = await supabase.from(table).insert({
     id,
+    ...(owner.type === "band" ? { band_id: owner.id } : owner.type === "ad" ? { ad_id: owner.id } : {}),
     kind,
     storage_path: path,
     mime_type: mime,
@@ -109,35 +128,37 @@ export async function uploadMedia(supabase: SupabaseClient, userId: string, kind
   return { ok: true, id };
 }
 
-export async function deleteMedia(supabase: SupabaseClient, userId: string, id: string): Promise<boolean> {
+export async function deleteMedia(supabase: SupabaseClient, owner: MediaOwner, id: string): Promise<boolean> {
+  const { table, column } = target(owner);
   const { data: row } = await supabase
-    .from("profile_media")
+    .from(table)
     .select("storage_path")
     .eq("id", id)
-    .eq("profile_id", userId)
+    .eq(column, owner.id)
     .maybeSingle<{ storage_path: string }>();
   if (!row) return false;
-  const { error } = await supabase.from("profile_media").delete().eq("id", id).eq("profile_id", userId);
+  const { error } = await supabase.from(table).delete().eq("id", id).eq(column, owner.id);
   if (error) return false;
   await supabase.storage.from(MEDIA_BUCKET).remove([row.storage_path]);
   return true;
 }
 
 /** Fait d'une photo la photo principale (affichée en premier). */
-export async function makeMainPhoto(supabase: SupabaseClient, userId: string, id: string): Promise<boolean> {
+export async function makeMainPhoto(supabase: SupabaseClient, owner: MediaOwner, id: string): Promise<boolean> {
+  const { table, column } = target(owner);
   const { data: first } = await supabase
-    .from("profile_media")
+    .from(table)
     .select("position")
-    .eq("profile_id", userId)
+    .eq(column, owner.id)
     .eq("kind", "photo")
     .order("position", { ascending: true })
     .limit(1)
     .maybeSingle<{ position: number }>();
   const { error } = await supabase
-    .from("profile_media")
+    .from(table)
     .update({ position: (first?.position ?? 0) - 1 })
     .eq("id", id)
-    .eq("profile_id", userId)
+    .eq(column, owner.id)
     .eq("kind", "photo");
   return !error;
 }
@@ -148,7 +169,52 @@ export async function deleteAllMediaFiles(supabase: SupabaseClient, userId: stri
   if (files?.length) await supabase.storage.from(MEDIA_BUCKET).remove(files.map((f) => `${userId}/${f.name}`));
 }
 
+async function emptyFolder(supabase: SupabaseClient, folder: string) {
+  const { data: files } = await supabase.storage.from(MEDIA_BUCKET).list(folder, { limit: 100 });
+  if (files?.length) await supabase.storage.from(MEDIA_BUCKET).remove(files.map((f) => `${folder}/${f.name}`));
+}
+
+/** Supprime les photos d'annonces (avant leur suppression : la base n'efface pas les fichiers d'elle-même). */
+export async function deleteAdFiles(supabase: SupabaseClient, adIds: string[]) {
+  for (const id of adIds) await emptyFolder(supabase, `ads/${id}`);
+}
+
+/** Supprime les fichiers d'un groupe et de ses annonces (avant sa suppression). */
+export async function deleteAllBandFiles(supabase: SupabaseClient, bandId: string) {
+  await emptyFolder(supabase, `bands/${bandId}`);
+  const { data: ads } = await supabase.from("ads").select("id").eq("band_id", bandId);
+  await deleteAdFiles(supabase, ((ads ?? []) as Array<{ id: string }>).map((a) => a.id));
+}
+
+/** Photos de plusieurs annonces, regroupées par annonce (dans l'ordre d'affichage). */
+export async function mediaByAd(supabase: SupabaseClient, adIds: string[]): Promise<Record<string, MediaItem[]>> {
+  if (adIds.length === 0) return {};
+  const { data } = await supabase.from("ad_media").select("id, ad_id, kind, mime_type").in("ad_id", adIds).order("position").order("created_at");
+  const byAd: Record<string, MediaItem[]> = {};
+  for (const m of (data ?? []) as Array<{ id: string; ad_id: string; kind: MediaKind; mime_type: string }>) {
+    (byAd[m.ad_id] ??= []).push({ id: m.id, kind: m.kind, mime: m.mime_type });
+  }
+  return byAd;
+}
+
 export type MediaItem = { id: string; kind: MediaKind; mime: string };
+
+/** Médias de plusieurs groupes, regroupés par groupe (photo principale en premier). */
+export async function mediaByBand(supabase: SupabaseClient, bandIds: string[]): Promise<Record<string, MediaItem[]>> {
+  if (bandIds.length === 0) return {};
+  const { data } = await supabase
+    .from("band_media")
+    .select("id, band_id, kind, mime_type, position, created_at")
+    .in("band_id", bandIds)
+    .order("kind")
+    .order("position")
+    .order("created_at");
+  const byBand: Record<string, MediaItem[]> = {};
+  for (const m of (data ?? []) as Array<{ id: string; band_id: string; kind: MediaKind; mime_type: string }>) {
+    (byBand[m.band_id] ??= []).push({ id: m.id, kind: m.kind, mime: m.mime_type });
+  }
+  return byBand;
+}
 
 /** Médias de plusieurs profils, regroupés par profil et triés (photo principale en premier). */
 export async function mediaByProfile(supabase: SupabaseClient, profileIds: string[]): Promise<Record<string, MediaItem[]>> {

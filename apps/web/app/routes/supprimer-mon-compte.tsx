@@ -1,7 +1,7 @@
 import { data, Form, Link, redirect } from "react-router";
 import { Alert, AuthShell } from "~/components/form";
 import { text } from "~/lib/forms";
-import { deleteAllMediaFiles } from "~/lib/media.server";
+import { deleteAdFiles, deleteAllBandFiles, deleteAllMediaFiles } from "~/lib/media.server";
 import { HOUR, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
@@ -29,6 +29,19 @@ export async function action({ request }: Route.ActionArgs) {
 
   // Les fichiers (photos, vocaux, vidéos) ne sont pas supprimés en cascade par la base : on les efface d'abord.
   await deleteAllMediaFiles(supabase, user.id);
+  const { data: myAds } = await supabase.from("ads").select("id").eq("author_id", user.id);
+  await deleteAdFiles(supabase, ((myAds ?? []) as Array<{ id: string }>).map((a) => a.id));
+  // Un groupe dont on est le dernier membre inscrit disparaît avec le compte : on efface aussi ses fichiers.
+  const { data: memberships } = await supabase.from("band_members").select("band_id").eq("profile_id", user.id).eq("status", "active");
+  for (const { band_id } of (memberships ?? []) as Array<{ band_id: string }>) {
+    const { count } = await supabase
+      .from("band_members")
+      .select("id", { count: "exact", head: true })
+      .eq("band_id", band_id)
+      .eq("status", "active")
+      .not("profile_id", "is", null);
+    if (count === 1) await deleteAllBandFiles(supabase, band_id);
+  }
   const { error } = await supabase.rpc("delete_my_account");
   if (error) {
     console.error("Suppression de compte impossible :", error.code, error.message);
@@ -46,6 +59,8 @@ export default function DeleteAccount({ actionData }: Route.ComponentProps) {
       <ul className="mt-2 list-disc space-y-1 pl-6 text-muted">
         <li>votre compte, votre profil, votre adresse e-mail, vos photos, vocaux et vidéos ;</li>
         <li>vos likes, vos matchs et toutes vos conversations, y compris chez les personnes avec qui vous avez échangé ;</li>
+        <li>vos annonces et vos réponses aux annonces ;</li>
+        <li>votre place dans vos groupes (un groupe dont vous êtes le dernier membre inscrit est supprimé) ;</li>
         <li>les personnes que vous avez bloquées.</li>
       </ul>
       <p className="mt-3 text-sm text-muted">

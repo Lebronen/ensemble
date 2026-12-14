@@ -21,17 +21,33 @@ function send(form: FormData, onProgress?: (ratio: number) => void): Promise<Med
 }
 
 /** Gestion des photos, vocaux et vidéos d'un profil (ajout, enregistrement, suppression). */
-export function MediaManager({ media }: { media: ManagedMedia[] }) {
+/** Propriétaire des médias gérés : le profil connecté par défaut, sinon un groupe ou une annonce. */
+export type MediaOwnerRef = { type: "band" | "ad"; id: string };
+
+export function MediaManager({
+  media,
+  owner,
+  kinds = ["photo", "audio", "video"],
+}: {
+  media: ManagedMedia[];
+  owner?: MediaOwnerRef;
+  kinds?: MediaKind[];
+}) {
   return (
     <div className="space-y-8">
-      {(["photo", "audio", "video"] as const).map((kind) => (
-        <MediaSection key={kind} kind={kind} items={media.filter((m) => m.kind === kind)} />
+      {kinds.map((kind) => (
+        <MediaSection key={kind} kind={kind} items={media.filter((m) => m.kind === kind)} owner={owner} />
       ))}
     </div>
   );
 }
 
-function MediaSection({ kind, items }: { kind: MediaKind; items: ManagedMedia[] }) {
+function MediaSection({ kind, items, owner }: { kind: MediaKind; items: ManagedMedia[]; owner?: MediaOwnerRef }) {
+  const setOwner = (form: FormData) => {
+    if (!owner) return;
+    form.set("ownerType", owner.type);
+    form.set("ownerId", owner.id);
+  };
   const limits = MEDIA_LIMITS[kind];
   const revalidator = useRevalidator();
   const input = useRef<HTMLInputElement>(null);
@@ -47,6 +63,7 @@ function MediaSection({ kind, items }: { kind: MediaKind; items: ManagedMedia[] 
     }
     const form = new FormData();
     form.set("intent", "upload");
+    setOwner(form);
     form.set("kind", kind);
     form.set("file", file, name);
     setProgress(0);
@@ -61,6 +78,7 @@ function MediaSection({ kind, items }: { kind: MediaKind; items: ManagedMedia[] 
     const form = new FormData();
     form.set("intent", intent);
     form.set("id", id);
+    setOwner(form);
     const result = await send(form);
     if (!result.ok) setError(result.error);
     void revalidator.revalidate();

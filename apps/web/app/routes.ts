@@ -5,6 +5,13 @@ export default [
     index("routes/home.tsx"),
     route("musiciens", "routes/musiciens.tsx"),
     route("annonces", "routes/annonces.tsx"),
+    route("annonces/nouvelle", "routes/annonce-nouvelle.tsx"),
+    route("annonces/mes-annonces", "routes/mes-annonces.tsx"),
+    route("annonces/:id", "routes/annonce.tsx"),
+    route("groupes", "routes/groupes.tsx"),
+    route("groupes/nouveau", "routes/groupe-nouveau.tsx"),
+    route("groupes/:id", "routes/groupe.tsx"),
+    route("groupes/:id/gerer", "routes/groupe-gerer.tsx"),
     route("evenements", "routes/evenements.tsx"),
     route("lieux", "routes/lieux.tsx"),
 

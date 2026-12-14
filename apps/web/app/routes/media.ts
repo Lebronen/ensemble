@@ -5,7 +5,7 @@ import type { Route } from "./+types/media";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * Diffuse un média de profil aux seuls membres connectés.
+ * Diffuse un média de profil, de groupe ou d'annonce aux seuls membres connectés.
  * Le fichier transite par le site : le stockage n'est jamais exposé directement, ce qui fonctionne aussi
  * depuis les autres appareils du réseau. Les requêtes partielles (Range) permettent d'avancer dans une vidéo.
  */
@@ -15,11 +15,12 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const id = params.id ?? "";
   if (!UUID.test(id)) return new Response("Introuvable", { status: 404 });
 
-  const { data: media } = await supabase
-    .from("profile_media")
-    .select("storage_path, mime_type")
-    .eq("id", id)
-    .maybeSingle<{ storage_path: string; mime_type: string }>();
+  type Row = { storage_path: string; mime_type: string };
+  const { data: profileMedia } = await supabase.from("profile_media").select("storage_path, mime_type").eq("id", id).maybeSingle<Row>();
+  const media =
+    profileMedia ??
+    (await supabase.from("band_media").select("storage_path, mime_type").eq("id", id).maybeSingle<Row>()).data ??
+    (await supabase.from("ad_media").select("storage_path, mime_type").eq("id", id).maybeSingle<Row>()).data;
   if (!media) return new Response("Introuvable", { status: 404 });
 
   const {

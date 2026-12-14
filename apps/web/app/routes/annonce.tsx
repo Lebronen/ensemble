@@ -1,0 +1,353 @@
+import { AD_LIFETIME_DAYS, AD_RESPONSE_MAX_LENGTH, adCategory, adDirectionLabel, adResponseSchema, CONDITIONS, formatPrice, labelOf, optionLabel } from "@app/shared";
+import { formatDistance } from "@app/shared/matching";
+import { ArrowLeft, Check, Lock, MapPin, MessageCircle, RotateCcw, Send, Trash2, Users, X } from "lucide-react";
+import { data, Form, Link, redirect, useNavigation } from "react-router";
+import { z } from "zod";
+import { Alert, TextAreaField } from "~/components/form";
+import { MediaManager } from "~/components/media-manager";
+import { ProfileMedia } from "~/components/profile-media";
+import { buttonClass, EmptyState, PageHeader, Pill, Section } from "~/components/page";
+import { RESPONSE_STATUS_LABELS } from "~/lib/ads";
+import { rpcError, UUID } from "~/lib/bands.server";
+import { formatDay, shortDate } from "~/lib/dates";
+import { text } from "~/lib/forms";
+import { deleteAdFiles, mainPhotos, mediaByAd } from "~/lib/media.server";
+import { HOUR, MINUTE, withinLimits } from "~/lib/rate-limit.server";
+import { assertSameOrigin } from "~/lib/security.server";
+import { requireUser } from "~/lib/supabase.server";
+import { Avatar } from "./messages";
+import type { Route } from "./+types/annonce";
+
+type DetailRow = {
+  id: string;
+  title: string;
+  body: string;
+  seeking: string[];
+  genres: string[];
+  city: string | null;
+  distance_km: number | null;
+  status: "open" | "closed" | "expired";
+  created_at: string;
+  expires_at: string;
+  author_id: string;
+  author_first_name: string;
+  band_id: string | null;
+  band_name: string | null;
+  is_mine: boolean;
+  my_response_status: "pending" | "accepted" | "declined" | null;
+  my_response_message: string | null;
+  category: string;
+  direction: "offer" | "request";
+  instruments: string[];
+  price_cents: number | null;
+  price_unit: string | null;
+  condition: string | null;
+};
+
+type ResponseRow = {
+  id: string;
+  responder_id: string;
+  first_name: string;
+  instruments: string[];
+  instrument_levels: Record<string, string>;
+  city: string | null;
+  message: string;
+  status: "pending" | "accepted" | "declined";
+  created_at: string;
+  decided_by_me: boolean;
+};
+
+type Intent = "respond" | "accept" | "decline" | "close" | "reopen" | "delete";
+type Result = { intent: Intent; ok: boolean; message?: string; errors?: Partial<Record<string, string[]>> };
+
+export const meta: Route.MetaFunction = ({ data }) => [{ title: data ? data.ad.title : "Annonce" }];
+
+export async function loader({ request, params }: Route.LoaderArgs) {
+  const { supabase, headers } = await requireUser(request);
+  const id = params.id ?? "";
+  if (!UUID.test(id)) throw data("Annonce introuvable", { status: 404 });
+  const { data: rows, error } = await supabase.rpc("ad_detail", { p_ad: id });
+  if (error) throw error;
+  const ad = ((rows ?? []) as DetailRow[])[0];
+  if (!ad) throw data("Annonce introuvable", { status: 404 });
+
+  let responses: Array<ResponseRow & { photo: string | null }> = [];
+  if (ad.is_mine) {
+    const { data: responseRows } = await supabase.rpc("ad_responses_for", { p_ad: ad.id });
+    const list = (responseRows ?? []) as ResponseRow[];
+    const photos = await mainPhotos(supabase, list.map((r) => r.responder_id));
+    responses = list.map((r) => ({ ...r, photo: photos[r.responder_id] ?? null }));
+  }
+  const media = await mediaByAd(supabase, [ad.id]);
+  return data({ ad, responses, photos: media[ad.id] ?? [], published: new URL(request.url).searchParams.get("info") === "publiee" }, { headers });
+}
+
+export async function action({ request, params }: Route.ActionArgs) {
+  assertSameOrigin(request);
+  const { supabase, user, headers } = await requireUser(request);
+  const adId = params.id ?? "";
+  if (!UUID.test(adId)) throw data("Annonce introuvable", { status: 404 });
+  const formData = await request.formData();
+  const intent = text(formData, "intent") as Intent;
+  const reply = (result: Omit<Result, "intent">, status = 200) => data<Result>({ intent, ...result }, { status, headers });
+  if (!withinLimits([[`ad-actions:${user.id}`, 60, 10 * MINUTE]])) return reply({ ok: false, message: "Trop d'actions. Réessayez dans quelques minutes." }, 429);
+
+  switch (intent) {
+    case "respond": {
+      const parsed = adResponseSchema.safeParse({ message: text(formData, "message") });
+      if (!parsed.success) return reply({ ok: false, errors: z.flattenError(parsed.error).fieldErrors }, 400);
+      if (!withinLimits([[`ad-responses:${user.id}`, 20, HOUR]])) return reply({ ok: false, message: "Vous avez envoyé beaucoup de réponses. Réessayez plus tard." }, 429);
+      const { error } = await supabase.rpc("respond_to_ad", { p_ad: adId, p_message: parsed.data.message });
+      return error ? reply({ ok: false, message: rpcError(error) }, 400) : reply({ ok: true });
+    }
+    case "accept":
+    case "decline": {
+      const response = text(formData, "response");
+      if (!UUID.test(response)) return reply({ ok: false, message: "Requête invalide." }, 400);
+      const { error } = await supabase.rpc("decide_ad_response", { p_response: response, p_accept: intent === "accept" });
+      if (error) return reply({ ok: false, message: rpcError(error) }, 400);
+      return reply({ ok: true, message: intent === "accept" ? "Réponse acceptée : la conversation est ouverte dans vos messages." : "Réponse déclinée." });
+    }
+    case "close":
+    case "reopen": {
+      const update =
+        intent === "close"
+          ? { status: "closed" }
+          : { status: "open", expires_at: new Date(Date.now() + AD_LIFETIME_DAYS * 86_400_000).toISOString() };
+      const { error } = await supabase.from("ads").update(update).eq("id", adId);
+      return error ? reply({ ok: false, message: rpcError(error) }, 400) : reply({ ok: true });
+    }
+    case "delete": {
+      const { data: owned } = await supabase.from("ads").select("id").eq("id", adId).maybeSingle();
+      if (!owned) return reply({ ok: false, message: "Suppression impossible." }, 400);
+      // Les photos ne sont pas supprimées en cascade par la base : on les efface d'abord.
+      await deleteAdFiles(supabase, [adId]);
+      const { error } = await supabase.from("ads").delete().eq("id", adId);
+      if (error) return reply({ ok: false, message: rpcError(error) }, 400);
+      return redirect("/annonces/mes-annonces", { headers });
+    }
+    default:
+      return reply({ ok: false, message: "Requête invalide." }, 400);
+  }
+}
+
+export default function Ad({ loaderData, actionData }: Route.ComponentProps) {
+  const { ad, responses, photos, published } = loaderData;
+  const condition = CONDITIONS.find((c) => c.id === ad.condition)?.label;
+  const busy = useNavigation().state === "submitting";
+  const statusLabel = { open: null, closed: "Annonce fermée", expired: "Annonce expirée" }[ad.status];
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <Link to="/annonces" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
+        <ArrowLeft size={14} /> Annonces
+      </Link>
+      <PageHeader
+        title={ad.title}
+        subtitle={
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            {ad.band_id ? (
+              <Link to={`/groupes/${ad.band_id}`} className="inline-flex items-center gap-1 underline">
+                <Users size={14} /> {ad.band_name}
+              </Link>
+            ) : (
+              <span>Publiée par {ad.author_first_name}</span>
+            )}
+            {ad.city && (
+              <span className="inline-flex items-center gap-1">
+                <MapPin size={14} /> {ad.city}
+                {ad.distance_km !== null && ` · ${formatDistance(ad.distance_km).replace("À ", "")}`}
+              </span>
+            )}
+            <span>le {formatDay(ad.created_at)}</span>
+          </span>
+        }
+      />
+
+      {published && !actionData && (
+        <div className="mt-6">
+          <Alert tone="success">Votre annonce est en ligne. Vous pouvez y ajouter des photos plus bas.</Alert>
+        </div>
+      )}
+      {actionData?.message && actionData.intent !== "respond" && (
+        <div className="mt-6">
+          <Alert tone={actionData.ok ? "success" : "error"}>{actionData.message}</Alert>
+        </div>
+      )}
+      {statusLabel && (
+        <p className="mt-6 inline-flex items-center gap-2 rounded-md border border-line px-3 py-1.5 text-sm text-muted">
+          <Lock size={14} /> {statusLabel}
+        </p>
+      )}
+
+      <p className="mt-6 text-sm font-medium tracking-wide text-accent uppercase">
+        {adCategory(ad.category).label} · {adDirectionLabel(ad.category, ad.direction)}
+      </p>
+      {ad.price_cents !== null && (
+        <p className="mt-2 text-2xl font-semibold">
+          {formatPrice(ad.price_cents, ad.price_unit)}
+          {condition && <span className="ml-3 text-base font-normal text-muted">{condition}</span>}
+        </p>
+      )}
+      {photos.length > 0 && (
+        <div className="mt-6 max-w-xl">
+          <ProfileMedia media={photos} name={ad.title} />
+        </div>
+      )}
+      <div className="mt-6 flex flex-wrap gap-1.5">
+        {ad.instruments.map((i) => (
+          <Pill key={i} tone="accent">
+            {labelOf(i)}
+          </Pill>
+        ))}
+        {ad.seeking.map((s) => (
+          <Pill key={s} tone="accent">
+            Recherche : {labelOf(s).toLowerCase()}
+          </Pill>
+        ))}
+        {ad.genres.map((g) => (
+          <Pill key={g}>{optionLabel(g)}</Pill>
+        ))}
+      </div>
+      <p className="mt-6 whitespace-pre-line">{ad.body}</p>
+
+      {ad.is_mine ? <Manage ad={ad} responses={responses} photos={photos} busy={busy} /> : <Respond ad={ad} result={actionData?.intent === "respond" ? actionData : undefined} busy={busy} />}
+    </div>
+  );
+}
+
+function Respond({ ad, result, busy }: { ad: DetailRow; result?: Result; busy: boolean }) {
+  if (ad.my_response_status) {
+    return (
+      <Section title="Votre réponse">
+        <div className="rounded-xl border border-line bg-panel p-4">
+          <Pill tone={ad.my_response_status === "accepted" ? "accent" : "neutral"}>{RESPONSE_STATUS_LABELS[ad.my_response_status]}</Pill>
+          <p className="mt-3 text-sm whitespace-pre-line text-muted">« {ad.my_response_message} »</p>
+          {ad.my_response_status === "accepted" && (
+            <Link to="/messages" className={`${buttonClass.primary} mt-4`}>
+              <MessageCircle size={16} /> Ouvrir mes messages
+            </Link>
+          )}
+          {ad.my_response_status === "pending" && <p className="mt-3 text-sm">L'auteur de l'annonce va lire votre message. S'il l'accepte, une conversation s'ouvrira dans vos messages.</p>}
+        </div>
+      </Section>
+    );
+  }
+  if (ad.status !== "open") return null;
+  return (
+    <Section title="Répondre à l'annonce" description="Présentez-vous en quelques mots. Si l'auteur est intéressé, il accepte votre réponse et une conversation s'ouvre.">
+      {result?.message && <Alert>{result.message}</Alert>}
+      <Form method="post" className="space-y-4" noValidate>
+        <input type="hidden" name="intent" value="respond" />
+        <TextAreaField
+          label="Votre message"
+          name="message"
+          maxLength={AD_RESPONSE_MAX_LENGTH}
+          errors={result?.errors?.message}
+          placeholder="Ce que vous jouez, votre expérience, vos disponibilités…"
+        />
+        <button type="submit" disabled={busy} className={buttonClass.primary}>
+          <Send size={16} /> Envoyer ma réponse
+        </button>
+      </Form>
+    </Section>
+  );
+}
+
+function Manage({
+  ad,
+  responses,
+  photos,
+  busy,
+}: {
+  ad: DetailRow;
+  responses: Array<ResponseRow & { photo: string | null }>;
+  photos: Array<{ id: string; kind: "photo" | "audio" | "video"; mime: string }>;
+  busy: boolean;
+}) {
+  return (
+    <>
+      <div className="mt-8 flex flex-wrap gap-2">
+        <Form method="post">
+          {ad.status === "open" ? (
+            <button name="intent" value="close" disabled={busy} className={buttonClass.secondary}>
+              <Lock size={16} /> Fermer l'annonce
+            </button>
+          ) : (
+            <button name="intent" value="reopen" disabled={busy} className={buttonClass.secondary}>
+              <RotateCcw size={16} /> Republier pour {AD_LIFETIME_DAYS} jours
+            </button>
+          )}
+        </Form>
+        <Form
+          method="post"
+          onSubmit={(e) => {
+            if (!window.confirm("Supprimer définitivement cette annonce ? Les conversations déjà ouvertes restent.")) e.preventDefault();
+          }}
+        >
+          <button name="intent" value="delete" disabled={busy} className={buttonClass.danger}>
+            <Trash2 size={16} /> Supprimer
+          </button>
+        </Form>
+      </div>
+      {ad.status === "open" && <p className="mt-2 text-sm text-muted">En ligne jusqu'au {formatDay(ad.expires_at)}.</p>}
+
+      <Section title="Photos" description="La première photo s'affiche dans les listes d'annonces.">
+        <MediaManager media={photos} owner={{ type: "ad", id: ad.id }} kinds={["photo"]} />
+      </Section>
+
+      <Section title={`Réponses (${responses.length})`}>
+        {responses.length === 0 ? (
+          <EmptyState>Pas encore de réponse.</EmptyState>
+        ) : (
+          <ul className="space-y-3">
+            {responses.map((r) => (
+              <li key={r.id} className="rounded-xl border border-line bg-panel p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <Avatar name={r.first_name} photo={r.photo} />
+                    <div>
+                      <p className="font-medium">
+                        {r.first_name}
+                        {r.city && <span className="font-normal text-muted"> · {r.city}</span>}
+                      </p>
+                      <p className="text-sm text-muted">
+                        {r.instruments
+                          .map((i) => (r.instrument_levels[i] ? `${labelOf(i)} (${optionLabel(r.instrument_levels[i]).toLowerCase()})` : labelOf(i)))
+                          .join(", ")}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-xs text-muted">{shortDate(r.created_at)}</span>
+                </div>
+                <p className="mt-3 whitespace-pre-line">{r.message}</p>
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  {r.status === "pending" ? (
+                    <Form method="post" className="flex gap-2">
+                      <input type="hidden" name="response" value={r.id} />
+                      <button name="intent" value="accept" disabled={busy} className={buttonClass.primary}>
+                        <Check size={16} /> Accepter et discuter
+                      </button>
+                      <button name="intent" value="decline" disabled={busy} className={buttonClass.secondary}>
+                        <X size={16} /> Décliner
+                      </button>
+                    </Form>
+                  ) : (
+                    <>
+                      <Pill tone={r.status === "accepted" ? "accent" : "neutral"}>{r.status === "accepted" ? "Acceptée" : "Déclinée"}</Pill>
+                      {r.status === "accepted" && r.decided_by_me && (
+                        <Link to={`/messages/${r.responder_id}`} className={buttonClass.small}>
+                          <MessageCircle size={14} /> Écrire à {r.first_name}
+                        </Link>
+                      )}
+                    </>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+    </>
+  );
+}
