@@ -1,4 +1,4 @@
-import { DEFAULT_RADIUS_KM, INSTRUMENTS, LIKE_MESSAGE_MAX_LENGTH, labelOf, RADIUS_OPTIONS } from "@app/shared";
+import { DEFAULT_RADIUS_KM, GENRES, INSTRUMENTS, LEVELS, LIKE_MESSAGE_MAX_LENGTH, labelOf, optionLabel, RADIUS_OPTIONS } from "@app/shared";
 import { computeAffinity, rankCandidates, type SwipeRecord } from "@app/shared/matching";
 import { Flag, Heart, MapPin, MessageCircle, Sparkles, X } from "lucide-react";
 import { ReportDialog } from "~/components/safety";
@@ -25,6 +25,11 @@ type CandidateRow = {
   distance_km: number | null;
   created_at: string;
   my_action: "like" | "pass" | null;
+  genres: string[];
+  instrument_levels: Record<string, string>;
+  goals: string[];
+  repertoire: string[];
+  availability: string[];
 };
 type MatchRow = {
   id: string;
@@ -43,6 +48,11 @@ type IncomingRow = {
   bio: string;
   city: string | null;
   message: string | null;
+  genres: string[];
+  instrument_levels: Record<string, string>;
+  goals: string[];
+  repertoire: string[];
+  availability: string[];
 };
 
 /** Rayon choisi dans l'URL, sinon celui enregistré sur le profil (`fallback`). */
@@ -58,9 +68,11 @@ export async function loader({ request }: Route.LoaderArgs) {
   const view: View = url.searchParams.get("vue") === "liste" ? "liste" : "decouverte";
   const instrument = url.searchParams.get("instrument") ?? "";
   const band = url.searchParams.get("groupe") ?? "";
+  const genre = url.searchParams.get("style") ?? "";
+  const level = url.searchParams.get("niveau") ?? "";
 
   const [meResult, historyResult, matchesResult, incomingResult] = await Promise.all([
-    supabase.from("profiles").select("instruments, looking_for, in_band, city, search_radius_km").eq("id", user.id).single(),
+    supabase.from("profiles").select("instruments, looking_for, in_band, city, search_radius_km, genres, instrument_levels, goals, repertoire, availability").eq("id", user.id).single(),
     supabase
       .from("swipes")
       .select("action, target:profiles!swipes_target_id_fkey(instruments)")
@@ -77,6 +89,11 @@ export async function loader({ request }: Route.LoaderArgs) {
     in_band: boolean;
     city: string | null;
     search_radius_km: number | null;
+    genres: string[];
+    instrument_levels: Record<string, string>;
+    goals: string[];
+    repertoire: string[];
+    availability: string[];
   };
   const radius = parseRadius(url.searchParams.get("rayon"), me.search_radius_km);
   const candidatesQuery = await supabase.rpc("discovery_candidates", {
@@ -91,12 +108,25 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const rows = (candidatesQuery.data ?? []) as CandidateRow[];
   const ranked = rankCandidates(
-    { id: user.id, instruments: me.instruments, lookingFor: me.looking_for, inBand: me.in_band },
-    rows.map((r) => ({ ...r, lookingFor: r.looking_for, inBand: r.in_band, distanceKm: r.distance_km, createdAt: r.created_at })),
+    {
+      id: user.id,
+      instruments: me.instruments,
+      lookingFor: me.looking_for,
+      inBand: me.in_band,
+      genres: me.genres,
+      instrumentLevels: me.instrument_levels,
+      goals: me.goals,
+      repertoire: me.repertoire,
+      availability: me.availability,
+    },
+    rows.map((r) => ({ ...r, instrumentLevels: r.instrument_levels, lookingFor: r.looking_for, inBand: r.in_band, distanceKm: r.distance_km, createdAt: r.created_at })),
     computeAffinity(history),
   )
     .filter((c) => view === "decouverte" || !instrument || c.instruments.includes(instrument))
     .filter((c) => view === "decouverte" || !band || c.inBand === (band === "oui"))
+    .filter((c) => view === "decouverte" || !genre || c.genres.includes(genre))
+    // Niveau sur l'instrument filtré, ou sur au moins un de ses instruments.
+    .filter((c) => view === "decouverte" || !level || (instrument ? c.instrumentLevels[instrument] === level : Object.values(c.instrumentLevels).includes(level)))
     .slice(0, view === "decouverte" ? 20 : 60);
 
   const incomingRows = (incomingResult.data ?? []) as IncomingRow[];
@@ -108,6 +138,8 @@ export async function loader({ request }: Route.LoaderArgs) {
       radius,
       instrument,
       band,
+      genre,
+      level,
       hasCity: Boolean(me.city),
       matches: (matchesResult.data ?? []) as MatchRow[],
       incoming: incomingRows.map((r) => ({
@@ -119,6 +151,11 @@ export async function loader({ request }: Route.LoaderArgs) {
         bio: r.bio,
         city: r.city,
         message: r.message,
+        genres: r.genres,
+        instrumentLevels: r.instrument_levels,
+        goals: r.goals,
+        repertoire: r.repertoire,
+        availability: r.availability,
         reasons: [] as string[],
         myAction: null as "like" | "pass" | null,
         media: media[r.id] ?? [],
@@ -131,6 +168,11 @@ export async function loader({ request }: Route.LoaderArgs) {
         inBand: c.inBand,
         bio: c.bio,
         city: c.city,
+        genres: c.genres,
+        instrumentLevels: c.instrumentLevels,
+        goals: c.goals,
+        repertoire: c.repertoire,
+        availability: c.availability,
         reasons: c.reasons,
         myAction: c.my_action,
         media: media[c.id] ?? [],
@@ -203,7 +245,7 @@ export default function Musicians({ loaderData }: Route.ComponentProps) {
 }
 
 function Toolbar() {
-  const { view, radius, instrument, band } = useLoaderData<typeof loader>();
+  const { view, radius, instrument, band, genre, level } = useLoaderData<typeof loader>();
   const submit = useSubmit();
   const [searchParams] = useSearchParams();
   const tab = (v: View) => {
@@ -242,6 +284,22 @@ function Toolbar() {
               {INSTRUMENTS.map((i) => (
                 <option key={i.id} value={i.id}>
                   {i.label}
+                </option>
+              ))}
+            </Select>
+            <Select label="Style" name="style" defaultValue={genre}>
+              <option value="">Tous les styles</option>
+              {GENRES.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.label}
+                </option>
+              ))}
+            </Select>
+            <Select label="Niveau" name="niveau" defaultValue={level}>
+              <option value="">Tous les niveaux</option>
+              {LEVELS.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.label}
                 </option>
               ))}
             </Select>
@@ -416,9 +474,31 @@ function ProfileCard({ card, large = false, children }: { card: Card; large?: bo
         )}
       </div>
       <p className="mt-1 text-sm text-muted">
-        {card.instruments.map(labelOf).join(", ")}
+        {card.instruments
+          .map((i) => {
+            const level = card.instrumentLevels[i];
+            return level ? `${labelOf(i)} (${optionLabel(level).toLowerCase()})` : labelOf(i);
+          })
+          .join(", ")}
         {card.inBand ? " · dans un groupe" : ""}
       </p>
+      {card.genres.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Styles">
+          {card.genres.map((g) => (
+            <li key={g} className="rounded-full border border-line px-2 py-0.5 text-xs text-muted">
+              {optionLabel(g)}
+            </li>
+          ))}
+        </ul>
+      )}
+      {(card.goals.length > 0 || card.repertoire.length > 0 || card.availability.length > 0) && (
+        <p className="mt-2 text-xs text-muted">
+          {[card.goals, card.repertoire, card.availability]
+            .filter((list) => list.length > 0)
+            .map((list) => list.map(optionLabel).join(", "))
+            .join(" · ")}
+        </p>
+      )}
       <p className="mt-3 text-sm">
         <span className="text-muted">Recherche : </span>
         {card.lookingFor.map(labelOf).join(", ")}

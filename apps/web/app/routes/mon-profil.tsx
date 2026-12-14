@@ -10,6 +10,7 @@ import { data, Form, Link, useFetcher, useNavigation, useSearchParams } from "re
 import { z } from "zod";
 import { CityField } from "~/components/city-field";
 import { MediaManager } from "~/components/media-manager";
+import { InstrumentsField, MusicalFields, readMusicalFields } from "~/components/musical-fields";
 import { Alert, AuthShell, ChipGroup, RadioGroup, TextAreaField, TextField } from "~/components/form";
 import { type FormResult, list, text } from "~/lib/forms";
 import { getCommune, toPoint } from "~/lib/geo.server";
@@ -30,6 +31,11 @@ type Profile = {
   city: string | null;
   city_code: string | null;
   search_radius_km: number | null;
+  genres: string[];
+  instrument_levels: Record<string, string>;
+  goals: string[];
+  repertoire: string[];
+  availability: string[];
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -37,7 +43,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const [profileResult, privateResult, blocksResult, media] = await Promise.all([
     supabase
       .from("profiles")
-      .select("first_name, instruments, looking_for, in_band, bio, city, city_code, search_radius_km")
+      .select("first_name, instruments, looking_for, in_band, bio, city, city_code, search_radius_km, genres, instrument_levels, goals, repertoire, availability")
       .eq("id", user.id)
       .single<Profile>(),
     supabase.from("private_profiles").select("last_name").eq("id", user.id).single<{ last_name: string }>(),
@@ -76,10 +82,10 @@ export async function action({ request }: Route.ActionArgs) {
   const parsed = profileUpdateSchema.safeParse({
     firstName: text(formData, "firstName"),
     lastName: text(formData, "lastName"),
-    instruments: list(formData, "instruments"),
     lookingFor: list(formData, "lookingFor"),
     inBand: inBand === "oui" ? true : inBand === "non" ? false : undefined,
     bio: text(formData, "bio"),
+    ...readMusicalFields(formData),
     cityCode: text(formData, "cityCode"),
     searchRadius: text(formData, "searchRadius"),
   });
@@ -115,6 +121,11 @@ export async function action({ request }: Route.ActionArgs) {
         in_band: input.inBand,
         bio: input.bio,
         search_radius_km: input.searchRadius,
+        genres: input.genres,
+        instrument_levels: input.instrumentLevels,
+        goals: input.goals,
+        repertoire: input.repertoire,
+        availability: input.availability,
         ...cityUpdate,
       })
       .eq("id", user.id),
@@ -146,6 +157,9 @@ export default function MyProfile({ loaderData, actionData }: Route.ComponentPro
       {actionData?.saved && <Alert tone="success">Vos modifications sont enregistrées.</Alert>}
       {actionData?.formError && <Alert>{actionData.formError}</Alert>}
       {!profile.city && !actionData && <Alert>Indiquez votre ville pour qu'on vous propose des musiciens près de chez vous.</Alert>}
+      {profile.genres.length === 0 && !actionData && (
+        <Alert>Complétez votre pratique musicale (styles, niveau, objectifs) pour recevoir des suggestions plus justes.</Alert>
+      )}
 
       <Form method="post" className="space-y-10" noValidate>
         <Section title="Mon profil" description="Seuls le prénom et la commune sont visibles par les autres membres, pas le nom.">
@@ -160,7 +174,7 @@ export default function MyProfile({ loaderData, actionData }: Route.ComponentPro
             errors={errors.cityCode}
             hint="Seule la commune est utilisée, jamais votre adresse."
           />
-          <ChipGroup legend="Vos instruments" name="instruments" options={INSTRUMENTS} defaultValue={profile.instruments} errors={errors.instruments} />
+          <InstrumentsField instruments={profile.instruments} levels={profile.instrument_levels} errors={errors} />
           <RadioGroup
             legend="Faites-vous déjà partie d'un groupe ?"
             name="inBand"
@@ -172,6 +186,10 @@ export default function MyProfile({ loaderData, actionData }: Route.ComponentPro
             errors={errors.inBand}
           />
           <TextAreaField label="Votre bio" name="bio" maxLength={BIO_MAX_LENGTH} defaultValue={profile.bio} errors={errors.bio} />
+        </Section>
+
+        <Section title="Ma pratique musicale" description="Utilisée pour vous proposer des musiciens qui vous ressemblent.">
+          <MusicalFields values={profile} errors={errors} />
         </Section>
 
         <Section title="Ma recherche" description="Elle détermine les profils qui vous sont proposés et leur ordre.">

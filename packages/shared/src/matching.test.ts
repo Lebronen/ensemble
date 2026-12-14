@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { type Candidate, computeAffinity, rankCandidates, scoreCandidate, type Viewer } from "./matching";
+import { type Candidate, computeAffinity, rankCandidates, scoreCandidate, type Viewer, WEIGHTS } from "./matching";
 
 const now = new Date("2026-12-10T12:00:00Z");
 const old = "2026-01-01T00:00:00Z";
@@ -66,4 +66,42 @@ test("le classement est stable pour une même journée", () => {
 test("une distance inconnue ne fait pas planter le score", () => {
   const scored = scoreCandidate(viewer, candidate({ id: "u", distanceKm: null }), new Map(), now);
   expect(Number.isFinite(scored.score)).toBe(true);
+});
+
+test("à instruments égaux, les styles en commun font la différence", () => {
+  const me: Viewer = { ...viewer, genres: ["jazz", "classique"] };
+  const jazz = candidate({ id: "jazz", instruments: ["piano"], genres: ["jazz"] });
+  const metal = candidate({ id: "metal", instruments: ["piano"], genres: ["metal"] });
+  const ranked = rankCandidates(me, [metal, jazz], new Map(), now);
+  expect(ranked[0]?.id).toBe("jazz");
+  expect(ranked[0]?.reasons.includes("Aime aussi jazz")).toBe(true);
+});
+
+test("un niveau proche passe devant un niveau éloigné", () => {
+  const me: Viewer = { ...viewer, instrumentLevels: { violon: "confirme" } };
+  const close = candidate({ id: "close", instruments: ["piano"], instrumentLevels: { piano: "professionnel" } });
+  const far = candidate({ id: "far", instruments: ["piano"], instrumentLevels: { piano: "debutant" } });
+  expect(rankCandidates(me, [far, close], new Map(), now)[0]?.id).toBe("close");
+});
+
+test("un profil musical non renseigné reste neutre, ni favorisé ni pénalisé", () => {
+  const me: Viewer = { ...viewer, genres: ["jazz"], instrumentLevels: { violon: "confirme" } };
+  const unknown = scoreCandidate(me, candidate({ id: "u", instruments: ["piano"] }), new Map(), now);
+  const mismatch = scoreCandidate(me, candidate({ id: "m", instruments: ["piano"], genres: ["metal"], instrumentLevels: { piano: "debutant" } }), new Map(), now);
+  const match = scoreCandidate(me, candidate({ id: "g", instruments: ["piano"], genres: ["jazz"], instrumentLevels: { piano: "confirme" } }), new Map(), now);
+  expect(unknown.score > mismatch.score && unknown.score < match.score).toBe(true);
+});
+
+test("les poids du score totalisent 1", () => {
+  const total = Object.values(WEIGHTS).reduce((a, b) => a + b, 0);
+  expect(Math.round(total * 1000) / 1000).toBe(1);
+});
+
+test("le niveau compté est celui de l'instrument recherché, pas le meilleur du candidat", () => {
+  const me: Viewer = { ...viewer, instrumentLevels: { violon: "debutant" } };
+  // Guitariste professionnel mais pianiste débutant : pour moi qui cherche un pianiste, il est débutant.
+  const a = scoreCandidate(me, candidate({ id: "a", instruments: ["piano", "guitare"], instrumentLevels: { piano: "debutant", guitare: "professionnel" } }), new Map(), now);
+  const b = scoreCandidate(me, candidate({ id: "b", instruments: ["piano", "guitare"], instrumentLevels: { piano: "professionnel", guitare: "debutant" } }), new Map(), now);
+  expect(a.score > b.score).toBe(true);
+  expect(a.reasons.includes("Même niveau que vous : débutant")).toBe(true);
 });
