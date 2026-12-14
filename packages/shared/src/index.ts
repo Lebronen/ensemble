@@ -117,12 +117,18 @@ const profileFields = {
   cityCode: cityCodeSchema,
 };
 
+/** Version des CGU et de la politique de confidentialité. À changer à chaque modification des textes. */
+export const TERMS_VERSION = "2026-12-11";
+export const MINIMUM_AGE = 18;
+
 export const signUpSchema = z
   .object({
     ...profileFields,
     email: emailSchema,
     password: passwordSchema,
     passwordConfirm: z.string(),
+    adult: z.literal(true, `L'inscription est réservée aux personnes de ${MINIMUM_AGE} ans et plus.`),
+    acceptTerms: z.literal(true, "Vous devez accepter les conditions d'utilisation pour créer un compte."),
   })
   .superRefine((value, ctx) => {
     if (value.password !== value.passwordConfirm) {

@@ -12,6 +12,8 @@ const valid = {
   inBand: false,
   bio: "Je cherche un pianiste pour de la musique de chambre.",
   cityCode: "78172",
+  adult: true,
+  acceptTerms: true,
 };
 
 test("accepte une inscription valide et normalise l'e-mail", () => {
@@ -68,10 +70,15 @@ test("exige une commune valide", () => {
 });
 
 test("la modification du profil accepte un rayon et refuse un rayon inconnu", () => {
-  const { email: _e, password: _p, passwordConfirm: _c, ...profile } = valid;
+  const { email: _e, password: _p, passwordConfirm: _c, adult: _a, acceptTerms: _t, ...profile } = valid;
   const ok = profileUpdateSchema.safeParse({ ...profile, searchRadius: "tout" });
   expect(ok.success).toBe(true);
   expect(ok.data?.searchRadius).toBe(null);
   expect(profileUpdateSchema.safeParse({ ...profile, searchRadius: "25" }).data?.searchRadius).toBe(25);
   expect(profileUpdateSchema.safeParse({ ...profile, searchRadius: "30" }).success).toBe(false);
+});
+
+test("exige la majorité et l'acceptation des conditions", () => {
+  expect(signUpSchema.safeParse({ ...valid, adult: false }).success).toBe(false);
+  expect(signUpSchema.safeParse({ ...valid, acceptTerms: undefined }).success).toBe(false);
 });
