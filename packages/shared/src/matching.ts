@@ -1,4 +1,4 @@
-import { BAND, labelOf } from "./index";
+import { BAND, bestLevel, type InstrumentLevels, LEVELS, labelOf, optionLabel } from "./index";
 
 /**
  * Algorithme de suggestion de profils, inspiré des applis de rencontre :
@@ -6,6 +6,8 @@ import { BAND, labelOf } from "./index";
  * 1. Compatibilité réciproque (comme Hinge ou OkCupid) : on mesure à la fois si le candidat
  *    correspond à ce que je cherche ET si je correspond à ce qu'il cherche. Un intérêt dans
  *    les deux sens donne un bonus, car c'est ce qui produit des matchs.
+ * 1 bis. Affinités musicales : styles en commun, niveau proche, mêmes objectifs, même répertoire
+ *    et disponibilités compatibles. Une information non renseignée compte comme neutre.
  * 2. Proximité : le score décroît avec la distance (rayon de recherche filtré en amont).
  * 3. Apprentissage des likes : mes likes et refus passés indiquent les instruments qui m'attirent
  *    vraiment, au-delà de ce que j'ai déclaré (comme le « swipe history » de Tinder).
@@ -13,14 +15,23 @@ import { BAND, labelOf } from "./index";
  * 5. Une petite part de hasard, stable sur la journée, pour varier les suggestions.
  */
 
-export type Viewer = {
+/** Profil musical. Facultatif : les comptes créés avant son ajout peuvent ne pas l'avoir rempli. */
+export type MusicalProfile = {
+  genres?: string[];
+  instrumentLevels?: InstrumentLevels | null;
+  goals?: string[];
+  repertoire?: string[];
+  availability?: string[];
+};
+
+export type Viewer = MusicalProfile & {
   id: string;
   instruments: string[];
   lookingFor: string[];
   inBand: boolean;
 };
 
-export type Candidate = {
+export type Candidate = MusicalProfile & {
   id: string;
   instruments: string[];
   lookingFor: string[];
@@ -35,12 +46,42 @@ export type SwipeRecord = { action: "like" | "pass"; instruments: string[] };
 export type Affinity = Map<string, number>;
 
 export const WEIGHTS = {
-  reciprocal: 0.5,
-  proximity: 0.25,
-  affinity: 0.15,
-  freshness: 0.05,
-  jitter: 0.05,
+  reciprocal: 0.35,
+  proximity: 0.2,
+  genres: 0.15,
+  level: 0.07,
+  goals: 0.06,
+  availability: 0.04,
+  repertoire: 0.03,
+  affinity: 0.06,
+  freshness: 0.02,
+  jitter: 0.02,
 } as const;
+
+/** Score neutre quand l'un des deux n'a pas renseigné l'information. */
+const UNKNOWN = 0.5;
+
+/** Part de choix en commun, rapportée à la plus courte des deux listes (1 = tout en commun). */
+function overlap(a: string[] = [], b: string[] = []): { score: number; common: string[] } {
+  if (a.length === 0 || b.length === 0) return { score: UNKNOWN, common: [] };
+  const common = a.filter((x) => b.includes(x));
+  return { score: common.length / Math.min(a.length, b.length), common };
+}
+
+/** 1 pour un même niveau, 0 pour débutant face à professionnel. */
+function levelScore(a?: string | null, b?: string | null): number {
+  const i = LEVELS.findIndex((l) => l.id === a);
+  const j = LEVELS.findIndex((l) => l.id === b);
+  if (i < 0 || j < 0) return UNKNOWN;
+  return 1 - Math.abs(i - j) / (LEVELS.length - 1);
+}
+
+const GOAL_REASONS: Record<string, string> = {
+  loisir: "Joue aussi pour le plaisir",
+  concerts: "Veut aussi faire des concerts",
+  enregistrement: "Veut aussi enregistrer",
+  carriere: "Veut aussi en faire son métier",
+};
 
 /** Distance à laquelle le score de proximité est divisé par e (~37 %). */
 const PROXIMITY_SCALE_KM = 20;
@@ -116,12 +157,27 @@ export function scoreCandidate<C extends Candidate>(
   const ageDays = (now.getTime() - new Date(candidate.createdAt).getTime()) / 86_400_000;
   const freshness = ageDays >= 0 && ageDays < FRESHNESS_DAYS ? 1 - ageDays / FRESHNESS_DAYS : 0;
 
+  const genres = overlap(viewer.genres, candidate.genres);
+  const goals = overlap(viewer.goals, candidate.goals);
+  const repertoire = overlap(viewer.repertoire, candidate.repertoire);
+  const availability = overlap(viewer.availability, candidate.availability);
+  // On compare le niveau du candidat sur ce que je recherche à mon niveau sur ce qu'il recherche.
+  const instrumentsOnly = (list: string[]) => list.filter((x) => x !== BAND);
+  const candidateLevel = bestLevel(candidate.instrumentLevels, instrumentsOnly(offers));
+  const viewerLevel = bestLevel(viewer.instrumentLevels, instrumentsOnly(seeks));
+  const level = levelScore(viewerLevel, candidateLevel);
+
   const day = now.toISOString().slice(0, 10);
   const jitter = stableRandom(`${viewer.id}:${candidate.id}:${day}`);
 
   const score =
     WEIGHTS.reciprocal * reciprocal +
     WEIGHTS.proximity * proximity +
+    WEIGHTS.genres * genres.score +
+    WEIGHTS.level * level +
+    WEIGHTS.goals * goals.score +
+    WEIGHTS.availability * availability.score +
+    WEIGHTS.repertoire * repertoire.score +
     WEIGHTS.affinity * learned +
     WEIGHTS.freshness * freshness +
     WEIGHTS.jitter * jitter;
@@ -136,6 +192,15 @@ export function scoreCandidate<C extends Candidate>(
   const instrumentSeeks = seeks.filter((s) => s !== BAND);
   if (instrumentSeeks.length > 0) {
     reasons.push(`Recherche ${listFr(instrumentSeeks.map((i) => labelOf(i).toLowerCase()))}, comme vous`);
+  }
+  if (genres.common.length > 0) {
+    reasons.push(`Aime aussi ${listFr(genres.common.map((g) => optionLabel(g).toLowerCase()))}`);
+  }
+  if (candidateLevel && candidateLevel === viewerLevel) reasons.push(`Même niveau que vous : ${optionLabel(candidateLevel).toLowerCase()}`);
+  const firstGoal = goals.common[0];
+  if (firstGoal && GOAL_REASONS[firstGoal]) reasons.push(GOAL_REASONS[firstGoal]);
+  if (availability.common.length > 0) {
+    reasons.push(`Disponible ${listFr(availability.common.map((a) => optionLabel(a).toLowerCase()))}, comme vous`);
   }
   if (candidate.distanceKm !== null) reasons.push(formatDistance(candidate.distanceKm));
   if (freshness > 0) reasons.push("Nouveau sur Ensemble");

@@ -17,7 +17,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
 const inputClass =
   "w-full rounded-md border border-line bg-panel px-3 py-2 text-ink outline-none placeholder:text-muted focus:border-accent aria-[invalid=true]:border-red-500";
 
-function FieldErrors({ id, errors }: { id: string; errors?: string[] }) {
+export function FieldErrors({ id, errors }: { id: string; errors?: string[] }) {
   if (!errors?.length) return null;
   return (
     <ul id={id} className="mt-1 text-sm text-red-400">
@@ -181,7 +181,7 @@ export function RadioGroup({
   return (
     <fieldset aria-describedby={errors?.length ? `${id}-errors` : undefined}>
       <legend className="mb-2 text-sm font-medium">{legend}</legend>
-      <div className="flex gap-6">
+      <div className="flex flex-wrap gap-x-6 gap-y-2">
         {options.map((option) => (
           <label key={option.value} className="flex items-center gap-2 text-sm">
             <input type="radio" name={name} value={option.value} defaultChecked={defaultValue === option.value} className="accent-amber-500" />

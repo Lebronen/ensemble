@@ -30,6 +30,84 @@ export const INSTRUMENTS = [
 
 export type InstrumentId = (typeof INSTRUMENTS)[number]["id"];
 
+/** Styles musicaux. Garder synchronisé avec la contrainte `profiles_genres_valid` en base. */
+export const GENRES = [
+  { id: "rock", label: "Rock" },
+  { id: "pop", label: "Pop" },
+  { id: "metal", label: "Métal" },
+  { id: "punk", label: "Punk" },
+  { id: "blues", label: "Blues" },
+  { id: "jazz", label: "Jazz" },
+  { id: "funk_soul", label: "Funk / Soul" },
+  { id: "rap", label: "Rap / Hip-hop" },
+  { id: "electro", label: "Électro" },
+  { id: "reggae", label: "Reggae" },
+  { id: "chanson", label: "Chanson" },
+  { id: "folk", label: "Folk" },
+  { id: "classique", label: "Classique" },
+  { id: "monde", label: "Musiques du monde" },
+  { id: "autre", label: "Autre" },
+] as const;
+
+/** Niveaux, du moins au plus avancé (l'ordre sert à mesurer l'écart entre deux musiciens). */
+export const LEVELS = [
+  { id: "debutant", label: "Débutant" },
+  { id: "intermediaire", label: "Intermédiaire" },
+  { id: "confirme", label: "Confirmé" },
+  { id: "professionnel", label: "Professionnel" },
+] as const;
+
+export const GOALS = [
+  { id: "loisir", label: "Jouer pour le plaisir" },
+  { id: "concerts", label: "Faire des concerts" },
+  { id: "enregistrement", label: "Enregistrer" },
+  { id: "carriere", label: "En faire mon métier" },
+] as const;
+
+export const REPERTOIRE = [
+  { id: "reprises", label: "Reprises" },
+  { id: "compositions", label: "Compositions" },
+] as const;
+
+export const AVAILABILITY = [
+  { id: "semaine_journee", label: "En semaine, en journée" },
+  { id: "semaine_soir", label: "En semaine, le soir" },
+  { id: "weekend", label: "Le week-end" },
+] as const;
+
+export type LevelId = (typeof LEVELS)[number]["id"];
+/** Niveau atteint sur chaque instrument joué, par exemple { piano: "confirme", chant: "debutant" }. */
+export type InstrumentLevels = Partial<Record<string, string>>;
+
+/**
+ * Meilleur niveau parmi les instruments donnés (ou parmi tous si aucun d'eux n'a de niveau).
+ * Renvoie null si aucun niveau n'est renseigné.
+ */
+export function bestLevel(levels: InstrumentLevels | null | undefined, among?: string[]): string | null {
+  const rank = (l: string | undefined) => LEVELS.findIndex((x) => x.id === l);
+  const pick = (keys: string[]) => {
+    let best: string | null = null;
+    for (const k of keys) {
+      const l = levels?.[k];
+      if (l !== undefined && rank(l) >= 0 && (best === null || rank(l) > rank(best))) best = l;
+    }
+    return best;
+  };
+  return (among && among.length > 0 ? pick(among) : null) ?? pick(Object.keys(levels ?? {}));
+}
+
+type Option = { readonly id: string; readonly label: string };
+const ids = <T extends readonly Option[]>(options: T) => options.map((o) => o.id) as unknown as [T[number]["id"], ...T[number]["id"][]];
+
+/** Libellé d'une valeur de n'importe quelle liste (style, niveau, objectif…). */
+export function optionLabel(id: string): string {
+  for (const list of [GENRES, LEVELS, GOALS, REPERTOIRE, AVAILABILITY] as const) {
+    const found = (list as readonly Option[]).find((o) => o.id === id);
+    if (found) return found.label;
+  }
+  return id;
+}
+
 /** Valeur de « recherche » signifiant que l'on cherche un groupe à rejoindre. */
 export const BAND = "groupe";
 
@@ -115,7 +193,31 @@ const profileFields = {
   inBand: z.boolean("Indiquez si vous faites déjà partie d'un groupe."),
   bio: z.string().trim().max(BIO_MAX_LENGTH, `${BIO_MAX_LENGTH} caractères maximum.`),
   cityCode: cityCodeSchema,
+  genres: z.array(z.enum(ids(GENRES), "Style inconnu.")).min(1, "Choisissez au moins un style.").max(8, "8 styles maximum."),
+  instrumentLevels: z.partialRecord(z.enum(instrumentIds, "Instrument inconnu."), z.enum(ids(LEVELS), "Niveau inconnu.")),
+  goals: z.array(z.enum(ids(GOALS), "Objectif inconnu.")).min(1, "Choisissez au moins un objectif."),
+  repertoire: z.array(z.enum(ids(REPERTOIRE), "Choix inconnu.")).min(1, "Indiquez si vous jouez des reprises, des compositions ou les deux."),
+  availability: z.array(z.enum(ids(AVAILABILITY), "Choix inconnu.")).min(1, "Indiquez quand vous êtes disponible."),
 };
+
+/** Chaque instrument joué doit avoir un niveau, et seulement eux. */
+function checkInstrumentLevels(
+  value: { instruments: string[]; instrumentLevels: Partial<Record<string, string>> },
+  ctx: z.RefinementCtx,
+) {
+  for (const instrument of value.instruments) {
+    if (!value.instrumentLevels[instrument]) {
+      ctx.addIssue({ code: "custom", path: ["instrumentLevels"], message: "Indiquez votre niveau pour chaque instrument." });
+      return;
+    }
+  }
+  for (const instrument of Object.keys(value.instrumentLevels)) {
+    if (!value.instruments.includes(instrument)) {
+      ctx.addIssue({ code: "custom", path: ["instrumentLevels"], message: "Niveau donné pour un instrument non choisi." });
+      return;
+    }
+  }
+}
 
 /** Version des CGU et de la politique de confidentialité. À changer à chaque modification des textes. */
 export const TERMS_VERSION = "2026-12-11";
@@ -131,6 +233,7 @@ export const signUpSchema = z
     acceptTerms: z.literal(true, "Vous devez accepter les conditions d'utilisation pour créer un compte."),
   })
   .superRefine((value, ctx) => {
+    checkInstrumentLevels(value, ctx);
     if (value.password !== value.passwordConfirm) {
       ctx.addIssue({ code: "custom", path: ["passwordConfirm"], message: PASSWORD_MISMATCH });
     }
@@ -171,7 +274,9 @@ export const radiusFieldSchema = z
   .enum(["10", "25", "50", "100", "tout"], "Choisissez un rayon dans la liste.")
   .transform((v) => (v === "tout" ? null : Number(v)));
 
-export const profileUpdateSchema = z.object({ ...profileFields, searchRadius: radiusFieldSchema });
+export const profileUpdateSchema = z
+  .object({ ...profileFields, searchRadius: radiusFieldSchema })
+  .superRefine(checkInstrumentLevels);
 
 export type ProfileUpdate = z.infer<typeof profileUpdateSchema>;
 

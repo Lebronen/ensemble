@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { profileUpdateSchema, resetPasswordSchema, signInSchema, signUpSchema } from "./index";
+import { bestLevel, profileUpdateSchema, resetPasswordSchema, signInSchema, signUpSchema } from "./index";
 
 const valid = {
   firstName: "Léa",
@@ -12,6 +12,11 @@ const valid = {
   inBand: false,
   bio: "Je cherche un pianiste pour de la musique de chambre.",
   cityCode: "78172",
+  genres: ["classique", "jazz"],
+  instrumentLevels: { violon: "confirme", alto: "intermediaire" },
+  goals: ["concerts"],
+  repertoire: ["reprises"],
+  availability: ["weekend"],
   adult: true,
   acceptTerms: true,
 };
@@ -81,4 +86,26 @@ test("la modification du profil accepte un rayon et refuse un rayon inconnu", ()
 test("exige la majorité et l'acceptation des conditions", () => {
   expect(signUpSchema.safeParse({ ...valid, adult: false }).success).toBe(false);
   expect(signUpSchema.safeParse({ ...valid, acceptTerms: undefined }).success).toBe(false);
+});
+
+test("exige le profil musical complet", () => {
+  expect(signUpSchema.safeParse({ ...valid, genres: [] }).success).toBe(false);
+  expect(signUpSchema.safeParse({ ...valid, genres: ["polka"] }).success).toBe(false);
+  expect(signUpSchema.safeParse({ ...valid, instrumentLevels: {} }).success).toBe(false);
+  expect(signUpSchema.safeParse({ ...valid, goals: [] }).success).toBe(false);
+  expect(signUpSchema.safeParse({ ...valid, availability: ["nuit"] }).success).toBe(false);
+});
+
+test("chaque instrument choisi doit avoir un niveau, et seulement eux", () => {
+  expect(signUpSchema.safeParse({ ...valid, instrumentLevels: { violon: "confirme" } }).success).toBe(false);
+  expect(signUpSchema.safeParse({ ...valid, instrumentLevels: { violon: "confirme", alto: "debutant", piano: "debutant" } }).success).toBe(false);
+  expect(signUpSchema.safeParse({ ...valid, instrumentLevels: { violon: "expert", alto: "debutant" } }).success).toBe(false);
+  expect(profileUpdateSchema.safeParse({ ...valid, searchRadius: "50", instrumentLevels: { violon: "confirme" } }).success).toBe(false);
+});
+
+test("le meilleur niveau privilégie les instruments demandés", () => {
+  expect(bestLevel({ piano: "debutant", guitare: "professionnel" }, ["piano"])).toBe("debutant");
+  expect(bestLevel({ piano: "debutant", guitare: "professionnel" })).toBe("professionnel");
+  expect(bestLevel({ piano: "debutant" }, ["batterie"])).toBe("debutant");
+  expect(bestLevel({})).toBe(null);
 });

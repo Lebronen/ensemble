@@ -1,7 +1,8 @@
-import { BIO_MAX_LENGTH, INSTRUMENTS, LOOKING_FOR_OPTIONS, MINIMUM_AGE, signUpSchema, TERMS_VERSION } from "@app/shared";
+import { BIO_MAX_LENGTH, LOOKING_FOR_OPTIONS, MINIMUM_AGE, signUpSchema, TERMS_VERSION } from "@app/shared";
 import { data, Form, Link, redirect } from "react-router";
 import { z } from "zod";
 import { CityField } from "~/components/city-field";
+import { InstrumentsField, MusicalFields, readMusicalFields } from "~/components/musical-fields";
 import { Alert, AuthShell, Checkbox, ChipGroup, PasswordField, RadioGroup, SubmitButton, TextAreaField, TextField } from "~/components/form";
 import { type FormResult, list, text } from "~/lib/forms";
 import { getCommune } from "~/lib/geo.server";
@@ -20,6 +21,11 @@ type Values = {
   lookingFor: string[];
   inBand?: boolean;
   bio: string;
+  genres: string[];
+  instrumentLevels?: Record<string, string>;
+  goals: string[];
+  repertoire: string[];
+  availability: string[];
   cityCode: string;
   cityLabel: string;
 };
@@ -42,10 +48,10 @@ export async function action({ request }: Route.ActionArgs) {
     email: text(formData, "email"),
     password: text(formData, "password"),
     passwordConfirm: text(formData, "passwordConfirm"),
-    instruments: list(formData, "instruments"),
     lookingFor: list(formData, "lookingFor"),
     inBand: inBand === "oui" ? true : inBand === "non" ? false : undefined,
     bio: text(formData, "bio"),
+    ...readMusicalFields(formData),
     cityCode: text(formData, "cityCode"),
     adult: formData.get("adult") === "on",
     acceptTerms: formData.get("acceptTerms") === "on",
@@ -97,6 +103,11 @@ export async function action({ request }: Route.ActionArgs) {
         looking_for: input.lookingFor,
         in_band: input.inBand,
         bio: input.bio,
+        genres: input.genres,
+        instrument_levels: input.instrumentLevels,
+        goals: input.goals,
+        repertoire: input.repertoire,
+        availability: input.availability,
         city: commune.name,
         city_code: commune.code,
         longitude: commune.longitude,
@@ -165,7 +176,7 @@ export default function SignUp({ actionData }: Route.ComponentProps) {
         <TextField label="Adresse e-mail" name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={values.email} errors={errors.email} />
         <PasswordField label="Mot de passe" name="password" autoComplete="new-password" showRules errors={errors.password} />
         <PasswordField label="Confirmez le mot de passe" name="passwordConfirm" autoComplete="new-password" errors={errors.passwordConfirm} />
-        <ChipGroup legend="Vos instruments" name="instruments" options={INSTRUMENTS} defaultValue={values.instruments} errors={errors.instruments} />
+        <InstrumentsField instruments={values.instruments} levels={values.instrumentLevels} errors={errors} />
         <ChipGroup
           legend="Vous recherchez"
           name="lookingFor"
@@ -174,6 +185,7 @@ export default function SignUp({ actionData }: Route.ComponentProps) {
           errors={errors.lookingFor}
           hint="Un groupe à rejoindre, ou des musiciens qui jouent de ces instruments."
         />
+        <MusicalFields values={values} errors={errors} />
         <RadioGroup
           legend="Faites-vous déjà partie d'un groupe ?"
           name="inBand"
