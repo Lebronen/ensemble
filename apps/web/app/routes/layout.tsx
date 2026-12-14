@@ -1,4 +1,4 @@
-import { LogOut, User } from "lucide-react";
+import { LogOut, MessageCircle, User } from "lucide-react";
 import { data, Form, NavLink, Outlet } from "react-router";
 import { CommandPalette } from "~/components/command-palette";
 import { accountItems, navItems } from "~/lib/navigation";
@@ -10,8 +10,11 @@ export async function loader({ request }: Route.LoaderArgs) {
   const { user, supabase, headers } = await getUser(request);
   if (!user) return data({ account: null }, { headers });
 
-  const { data: profile } = await supabase.from("profiles").select("first_name").eq("id", user.id).maybeSingle<{ first_name: string }>();
-  return data({ account: { firstName: profile?.first_name ?? "Mon compte" } }, { headers });
+  const [{ data: profile }, { count: unread }] = await Promise.all([
+    supabase.from("profiles").select("first_name").eq("id", user.id).maybeSingle<{ first_name: string }>(),
+    supabase.from("messages").select("id", { count: "exact", head: true }).eq("recipient_id", user.id).is("read_at", null),
+  ]);
+  return data({ account: { firstName: profile?.first_name ?? "Mon compte", unread: unread ?? 0 } }, { headers });
 }
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -35,6 +38,17 @@ export default function Layout({ loaderData }: Route.ComponentProps) {
           <div className="mt-auto flex flex-col gap-1 border-t border-line pt-2">
             {account ? (
               <>
+                <NavLink to="/messages" aria-label={account.unread > 0 ? `Messages, ${account.unread} non lus` : "Messages"} className={linkClass}>
+                  <span className="relative shrink-0">
+                    <MessageCircle size={18} />
+                    {account.unread > 0 && (
+                      <span className="absolute -top-1.5 -right-2 min-w-4 rounded-full bg-accent px-1 text-center text-[10px] font-semibold leading-4 text-black">
+                        {account.unread > 9 ? "9+" : account.unread}
+                      </span>
+                    )}
+                  </span>
+                  <span className="hidden md:inline">Messages</span>
+                </NavLink>
                 <NavLink to="/mon-profil" aria-label="Mon profil" className={linkClass}>
                   <User size={18} className="shrink-0" />
                   <span className="hidden truncate md:inline">{account.firstName}</span>

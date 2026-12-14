@@ -1,4 +1,4 @@
-import { CalendarDays, Compass, Home, LogIn, LogOut, type LucideIcon, Megaphone, Store, User, UserPlus } from "lucide-react";
+import { CalendarDays, Compass, Home, LogIn, LogOut, type LucideIcon, Megaphone, MessageCircle, Store, User, UserPlus } from "lucide-react";
 
 /** `to` : lien de navigation. `post` : action envoyée en POST (ex. déconnexion). */
 export type NavItem = { label: string; icon: LucideIcon } & ({ to: string; post?: never } | { post: string; to?: never });
@@ -15,6 +15,7 @@ export const navItems: NavItem[] = [
 export function accountItems(signedIn: boolean): NavItem[] {
   return signedIn
     ? [
+        { to: "/messages", label: "Messages", icon: MessageCircle },
         { to: "/mon-profil", label: "Mon profil", icon: User },
         { post: "/deconnexion", label: "Se déconnecter", icon: LogOut },
       ]
