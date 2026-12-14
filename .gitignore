@@ -8,3 +8,6 @@ supabase/.temp/
 supabase/.branches/
 test-results/
 playwright-report/
+
+# Requêtes enregistrées par Supabase Studio en local
+supabase/snippets/
