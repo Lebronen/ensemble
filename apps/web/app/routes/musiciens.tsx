@@ -42,10 +42,11 @@ type IncomingRow = {
   message: string | null;
 };
 
-function parseRadius(value: string | null): number | null {
+/** Rayon choisi dans l'URL, sinon celui enregistré sur le profil (`fallback`). */
+function parseRadius(value: string | null, fallback: number | null = DEFAULT_RADIUS_KM): number | null {
   if (value === "tout") return null;
   const n = Number(value);
-  return RADIUS_OPTIONS.includes(n as (typeof RADIUS_OPTIONS)[number]) ? n : DEFAULT_RADIUS_KM;
+  return value !== null && RADIUS_OPTIONS.includes(n as (typeof RADIUS_OPTIONS)[number]) ? n : fallback;
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -56,7 +57,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const band = url.searchParams.get("groupe") ?? "";
 
   const [meResult, historyResult, matchesResult, incomingResult] = await Promise.all([
-    supabase.from("profiles").select("instruments, looking_for, in_band, city").eq("id", user.id).single(),
+    supabase.from("profiles").select("instruments, looking_for, in_band, city, search_radius_km").eq("id", user.id).single(),
     supabase
       .from("swipes")
       .select("action, target:profiles!swipes_target_id_fkey(instruments)")
@@ -72,8 +73,9 @@ export async function loader({ request }: Route.LoaderArgs) {
     looking_for: string[];
     in_band: boolean;
     city: string | null;
+    search_radius_km: number | null;
   };
-  const radius = parseRadius(url.searchParams.get("rayon"));
+  const radius = parseRadius(url.searchParams.get("rayon"), me.search_radius_km);
   const candidatesQuery = await supabase.rpc("discovery_candidates", {
     p_radius_km: radius,
     p_include_swiped: view === "liste",

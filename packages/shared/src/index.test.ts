@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { resetPasswordSchema, signInSchema, signUpSchema } from "./index";
+import { profileUpdateSchema, resetPasswordSchema, signInSchema, signUpSchema } from "./index";
 
 const valid = {
   firstName: "Léa",
@@ -65,4 +65,13 @@ test("la connexion exige un mot de passe", () => {
 test("exige une commune valide", () => {
   expect(signUpSchema.safeParse({ ...valid, cityCode: "" }).success).toBe(false);
   expect(signUpSchema.safeParse({ ...valid, cityCode: "2A004" }).success).toBe(true);
+});
+
+test("la modification du profil accepte un rayon et refuse un rayon inconnu", () => {
+  const { email: _e, password: _p, passwordConfirm: _c, ...profile } = valid;
+  const ok = profileUpdateSchema.safeParse({ ...profile, searchRadius: "tout" });
+  expect(ok.success).toBe(true);
+  expect(ok.data?.searchRadius).toBe(null);
+  expect(profileUpdateSchema.safeParse({ ...profile, searchRadius: "25" }).data?.searchRadius).toBe(25);
+  expect(profileUpdateSchema.safeParse({ ...profile, searchRadius: "30" }).success).toBe(false);
 });

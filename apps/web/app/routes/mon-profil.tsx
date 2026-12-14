@@ -1,9 +1,16 @@
-import { citySchema, labelOf } from "@app/shared";
-import { data, Form, useNavigation, useSearchParams } from "react-router";
+import {
+  BIO_MAX_LENGTH,
+  INSTRUMENTS,
+  LOOKING_FOR_OPTIONS,
+  profileUpdateSchema,
+  RADIUS_OPTIONS,
+} from "@app/shared";
+import { KeyRound } from "lucide-react";
+import { data, Form, Link, useNavigation, useSearchParams } from "react-router";
 import { z } from "zod";
 import { CityField } from "~/components/city-field";
-import { Alert, AuthShell } from "~/components/form";
-import { type FormResult, text } from "~/lib/forms";
+import { Alert, AuthShell, ChipGroup, RadioGroup, TextAreaField, TextField } from "~/components/form";
+import { type FormResult, list, text } from "~/lib/forms";
 import { getCommune, toPoint } from "~/lib/geo.server";
 import { MINUTE, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
@@ -20,6 +27,7 @@ type Profile = {
   bio: string;
   city: string | null;
   city_code: string | null;
+  search_radius_km: number | null;
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -27,43 +35,84 @@ export async function loader({ request }: Route.LoaderArgs) {
   const [profileResult, privateResult] = await Promise.all([
     supabase
       .from("profiles")
-      .select("first_name, instruments, looking_for, in_band, bio, city, city_code")
+      .select("first_name, instruments, looking_for, in_band, bio, city, city_code, search_radius_km")
       .eq("id", user.id)
       .single<Profile>(),
     supabase.from("private_profiles").select("last_name").eq("id", user.id).single<{ last_name: string }>(),
   ]);
   if (profileResult.error) throw profileResult.error;
 
-  return data({ email: user.email ?? "", lastName: privateResult.data?.last_name ?? "", profile: profileResult.data }, { headers });
+  return data(
+    {
+      email: user.email ?? "",
+      lastName: privateResult.data?.last_name ?? "",
+      profile: profileResult.data,
+    },
+    { headers },
+  );
 }
+
+type Result = FormResult & { saved?: true };
 
 export async function action({ request }: Route.ActionArgs) {
   assertSameOrigin(request);
   const { supabase, user, headers } = await requireUser(request);
   const formData = await request.formData();
+  const inBand = text(formData, "inBand");
 
-  const parsed = citySchema.safeParse({ cityCode: text(formData, "cityCode") });
+  const parsed = profileUpdateSchema.safeParse({
+    firstName: text(formData, "firstName"),
+    lastName: text(formData, "lastName"),
+    instruments: list(formData, "instruments"),
+    lookingFor: list(formData, "lookingFor"),
+    inBand: inBand === "oui" ? true : inBand === "non" ? false : undefined,
+    bio: text(formData, "bio"),
+    cityCode: text(formData, "cityCode"),
+    searchRadius: text(formData, "searchRadius"),
+  });
   if (!parsed.success) {
-    return data<FormResult>({ errors: z.flattenError(parsed.error).fieldErrors }, { status: 400, headers });
+    return data<Result>(
+      { errors: z.flattenError(parsed.error).fieldErrors, formError: "Certains champs sont à corriger." },
+      { status: 400, headers },
+    );
   }
-  if (!withinLimits([[`city:${user.id}`, 10, 10 * MINUTE]])) {
-    return data<FormResult>({ formError: "Trop de modifications. Réessayez dans quelques minutes." }, { status: 429, headers });
+  if (!withinLimits([[`profile:${user.id}`, 20, 10 * MINUTE]])) {
+    return data<Result>({ formError: "Trop de modifications. Réessayez dans quelques minutes." }, { status: 429, headers });
+  }
+  const input = parsed.data;
+
+  // On ne relit la commune (et ses coordonnées) que si elle a changé.
+  const { data: current } = await supabase.from("profiles").select("city_code").eq("id", user.id).single<{ city_code: string | null }>();
+  let cityUpdate = {};
+  if (input.cityCode !== current?.city_code) {
+    const commune = await getCommune(input.cityCode);
+    if (!commune) {
+      return data<Result>({ errors: { cityCode: ["Commune introuvable. Réessayez dans un instant."] } }, { status: 400, headers });
+    }
+    cityUpdate = { city: commune.name, city_code: commune.code, location: toPoint(commune) };
   }
 
-  const commune = await getCommune(parsed.data.cityCode);
-  if (!commune) {
-    return data<FormResult>({ errors: { cityCode: ["Commune introuvable. Réessayez dans un instant."] } }, { status: 400, headers });
-  }
-
-  const { error } = await supabase
-    .from("profiles")
-    .update({ city: commune.name, city_code: commune.code, location: toPoint(commune) })
-    .eq("id", user.id);
+  const [profileUpdate, privateUpdate] = await Promise.all([
+    supabase
+      .from("profiles")
+      .update({
+        first_name: input.firstName,
+        instruments: input.instruments,
+        looking_for: input.lookingFor,
+        in_band: input.inBand,
+        bio: input.bio,
+        search_radius_km: input.searchRadius,
+        ...cityUpdate,
+      })
+      .eq("id", user.id),
+    supabase.from("private_profiles").update({ last_name: input.lastName }).eq("id", user.id),
+  ]);
+  const error = profileUpdate.error ?? privateUpdate.error;
   if (error) {
-    console.error("Mise à jour de la ville impossible :", error.message);
-    return data<FormResult>({ formError: "La ville n'a pas pu être enregistrée. Réessayez." }, { status: 500, headers });
+    console.error("Mise à jour du profil impossible :", error.code, error.message);
+    return data<Result>({ formError: "Le profil n'a pas pu être enregistré. Réessayez." }, { status: 500, headers });
   }
-  return data<FormResult & { saved: true }>({ saved: true }, { headers });
+  return data<Result>({ saved: true }, { headers });
 }
 
 const notices: Record<string, string> = {
@@ -73,56 +122,117 @@ const notices: Record<string, string> = {
 
 export default function MyProfile({ loaderData, actionData }: Route.ComponentProps) {
   const { profile, lastName, email } = loaderData;
+  const errors = actionData?.errors ?? {};
   const [searchParams] = useSearchParams();
   const notice = notices[searchParams.get("info") ?? ""];
   const saving = useNavigation().state === "submitting";
+  const radius = profile.search_radius_km === null ? "tout" : String(profile.search_radius_km);
 
   return (
     <AuthShell title={`Bonjour ${profile.first_name}`}>
       {notice && !actionData && <Alert tone="success">{notice}</Alert>}
-      {actionData && "saved" in actionData && <Alert tone="success">Votre ville a été enregistrée.</Alert>}
+      {actionData?.saved && <Alert tone="success">Vos modifications sont enregistrées.</Alert>}
       {actionData?.formError && <Alert>{actionData.formError}</Alert>}
-      {!profile.city && (
-        <Alert>Indiquez votre ville pour qu'on vous propose des musiciens près de chez vous.</Alert>
-      )}
-      <dl className="space-y-5">
-        <Item label="Nom complet (seul le prénom est public)">
-          {profile.first_name} {lastName}
-        </Item>
-        <Item label="Adresse e-mail (privée)">{email}</Item>
-        <Item label="Instruments">{profile.instruments.map(labelOf).join(", ")}</Item>
-        <Item label="Recherche">{profile.looking_for.map(labelOf).join(", ")}</Item>
-        <Item label="Déjà dans un groupe">{profile.in_band ? "Oui" : "Non"}</Item>
-        <Item label="Bio">{profile.bio || <span className="text-muted">Pas encore de bio.</span>}</Item>
-      </dl>
+      {!profile.city && !actionData && <Alert>Indiquez votre ville pour qu'on vous propose des musiciens près de chez vous.</Alert>}
 
-      <Form method="post" className="mt-10 space-y-3 border-t border-line pt-6">
-        <h2 className="text-lg font-semibold">Ma ville</h2>
-        <CityField
-          name="cityCode"
-          label="Commune"
-          defaultCode={profile.city_code ?? ""}
-          defaultLabel={profile.city ?? ""}
-          errors={actionData?.errors?.cityCode}
-          hint="Affichée sur votre profil et utilisée pour calculer les distances. Votre adresse n'est jamais demandée."
-        />
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded-md bg-accent px-4 py-2.5 font-medium text-black transition hover:brightness-110 disabled:opacity-60"
-        >
-          {saving ? "Enregistrement…" : "Enregistrer"}
-        </button>
+      <Form method="post" className="space-y-10" noValidate>
+        <Section title="Mon profil" description="Seuls le prénom et la commune sont visibles par les autres membres, pas le nom.">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextField label="Prénom" name="firstName" autoComplete="given-name" required maxLength={50} defaultValue={profile.first_name} errors={errors.firstName} />
+            <TextField label="Nom" name="lastName" autoComplete="family-name" required maxLength={50} defaultValue={lastName} errors={errors.lastName} hint="Jamais affiché publiquement." />
+          </div>
+          <CityField
+            name="cityCode"
+            defaultCode={profile.city_code ?? ""}
+            defaultLabel={profile.city ?? ""}
+            errors={errors.cityCode}
+            hint="Seule la commune est utilisée, jamais votre adresse."
+          />
+          <ChipGroup legend="Vos instruments" name="instruments" options={INSTRUMENTS} defaultValue={profile.instruments} errors={errors.instruments} />
+          <RadioGroup
+            legend="Faites-vous déjà partie d'un groupe ?"
+            name="inBand"
+            options={[
+              { value: "oui", label: "Oui" },
+              { value: "non", label: "Non" },
+            ]}
+            defaultValue={profile.in_band ? "oui" : "non"}
+            errors={errors.inBand}
+          />
+          <TextAreaField label="Votre bio" name="bio" maxLength={BIO_MAX_LENGTH} defaultValue={profile.bio} errors={errors.bio} />
+        </Section>
+
+        <Section title="Ma recherche" description="Elle détermine les profils qui vous sont proposés et leur ordre.">
+          <ChipGroup
+            legend="Vous recherchez"
+            name="lookingFor"
+            options={LOOKING_FOR_OPTIONS}
+            defaultValue={profile.looking_for}
+            errors={errors.lookingFor}
+            hint="Un groupe à rejoindre, ou des musiciens qui jouent de ces instruments."
+          />
+          <div>
+            <label htmlFor="searchRadius" className="mb-1 block text-sm font-medium">
+              Rayon de recherche par défaut
+            </label>
+            <select
+              id="searchRadius"
+              name="searchRadius"
+              defaultValue={radius}
+              className="w-full rounded-md border border-line bg-panel px-3 py-2 text-ink sm:w-64"
+            >
+              {RADIUS_OPTIONS.map((r) => (
+                <option key={String(r)} value={r === null ? "tout" : String(r)}>
+                  {r === null ? "Toute la France" : `${r} km autour de chez moi`}
+                </option>
+              ))}
+            </select>
+            {errors.searchRadius && <p className="mt-1 text-sm text-red-400">{errors.searchRadius[0]}</p>}
+          </div>
+        </Section>
+
+        <div className="sticky bottom-0 -mx-6 border-t border-line bg-surface/95 px-6 py-4 backdrop-blur">
+          <button
+            type="submit"
+            disabled={saving}
+            className="w-full rounded-md bg-accent px-4 py-2.5 font-medium text-black transition hover:brightness-110 disabled:opacity-60 sm:w-auto"
+          >
+            {saving ? "Enregistrement…" : "Enregistrer les modifications"}
+          </button>
+        </div>
       </Form>
+
+      <Section title="Mon compte" className="mt-10">
+        <div>
+          <p className="text-sm text-muted">Adresse e-mail (privée)</p>
+          <p className="mt-1">{email}</p>
+        </div>
+        <Link to="/reinitialiser-mot-de-passe" className="inline-flex items-center gap-2 text-sm text-accent hover:underline">
+          <KeyRound size={16} aria-hidden />
+          Changer mon mot de passe
+        </Link>
+      </Section>
     </AuthShell>
   );
 }
 
-function Item({ label, children }: { label: string; children: React.ReactNode }) {
+function Section({
+  title,
+  description,
+  className,
+  children,
+}: {
+  title: string;
+  description?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div>
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="mt-1 whitespace-pre-line">{children}</dd>
-    </div>
+    <section className={className}>
+      <h2 className="text-xl font-semibold">{title}</h2>
+      {description && <p className="mt-1 text-sm text-muted">{description}</p>}
+      <div className="mt-5 space-y-6">{children}</div>
+    </section>
   );
 }
+

@@ -160,3 +160,12 @@ export const LIKE_MESSAGE_MAX_LENGTH = 200;
 /** Longueur maximale d'un message de la messagerie (même limite qu'en base). */
 export const MESSAGE_MAX_LENGTH = 2000;
 
+/** Valeur du rayon dans les formulaires : un nombre de km, ou « tout » pour toute la France. */
+export const radiusFieldSchema = z
+  .enum(["10", "25", "50", "100", "tout"], "Choisissez un rayon dans la liste.")
+  .transform((v) => (v === "tout" ? null : Number(v)));
+
+export const profileUpdateSchema = z.object({ ...profileFields, searchRadius: radiusFieldSchema });
+
+export type ProfileUpdate = z.infer<typeof profileUpdateSchema>;
+
