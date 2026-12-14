@@ -95,23 +95,34 @@ function nameSchema(field: string) {
     .regex(NAME_PATTERN, `${field} ne peut contenir que des lettres, des espaces, des apostrophes et des tirets.`);
 }
 
+/** Code INSEE d'une commune (2A/2B pour la Corse). */
+export const cityCodeSchema = z
+  .string("Choisissez votre commune dans la liste.")
+  .regex(/^[0-9][0-9AB][0-9]{3}$/, "Choisissez votre commune dans la liste.");
+
+/** Champs du profil communs à l'inscription et à la page « Mon profil ». */
+const profileFields = {
+  firstName: nameSchema("Le prénom"),
+  lastName: nameSchema("Le nom"),
+  instruments: z
+    .array(z.enum(instrumentIds, "Instrument inconnu."))
+    .min(1, "Choisissez au moins un instrument.")
+    .max(10, "10 instruments maximum."),
+  lookingFor: z
+    .array(z.enum(lookingForIds, "Choix inconnu."))
+    .min(1, "Indiquez ce que vous recherchez.")
+    .max(10, "10 choix maximum."),
+  inBand: z.boolean("Indiquez si vous faites déjà partie d'un groupe."),
+  bio: z.string().trim().max(BIO_MAX_LENGTH, `${BIO_MAX_LENGTH} caractères maximum.`),
+  cityCode: cityCodeSchema,
+};
+
 export const signUpSchema = z
   .object({
-    firstName: nameSchema("Le prénom"),
-    lastName: nameSchema("Le nom"),
+    ...profileFields,
     email: emailSchema,
     password: passwordSchema,
     passwordConfirm: z.string(),
-    instruments: z
-      .array(z.enum(instrumentIds, "Instrument inconnu."))
-      .min(1, "Choisissez au moins un instrument.")
-      .max(10, "10 instruments maximum."),
-    lookingFor: z
-      .array(z.enum(lookingForIds, "Choix inconnu."))
-      .min(1, "Indiquez ce que vous recherchez.")
-      .max(10, "10 choix maximum."),
-    inBand: z.boolean("Indiquez si vous faites déjà partie d'un groupe."),
-    bio: z.string().trim().max(BIO_MAX_LENGTH, `${BIO_MAX_LENGTH} caractères maximum.`),
   })
   .superRefine((value, ctx) => {
     if (value.password !== value.passwordConfirm) {
@@ -136,3 +147,13 @@ export const forgotPasswordSchema = z.object({ email: emailSchema });
 export const resetPasswordSchema = z
   .object({ password: passwordSchema, passwordConfirm: z.string() })
   .refine((v) => v.password === v.passwordConfirm, { path: ["passwordConfirm"], message: PASSWORD_MISMATCH });
+
+export const citySchema = z.object({ cityCode: cityCodeSchema });
+
+/** Rayons de recherche proposés, en km (null : toute la France). */
+export const RADIUS_OPTIONS = [10, 25, 50, 100, null] as const;
+export const DEFAULT_RADIUS_KM = 50;
+
+/** Longueur maximale du message envoyé avec un like (même limite qu'en base). */
+export const LIKE_MESSAGE_MAX_LENGTH = 200;
+

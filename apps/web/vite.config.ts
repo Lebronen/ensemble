@@ -13,6 +13,6 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [tailwindcss(), reactRouter(), tsconfigPaths()],
     // Le paquet partagé est livré en TypeScript : Vite doit le compiler aussi côté serveur.
-    ssr: { noExternal: ["@app/shared"] },
+    ssr: { noExternal: [/^@app\/shared/] },
   };
 });
