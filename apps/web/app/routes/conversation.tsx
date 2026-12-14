@@ -1,0 +1,243 @@
+import { labelOf, MESSAGE_MAX_LENGTH } from "@app/shared";
+import { ArrowLeft, Send } from "lucide-react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { data, Link, useFetcher } from "react-router";
+import { formatDay, formatTime, sameDay } from "~/lib/dates";
+import { text } from "~/lib/forms";
+import { MINUTE, withinLimits } from "~/lib/rate-limit.server";
+import { assertSameOrigin } from "~/lib/security.server";
+import { requireUser } from "~/lib/supabase.server";
+import { cn } from "~/lib/utils";
+import { Avatar } from "./messages";
+import type { Route } from "./+types/conversation";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type MatchRow = {
+  id: string;
+  first_name: string;
+  instruments: string[];
+  city: string | null;
+  their_message: string | null;
+  my_message: string | null;
+  matched_at: string;
+};
+type MessageRow = { id: number; sender_id: string; body: string; created_at: string; read_at: string | null };
+
+export const meta: Route.MetaFunction = ({ data }) => [{ title: data ? `${data.other.firstName} · Messages` : "Messages" }];
+
+export async function loader({ request, params }: Route.LoaderArgs) {
+  const { supabase, user, headers } = await requireUser(request);
+  const otherId = params.id ?? "";
+  if (!UUID.test(otherId)) throw data("Conversation introuvable", { status: 404 });
+
+  const { data: matches, error } = await supabase.rpc("my_matches");
+  if (error) throw error;
+  const match = ((matches ?? []) as MatchRow[]).find((m) => m.id === otherId);
+  // Pas de match (ou plus de match) : la conversation n'existe pas pour cet utilisateur.
+  if (!match) throw data("Conversation introuvable", { status: 404 });
+
+  const pair = `and(sender_id.eq.${user.id},recipient_id.eq.${match.id}),and(sender_id.eq.${match.id},recipient_id.eq.${user.id})`;
+  const [{ data: rows, error: messagesError }] = await Promise.all([
+    supabase.from("messages").select("id, sender_id, body, created_at, read_at").or(pair).order("created_at", { ascending: false }).limit(200),
+    supabase.rpc("mark_conversation_read", { p_other: match.id }),
+  ]);
+  if (messagesError) throw messagesError;
+
+  return data(
+    {
+      me: user.id,
+      other: {
+        id: match.id,
+        firstName: match.first_name,
+        instruments: match.instruments,
+        city: match.city,
+        likeMessage: match.their_message,
+      },
+      myLikeMessage: match.my_message,
+      matchedAt: match.matched_at,
+      messages: ((rows ?? []) as MessageRow[]).reverse(),
+    },
+    { headers },
+  );
+}
+
+export type SendResult = { ok: true } | { ok: false; error: string };
+
+export async function action({ request, params }: Route.ActionArgs) {
+  assertSameOrigin(request);
+  const { supabase, user, headers } = await requireUser(request);
+  const formData = await request.formData();
+  const body = text(formData, "body").trim();
+  const otherId = params.id ?? "";
+
+  if (!UUID.test(otherId) || otherId === user.id) {
+    return data<SendResult>({ ok: false, error: "Conversation introuvable." }, { status: 404, headers });
+  }
+  if (body.length === 0) return data<SendResult>({ ok: false, error: "Le message est vide." }, { status: 400, headers });
+  if (body.length > MESSAGE_MAX_LENGTH) {
+    return data<SendResult>({ ok: false, error: `Message trop long (${MESSAGE_MAX_LENGTH} caractères maximum).` }, { status: 400, headers });
+  }
+  if (!withinLimits([[`message:${user.id}`, 30, MINUTE]])) {
+    return data<SendResult>({ ok: false, error: "Vous envoyez beaucoup de messages. Patientez un instant." }, { status: 429, headers });
+  }
+
+  // La base vérifie elle-même que l'expéditeur est l'utilisateur connecté et que le match existe.
+  const { error } = await supabase.from("messages").insert({ recipient_id: otherId, body });
+  if (error) {
+    console.error("Envoi du message impossible :", error.code, error.message);
+    const message = error.code === "42501" ? "Vous ne pouvez plus écrire à cette personne." : "Le message n'a pas pu être envoyé.";
+    return data<SendResult>({ ok: false, error: message }, { status: 400, headers });
+  }
+  return data<SendResult>({ ok: true }, { headers });
+}
+
+export default function Conversation({ loaderData }: Route.ComponentProps) {
+  const { me, other, myLikeMessage, matchedAt, messages } = loaderData;
+  const fetcher = useFetcher<SendResult>();
+  const [draft, setDraft] = useState("");
+  const bottom = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const sending = fetcher.state !== "idle";
+  const pendingBody = sending ? String(fetcher.formData?.get("body") ?? "").trim() : "";
+
+  // Vide le champ une fois le message accepté.
+  useEffect(() => {
+    if (fetcher.state === "idle" && fetcher.data?.ok) setDraft("");
+  }, [fetcher.state, fetcher.data]);
+
+  // Défile jusqu'au dernier message à l'ouverture et à chaque nouveau message.
+  const lastId = messages.at(-1)?.id;
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ block: "end" });
+  }, [lastId, pendingBody, other.id]);
+
+  const lastMine = [...messages].reverse().find((m) => m.sender_id === me);
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <header className="flex items-center gap-3 border-b border-line px-4 py-3">
+        <Link to="/messages" className="text-muted hover:text-ink md:hidden" aria-label="Retour aux conversations">
+          <ArrowLeft size={20} />
+        </Link>
+        <Avatar name={other.firstName} size="lg" />
+        <div className="min-w-0">
+          <h2 className="truncate font-semibold">{other.firstName}</h2>
+          <p className="truncate text-sm text-muted">
+            {other.instruments.map(labelOf).join(", ")}
+            {other.city ? ` · ${other.city}` : ""}
+          </p>
+        </div>
+      </header>
+
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4" aria-live="polite">
+        <p className="mb-4 text-center text-xs text-muted">Vous avez matché le {formatDay(matchedAt)}</p>
+        {other.likeMessage && <LikeNote author={`${other.firstName} a liké votre profil`} body={other.likeMessage} mine={false} />}
+        {myLikeMessage && <LikeNote author="Vous avez liké son profil" body={myLikeMessage} mine />}
+
+        <ol className="space-y-1.5">
+          {messages.map((m, i) => {
+            const previous = messages[i - 1];
+            const mine = m.sender_id === me;
+            return (
+              <Fragment key={m.id}>
+                {(!previous || !sameDay(previous.created_at, m.created_at)) && (
+                  <li className="py-3 text-center text-xs text-muted">{formatDay(m.created_at)}</li>
+                )}
+                <Bubble mine={mine} body={m.body} time={formatTime(m.created_at)} />
+                {mine && m.id === lastMine?.id && m.read_at && (
+                  <li className="pr-1 text-right text-xs text-muted">Vu</li>
+                )}
+              </Fragment>
+            );
+          })}
+          {pendingBody && <Bubble mine body={pendingBody} time="Envoi…" pending />}
+        </ol>
+        <div ref={bottom} />
+      </div>
+
+      {fetcher.data && !fetcher.data.ok && (
+        <p role="alert" className="mx-4 mb-2 text-sm text-red-400">
+          {fetcher.data.error}
+        </p>
+      )}
+      <fetcher.Form
+        ref={formRef}
+        method="post"
+        className="flex items-end gap-2 border-t border-line p-3"
+        onSubmit={(e) => {
+          if (!draft.trim() || sending) e.preventDefault();
+        }}
+      >
+        <label htmlFor="message-body" className="sr-only">
+          Message à {other.firstName}
+        </label>
+        <textarea
+          id="message-body"
+          name="body"
+          rows={1}
+          autoFocus
+          maxLength={MESSAGE_MAX_LENGTH}
+          value={draft}
+          onChange={(e) => setDraft(e.currentTarget.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              formRef.current?.requestSubmit();
+            }
+          }}
+          placeholder={`Écrire à ${other.firstName}…`}
+          className="max-h-40 min-h-10 flex-1 resize-none rounded-2xl border border-line bg-panel px-4 py-2 text-ink outline-none placeholder:text-muted focus:border-accent [field-sizing:content]"
+        />
+        <button
+          type="submit"
+          disabled={!draft.trim() || sending}
+          aria-label="Envoyer"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-black transition hover:brightness-110 disabled:opacity-40"
+        >
+          <Send size={18} />
+        </button>
+      </fetcher.Form>
+      <p className="px-4 pb-2 text-xs text-muted">Entrée pour envoyer, Maj + Entrée pour aller à la ligne.</p>
+    </div>
+  );
+}
+
+function Bubble({ mine, body, time, pending = false }: { mine: boolean; body: string; time: string; pending?: boolean }) {
+  return (
+    <li className={cn("flex", mine ? "justify-end" : "justify-start")}>
+      <div
+        className={cn(
+          "max-w-[75%] rounded-2xl px-3.5 py-2",
+          mine ? "rounded-br-sm bg-accent text-black" : "rounded-bl-sm bg-panel text-ink",
+          pending && "opacity-60",
+        )}
+      >
+        <p className="whitespace-pre-wrap break-words">{body}</p>
+        <p className={cn("mt-0.5 text-right text-[11px]", mine ? "text-black/60" : "text-muted")}>{time}</p>
+      </div>
+    </li>
+  );
+}
+
+/** Le message envoyé avec le like, affiché en tête de conversation comme sur Hinge. */
+function LikeNote({ author, body, mine }: { author: string; body: string; mine: boolean }) {
+  return (
+    <figure className={cn("mb-4 flex flex-col", mine ? "items-end" : "items-start")}>
+      <figcaption className="mb-1 text-xs text-muted">{author}</figcaption>
+      <blockquote className="max-w-[75%] rounded-2xl border border-accent/40 px-3.5 py-2 text-sm italic">« {body} »</blockquote>
+    </figure>
+  );
+}
+
+export function ErrorBoundary() {
+  return (
+    <div className="m-auto p-6 text-center text-muted">
+      <p>Cette conversation n'existe pas ou n'est plus disponible.</p>
+      <Link to="/messages" className="mt-2 inline-block text-accent hover:underline">
+        Retour aux messages
+      </Link>
+    </div>
+  );
+}

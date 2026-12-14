@@ -2,7 +2,7 @@ import { DEFAULT_RADIUS_KM, INSTRUMENTS, LIKE_MESSAGE_MAX_LENGTH, labelOf, RADIU
 import { computeAffinity, rankCandidates, type SwipeRecord } from "@app/shared/matching";
 import { Heart, MapPin, MessageCircle, Sparkles, X } from "lucide-react";
 import { useCallback, useEffect, useId, useState } from "react";
-import { data, Form, Link, useLoaderData, useRevalidator, useSearchParams, useSubmit } from "react-router";
+import { data, Form, Link, useLoaderData, useNavigate, useRevalidator, useSearchParams, useSubmit } from "react-router";
 import { requireUser } from "~/lib/supabase.server";
 import { cn } from "~/lib/utils";
 import type { Route } from "./+types/musiciens";
@@ -189,7 +189,7 @@ export default function Musicians({ loaderData }: Route.ComponentProps) {
         {view === "decouverte" ? <Discovery candidates={candidates} onSwipe={swipe} /> : <List candidates={candidates} onSwipe={swipe} />}
       </div>
 
-      {match && <MatchDialog name={match.name} onClose={() => setMatch(null)} />}
+      {match && <MatchDialog id={match.id} name={match.name} onClose={() => setMatch(null)} />}
     </div>
   );
 }
@@ -434,7 +434,8 @@ function Matches({ matches }: { matches: MatchRow[] }) {
       </h2>
       <ul className="mt-2 flex flex-wrap gap-2">
         {matches.map((m) => (
-          <li key={m.id} className="rounded-2xl border border-accent/50 bg-accent/10 px-3 py-1.5 text-sm">
+          <li key={m.id}>
+            <Link to={`/messages/${m.id}`} className="block rounded-2xl border border-accent/50 bg-accent/10 px-3 py-1.5 text-sm hover:bg-accent/20">
             <span className="font-medium">{m.first_name}</span>
             <span className="text-muted">
               {" "}
@@ -442,15 +443,17 @@ function Matches({ matches }: { matches: MatchRow[] }) {
               {m.city ? ` · ${m.city}` : ""}
             </span>
             {m.their_message && <span className="mt-1 block text-xs italic text-muted">« {m.their_message} »</span>}
+            </Link>
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-muted">La messagerie arrive bientôt pour discuter avec vos matchs.</p>
+      <p className="mt-2 text-xs text-muted">Cliquez sur un match pour lui écrire.</p>
     </section>
   );
 }
 
-function MatchDialog({ name, onClose }: { name: string; onClose: () => void }) {
+function MatchDialog({ id, name, onClose }: { id: string; name: string; onClose: () => void }) {
+  const navigate = useNavigate();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -471,8 +474,16 @@ function MatchDialog({ name, onClose }: { name: string; onClose: () => void }) {
           C'est un match !
         </h2>
         <p className="mt-2 text-muted">Vous et {name} êtes intéressés l'un par l'autre.</p>
-        <button type="button" autoFocus onClick={onClose} className="mt-6 w-full rounded-md bg-accent px-4 py-2.5 font-medium text-black">
-          Continuer
+        <button
+          type="button"
+          autoFocus
+          onClick={() => navigate(`/messages/${id}`)}
+          className="mt-6 w-full rounded-md bg-accent px-4 py-2.5 font-medium text-black"
+        >
+          Écrire à {name}
+        </button>
+        <button type="button" onClick={onClose} className="mt-2 w-full rounded-md px-4 py-2 text-sm text-muted hover:text-ink">
+          Continuer à découvrir
         </button>
       </div>
     </div>

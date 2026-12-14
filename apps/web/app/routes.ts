@@ -16,6 +16,10 @@ export default [
     route("reinitialiser-mot-de-passe", "routes/reinitialiser-mot-de-passe.tsx"),
     route("auth/confirm", "routes/auth-confirm.tsx"),
     route("mon-profil", "routes/mon-profil.tsx"),
+    route("messages", "routes/messages.tsx", [
+      index("routes/messages-index.tsx"),
+      route(":id", "routes/conversation.tsx"),
+    ]),
   ]),
   // Route de données (sans page) : autocomplétion des communes.
   route("api/communes", "routes/api-communes.ts"),

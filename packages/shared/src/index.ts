@@ -157,3 +157,6 @@ export const DEFAULT_RADIUS_KM = 50;
 /** Longueur maximale du message envoyé avec un like (même limite qu'en base). */
 export const LIKE_MESSAGE_MAX_LENGTH = 200;
 
+/** Longueur maximale d'un message de la messagerie (même limite qu'en base). */
+export const MESSAGE_MAX_LENGTH = 2000;
+
