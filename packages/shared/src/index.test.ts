@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { bestLevel, profileUpdateSchema, resetPasswordSchema, signInSchema, signUpSchema } from "./index";
+import { adSchema, bestLevel, formatPrice, createBandSchema, profileUpdateSchema, resetPasswordSchema, signInSchema, signUpSchema } from "./index";
 
 const valid = {
   firstName: "Léa",
@@ -108,4 +108,68 @@ test("le meilleur niveau privilégie les instruments demandés", () => {
   expect(bestLevel({ piano: "debutant", guitare: "professionnel" })).toBe("professionnel");
   expect(bestLevel({ piano: "debutant" }, ["batterie"])).toBe("debutant");
   expect(bestLevel({})).toBe(null);
+});
+
+test("annonce : titre, recherche et groupe facultatif", () => {
+  const base = {
+    bandId: "",
+    category: "musique",
+    direction: "request",
+    title: "Cherche batteur rock",
+    body: "Répétitions le jeudi.",
+    seeking: ["batterie"],
+    instruments: [],
+    genres: ["rock"],
+    price: "",
+    priceUnit: "",
+    condition: "",
+    cityCode: "69123",
+  };
+  const parsed = adSchema.safeParse(base);
+  expect(parsed.success && parsed.data.bandId === null).toBe(true);
+  expect(adSchema.safeParse({ ...base, title: "Yo" }).success).toBe(false);
+  expect(adSchema.safeParse({ ...base, seeking: [] }).success).toBe(false);
+  expect(adSchema.safeParse({ ...base, seeking: ["groupe"] }).success).toBe(true);
+  expect(adSchema.safeParse({ ...base, bandId: "pas-un-uuid" }).success).toBe(false);
+});
+
+test("groupe : nom, style et ce que l'on y joue", () => {
+  const base = { name: "Les Tests", bio: "", genres: ["rock"], seeking: ["batterie"], cityCode: "69123", myInstruments: ["guitare"] };
+  expect(createBandSchema.safeParse(base).success).toBe(true);
+  expect(createBandSchema.safeParse({ ...base, name: "  " }).success).toBe(false);
+  expect(createBandSchema.safeParse({ ...base, myInstruments: [] }).success).toBe(false);
+  expect(createBandSchema.safeParse({ ...base, seeking: ["groupe"] }).success).toBe(false);
+});
+
+test("annonce de vente : prix obligatoire, état conservé", () => {
+  const sale = {
+    bandId: "",
+    category: "materiel",
+    direction: "offer",
+    title: "Vends guitare Fender",
+    body: "Très peu servie.",
+    seeking: ["batterie"],
+    instruments: ["guitare"],
+    genres: [],
+    price: "",
+    priceUnit: "",
+    condition: "tres_bon",
+    cityCode: "69123",
+  };
+  expect(adSchema.safeParse(sale).success).toBe(false);
+  const parsed = adSchema.safeParse({ ...sale, price: "1 250,50 €" });
+  expect(parsed.success && parsed.data.price).toBe(125050);
+  expect(parsed.success && parsed.data.seeking.length).toBe(0);
+  expect(parsed.success && parsed.data.condition).toBe("tres_bon");
+  expect(parsed.success && parsed.data.priceUnit).toBe("total");
+  expect(adSchema.safeParse({ ...sale, price: "douze" }).success).toBe(false);
+  // Un cours : prix facultatif, unité par défaut « de l'heure », pas d'état.
+  const lesson = adSchema.safeParse({ ...sale, category: "cours", price: "30" });
+  expect(lesson.success && lesson.data.priceUnit).toBe("heure");
+  expect(lesson.success && lesson.data.condition).toBe(null);
+});
+
+test("affichage des prix", () => {
+  expect(formatPrice(12000, "total").replace(/\s/g, " ")).toBe("120 €");
+  expect(formatPrice(2550, "heure").replace(/\s/g, " ")).toBe("25,50 € de l'heure");
 });

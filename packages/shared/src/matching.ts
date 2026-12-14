@@ -226,3 +226,99 @@ function listFr(items: string[]): string {
   if (items.length <= 1) return items.join("");
   return `${items.slice(0, -1).join(", ")} et ${items.at(-1)}`;
 }
+
+// ============================================================================================
+// Annonces
+// ============================================================================================
+
+export type AdForRanking = {
+  id: string;
+  /** Catégorie (musique, matériel, cours…) ; « musique » par défaut. */
+  category?: string;
+  /** Propose (« offer ») ou recherche (« request »). */
+  direction?: string;
+  /** Ce que l'annonce « musique » recherche : des instruments, ou « groupe ». */
+  seeking: string[];
+  /** Instruments concernés par les autres catégories (matériel, cours, prestations…). */
+  instruments?: string[];
+  genres: string[];
+  distanceKm: number | null;
+  createdAt: string | Date;
+  /** Annonce publiée par l'utilisateur (ou par un groupe qu'il gère) : jamais suggérée. */
+  isMine?: boolean;
+};
+
+export const AD_WEIGHTS = { fit: 0.55, proximity: 0.25, genres: 0.12, freshness: 0.08 } as const;
+const AD_FRESHNESS_DAYS = 30;
+/** Niveau à partir duquel on peut raisonnablement donner des cours. */
+const TEACHING_LEVELS = ["confirme", "professionnel"];
+
+export type ScoredAd<A extends AdForRanking = AdForRanking> = A & {
+  score: number;
+  /** Adéquation de l'annonce avec l'utilisateur, de 0 (aucune) à 1. */
+  fit: number;
+  reasons: string[];
+};
+
+/** En quoi l'annonce concerne l'utilisateur, selon sa catégorie. */
+function adFit(viewer: Viewer, ad: AdForRanking): { fit: number; reason: string | null } {
+  const category = ad.category ?? "musique";
+  const mine = intersect(ad.instruments ?? [], viewer.instruments);
+  const names = (list: string[]) => listFr(list.map((i) => labelOf(i).toLowerCase()));
+  switch (category) {
+    case "musique": {
+      const fits = offered({ lookingFor: ad.seeking }, viewer);
+      const instrumentFits = fits.filter((f) => f !== BAND);
+      if (instrumentFits.length > 0) return { fit: 1, reason: `Recherche ${names(instrumentFits)}, que vous jouez` };
+      if (fits.includes(BAND)) return { fit: 1, reason: "Cherche un groupe, et vous en avez un" };
+      return { fit: 0, reason: null };
+    }
+    case "cours": {
+      if (ad.direction === "request") {
+        const canTeach = mine.filter((i) => TEACHING_LEVELS.includes(viewer.instrumentLevels?.[i] ?? ""));
+        return canTeach.length > 0 ? { fit: 0.9, reason: `Cherche des cours de ${names(canTeach)}, que vous maîtrisez` } : { fit: 0, reason: null };
+      }
+      return mine.length > 0 ? { fit: 0.5, reason: `Cours de ${names(mine)}` } : { fit: 0, reason: null };
+    }
+    case "prestations":
+      if (ad.direction === "request") {
+        if ((ad.instruments ?? []).length === 0) return { fit: 0.6, reason: "Cherche des artistes" };
+        return mine.length > 0 ? { fit: 0.9, reason: `Cherche ${names(mine)}, que vous jouez` } : { fit: 0, reason: null };
+      }
+      return { fit: 0, reason: null };
+    case "materiel":
+      return mine.length > 0 ? { fit: 0.5, reason: `Matériel pour ${names(mine)}` } : { fit: 0, reason: null };
+    case "salles":
+      return ad.direction === "offer" ? { fit: 0.3, reason: "Salle ou studio près de chez vous" } : { fit: 0, reason: null };
+    default:
+      return { fit: 0, reason: null };
+  }
+}
+
+/** Pertinence d'une annonce pour l'utilisateur : d'abord en quoi elle le concerne, puis la distance et les styles. */
+export function scoreAd<A extends AdForRanking>(viewer: Viewer, ad: A, now: Date = new Date()): ScoredAd<A> {
+  const { fit, reason } = adFit(viewer, ad);
+  const proximity = ad.distanceKm === null ? UNKNOWN_PROXIMITY : Math.exp(-Math.max(0, ad.distanceKm) / PROXIMITY_SCALE_KM);
+  const genres = overlap(viewer.genres, ad.genres);
+  const ageDays = (now.getTime() - new Date(ad.createdAt).getTime()) / 86_400_000;
+  const freshness = ageDays >= 0 && ageDays < AD_FRESHNESS_DAYS ? 1 - ageDays / AD_FRESHNESS_DAYS : 0;
+
+  const score =
+    AD_WEIGHTS.fit * fit + AD_WEIGHTS.proximity * proximity + AD_WEIGHTS.genres * genres.score + AD_WEIGHTS.freshness * freshness;
+
+  const reasons: string[] = [];
+  if (reason) reasons.push(reason);
+  if (genres.common.length > 0) reasons.push(`Aime aussi ${listFr(genres.common.map((g) => optionLabel(g).toLowerCase()))}`);
+  if (ad.distanceKm !== null) reasons.push(formatDistance(ad.distanceKm));
+
+  return { ...ad, score, fit, reasons };
+}
+
+/** Annonces qui concernent l'utilisateur, les plus pertinentes d'abord (les siennes exclues). */
+export function suggestAds<A extends AdForRanking>(viewer: Viewer, ads: A[], now: Date = new Date()): ScoredAd<A>[] {
+  return ads
+    .filter((ad) => !ad.isMine)
+    .map((ad) => scoreAd(viewer, ad, now))
+    .filter((ad) => ad.fit > 0)
+    .sort((a, b) => b.score - a.score);
+}

@@ -1,4 +1,4 @@
-import { CalendarDays, Compass, Home, LogIn, LogOut, type LucideIcon, Megaphone, MessageCircle, Store, User, UserPlus } from "lucide-react";
+import { CalendarDays, Compass, Home, LogIn, LogOut, type LucideIcon, Megaphone, MessageCircle, Store, User, UserPlus, Users } from "lucide-react";
 
 /** `to` : lien de navigation. `post` : action envoyée en POST (ex. déconnexion). */
 export type NavItem = { label: string; icon: LucideIcon } & ({ to: string; post?: never } | { post: string; to?: never });
@@ -8,6 +8,7 @@ export const navItems: NavItem[] = [
   { to: "/", label: "Accueil", icon: Home },
   { to: "/musiciens", label: "Trouver des musiciens", icon: Compass },
   { to: "/annonces", label: "Annonces", icon: Megaphone },
+  { to: "/groupes", label: "Groupes", icon: Users },
   { to: "/evenements", label: "Concerts et événements", icon: CalendarDays },
   { to: "/lieux", label: "Conservatoires et magasins", icon: Store },
 ];

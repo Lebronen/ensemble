@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { type Candidate, computeAffinity, rankCandidates, scoreCandidate, type Viewer, WEIGHTS } from "./matching";
+import { AD_WEIGHTS, type AdForRanking, type Candidate, computeAffinity, rankCandidates, scoreCandidate, suggestAds, type Viewer, WEIGHTS } from "./matching";
 
 const now = new Date("2026-12-10T12:00:00Z");
 const old = "2026-01-01T00:00:00Z";
@@ -104,4 +104,69 @@ test("le niveau compté est celui de l'instrument recherché, pas le meilleur du
   const b = scoreCandidate(me, candidate({ id: "b", instruments: ["piano", "guitare"], instrumentLevels: { piano: "professionnel", guitare: "debutant" } }), new Map(), now);
   expect(a.score > b.score).toBe(true);
   expect(a.reasons.includes("Même niveau que vous : débutant")).toBe(true);
+});
+
+// --- Annonces ---
+
+const ad = (over: Partial<AdForRanking> & { id: string }): AdForRanking => ({
+  seeking: ["batterie"],
+  genres: [],
+  distanceKm: 5,
+  createdAt: old,
+  ...over,
+});
+
+test("une annonce n'est suggérée que si elle recherche ce que l'on propose", () => {
+  // La violoniste voit les annonces qui cherchent un violon, pas celles qui cherchent un batteur.
+  const ads = [ad({ id: "drums" }), ad({ id: "violin", seeking: ["violon", "piano"] })];
+  const suggested = suggestAds(viewer, ads, now);
+  expect(suggested.map((a) => a.id).join()).toBe("violin");
+  expect(suggested[0]?.reasons[0]).toBe("Recherche violon, que vous jouez");
+});
+
+test("une annonce qui cherche un groupe est suggérée aux musiciens qui en ont un", () => {
+  const inBand: Viewer = { ...viewer, inBand: true };
+  expect(suggestAds(inBand, [ad({ id: "x", seeking: ["groupe"] })], now).length).toBe(1);
+  expect(suggestAds(viewer, [ad({ id: "x", seeking: ["groupe"] })], now).length).toBe(0);
+});
+
+test("ses propres annonces ne sont jamais suggérées", () => {
+  expect(suggestAds(viewer, [ad({ id: "mine", seeking: ["violon"], isMine: true })], now).length).toBe(0);
+});
+
+test("à pertinence égale, l'annonce proche et du même style passe devant", () => {
+  const me: Viewer = { ...viewer, genres: ["jazz"] };
+  const far = ad({ id: "far", seeking: ["violon"], distanceKm: 120, genres: ["jazz"] });
+  const nearOtherStyle = ad({ id: "near-rock", seeking: ["violon"], distanceKm: 3, genres: ["rock"] });
+  const nearJazz = ad({ id: "near-jazz", seeking: ["violon"], distanceKm: 3, genres: ["jazz"] });
+  expect(suggestAds(me, [far, nearOtherStyle, nearJazz], now).map((a) => a.id).join()).toBe("near-jazz,near-rock,far");
+});
+
+test("les poids des annonces totalisent 1", () => {
+  const total = Object.values(AD_WEIGHTS).reduce((a, b) => a + b, 0);
+  expect(Math.round(total * 1000) / 1000).toBe(1);
+});
+
+test("une demande de cours est suggérée à qui maîtrise l'instrument", () => {
+  const teacher: Viewer = { ...viewer, instrumentLevels: { violon: "professionnel" } };
+  const beginner: Viewer = { ...viewer, instrumentLevels: { violon: "debutant" } };
+  const lesson = ad({ id: "l", category: "cours", direction: "request", seeking: [], instruments: ["violon"] });
+  expect(suggestAds(teacher, [lesson], now)[0]?.reasons[0]).toBe("Cherche des cours de violon, que vous maîtrisez");
+  expect(suggestAds(beginner, [lesson], now).length).toBe(0);
+});
+
+test("du matériel pour son instrument passe après une annonce qui le recherche", () => {
+  const sale = ad({ id: "sale", category: "materiel", direction: "offer", seeking: [], instruments: ["violon"] });
+  const wanted = ad({ id: "wanted", seeking: ["violon"] });
+  const other = ad({ id: "other", category: "materiel", direction: "offer", seeking: [], instruments: ["batterie"] });
+  expect(suggestAds(viewer, [sale, other, wanted], now).map((a) => a.id).join()).toBe("wanted,sale");
+});
+
+test("un lieu qui cherche des artistes sans préciser d'instrument est suggéré à tous", () => {
+  const gig = ad({ id: "bar", category: "prestations", direction: "request", seeking: [], instruments: [] });
+  expect(suggestAds(viewer, [gig], now)[0]?.reasons[0]).toBe("Cherche des artistes");
+});
+
+test("les catégories « autre » ne sont jamais suggérées", () => {
+  expect(suggestAds(viewer, [ad({ id: "x", category: "autre", direction: "offer", seeking: [] })], now).length).toBe(0);
 });

@@ -31,11 +31,23 @@ Les champs entre crochets sont à compléter une fois la structure éditrice cr�
 | Profilage | Classement automatique des suggestions (compatibilité, distance, préférences apprises des likes). Aucun effet juridique ni significatif au sens de l'art. 22 |
 | Durée | Durée du compte |
 
+## 2 bis. Groupes et annonces
+
+| Rubrique | Contenu |
+|---|---|
+| Finalité | Pages de groupe (membres, médias, postes recherchés), publication d'annonces, réponses aux annonces et suggestion des annonces pertinentes |
+| Base légale | Exécution du contrat, art. 6.1.b |
+| Données | Groupe : nom, présentation, styles, commune, membres (prénom des inscrits, nom saisi pour les membres sans compte), rôle, médias. Annonce : catégorie (musiciens et groupes, matériel, cours, concerts et prestations, salles et studios, autre), sens (propose / recherche), titre, texte, instruments, styles, prix, état du matériel, photos (réencodées, métadonnées retirées), commune, dates. Réponse : message, statut, personne qui l'a acceptée |
+| Destinataires | Autres membres connectés (groupes, membres actifs, annonces ouvertes) ; auteur et administrateurs du groupe pour les réponses reçues |
+| Profilage | Classement automatique des annonces (ce qu'elles recherchent, distance, styles). Aucun effet juridique ni significatif au sens de l'art. 22 |
+| Durée | Annonces : en ligne 60 jours, conservées jusqu'à leur suppression ou celle du compte. Groupe : supprimé avec son dernier membre inscrit. Nom d'un membre sans compte : jusqu'à son retrait par un administrateur |
+| Point d'attention | Le nom d'un membre sans compte est saisi par un tiers : à mentionner dans la politique de confidentialité (droit d'opposition auprès de l'éditeur) |
+
 ## 3. Messagerie
 
 | Rubrique | Contenu |
 |---|---|
-| Finalité | Échanges entre membres ayant matché |
+| Finalité | Échanges entre membres ayant matché, ou dont la réponse à une annonce a été acceptée |
 | Base légale | Exécution du contrat, art. 6.1.b |
 | Données | Contenu des messages, dates d'envoi et de lecture |
 | Destinataires | Destinataire du message ; équipe de modération pour un message signalé |

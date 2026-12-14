@@ -299,3 +299,168 @@ export const reportSchema = z.object({
   messageId: z.coerce.number().int().positive().nullable(),
   alsoBlock: z.boolean(),
 });
+
+// ============================================================================================
+// Groupes et annonces
+// ============================================================================================
+
+export const BAND_NAME_MAX_LENGTH = 80;
+export const BAND_BIO_MAX_LENGTH = 1000;
+export const AD_TITLE_MAX_LENGTH = 100;
+export const AD_BODY_MAX_LENGTH = 2000;
+export const AD_RESPONSE_MAX_LENGTH = 500;
+/** Durée de publication d'une annonce, en jours (même valeur qu'en base). */
+export const AD_LIFETIME_DAYS = 60;
+
+const genresField = z.array(z.enum(ids(GENRES), "Style inconnu.")).max(8, "8 styles maximum.");
+const instrumentsField = z.array(z.enum(instrumentIds, "Instrument inconnu.")).max(10, "10 instruments maximum.");
+
+/** Informations d'un groupe, à la création comme à la modification. */
+export const bandSchema = z.object({
+  name: z.string().trim().min(1, "Donnez un nom au groupe.").max(BAND_NAME_MAX_LENGTH, `${BAND_NAME_MAX_LENGTH} caractères maximum.`),
+  bio: z.string().trim().max(BAND_BIO_MAX_LENGTH, `${BAND_BIO_MAX_LENGTH} caractères maximum.`),
+  genres: genresField.min(1, "Choisissez au moins un style."),
+  seeking: instrumentsField,
+  cityCode: cityCodeSchema,
+});
+
+export const createBandSchema = bandSchema.extend({
+  myInstruments: instrumentsField.min(1, "Indiquez ce que vous jouez dans le groupe."),
+});
+
+/** Membre sans compte : un nom et ses instruments. */
+export const namedMemberSchema = z.object({
+  name: z.string().trim().min(1, "Indiquez son nom.").max(50, "50 caractères maximum."),
+  instruments: instrumentsField,
+});
+
+export const inviteMemberSchema = z.object({
+  profileId: z.uuid("Choisissez une personne."),
+  instruments: instrumentsField,
+});
+
+/**
+ * Catégories d'annonces. `offer` et `request` donnent le libellé de chaque sens (propose / recherche) ;
+ * les annonces « musique » sont toujours des recherches (de musiciens ou d'un groupe).
+ */
+export const AD_CATEGORIES = [
+  { id: "musique", label: "Musiciens et groupes", offer: null, request: "Recherche des musiciens ou un groupe", priceUnits: [] },
+  { id: "materiel", label: "Matériel", offer: "Vend", request: "Cherche à acheter", priceUnits: ["total"] },
+  { id: "cours", label: "Cours", offer: "Donne des cours", request: "Cherche des cours", priceUnits: ["heure", "seance"] },
+  { id: "prestations", label: "Concerts et prestations", offer: "Propose ses services", request: "Cherche un ou des artistes", priceUnits: ["total", "heure"] },
+  { id: "salles", label: "Salles et studios", offer: "Propose une salle", request: "Cherche une salle", priceUnits: ["heure", "jour", "mois"] },
+  { id: "autre", label: "Autre", offer: "Propose", request: "Recherche", priceUnits: ["total"] },
+] as const;
+
+export type AdCategory = (typeof AD_CATEGORIES)[number]["id"];
+export type AdDirection = "offer" | "request";
+
+export const PRICE_UNITS = [
+  { id: "total", label: "" },
+  { id: "heure", label: "de l'heure" },
+  { id: "seance", label: "la séance" },
+  { id: "jour", label: "la journée" },
+  { id: "mois", label: "par mois" },
+] as const;
+
+export const CONDITIONS = [
+  { id: "neuf", label: "Neuf" },
+  { id: "tres_bon", label: "Très bon état" },
+  { id: "bon", label: "Bon état" },
+  { id: "a_reparer", label: "À réparer" },
+] as const;
+
+/** Prix maximal d'une annonce, en euros. */
+export const AD_MAX_PRICE = 100_000;
+
+export function adCategory(id: string) {
+  return AD_CATEGORIES.find((c) => c.id === id) ?? AD_CATEGORIES[AD_CATEGORIES.length - 1];
+}
+
+/** « Vend », « Cherche des cours »… : ce que fait l'annonce. */
+export function adDirectionLabel(category: string, direction: string): string {
+  const c = adCategory(category);
+  return (direction === "offer" ? c.offer : c.request) ?? c.request;
+}
+
+/** Une vente doit avoir un prix ; ailleurs il est facultatif. */
+export const priceRequired = (category: string, direction: string) => category === "materiel" && direction === "offer";
+
+/** « 120 € », « 25 € de l'heure », « 1 250,50 € »… */
+export function formatPrice(cents: number, unit?: string | null): string {
+  const euros = new Intl.NumberFormat("fr-FR", {
+    style: "currency",
+    currency: "EUR",
+    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
+  }).format(cents / 100);
+  const suffix = PRICE_UNITS.find((u) => u.id === unit)?.label;
+  return suffix ? `${euros} ${suffix}` : euros;
+}
+
+/** Prix saisi (« 120 », « 12,50 », « 1 200 € ») en centimes ; null si vide, NaN si illisible. */
+export function parsePrice(input: string): number | null {
+  const cleaned = input.replace(/[\s\u00a0€]/g, "").replace(",", ".");
+  if (cleaned === "") return null;
+  if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return Number.NaN;
+  return Math.round(Number(cleaned) * 100);
+}
+
+export const adSchema = z
+  .object({
+    /** Vide : annonce personnelle ; sinon, identifiant du groupe au nom duquel on publie. */
+    bandId: z.union([z.literal(""), z.uuid("Groupe inconnu.")]).transform((v) => (v === "" ? null : v)),
+    category: z.enum(ids(AD_CATEGORIES), "Choisissez une catégorie."),
+    direction: z.enum(["offer", "request"], "Indiquez si vous proposez ou recherchez."),
+    title: z
+      .string()
+      .trim()
+      .min(5, "Le titre doit faire au moins 5 caractères.")
+      .max(AD_TITLE_MAX_LENGTH, `${AD_TITLE_MAX_LENGTH} caractères maximum.`),
+    body: z.string().trim().min(1, "Décrivez votre annonce.").max(AD_BODY_MAX_LENGTH, `${AD_BODY_MAX_LENGTH} caractères maximum.`),
+    seeking: z.array(z.enum(lookingForIds, "Choix inconnu.")).max(10, "10 choix maximum."),
+    instruments: instrumentsField,
+    genres: genresField,
+    price: z.string().transform((v, ctx) => {
+      const cents = parsePrice(v);
+      if (cents !== null && (Number.isNaN(cents) || cents > AD_MAX_PRICE * 100)) {
+        ctx.addIssue({ code: "custom", message: "Indiquez un prix en euros, par exemple 120 ou 12,50." });
+        return z.NEVER;
+      }
+      return cents;
+    }),
+    priceUnit: z.union([z.literal(""), z.enum(ids(PRICE_UNITS))]).transform((v) => (v === "" ? null : v)),
+    condition: z.union([z.literal(""), z.enum(ids(CONDITIONS))]).transform((v) => (v === "" ? null : v)),
+    cityCode: cityCodeSchema,
+  })
+  .superRefine((ad, ctx) => {
+    if (ad.category === "musique" && ad.seeking.length === 0) {
+      ctx.addIssue({ code: "custom", path: ["seeking"], message: "Indiquez ce que vous recherchez." });
+    }
+    if (priceRequired(ad.category, ad.direction) && ad.price === null) {
+      ctx.addIssue({ code: "custom", path: ["price"], message: "Indiquez le prix de vente." });
+    }
+  })
+  .transform((ad) => {
+    const musique = ad.category === "musique";
+    const sale = ad.category === "materiel" && ad.direction === "offer";
+    const units: readonly string[] = adCategory(ad.category).priceUnits;
+    return {
+      ...ad,
+      // Chaque catégorie ne garde que les champs qui la concernent.
+      direction: musique ? ("request" as const) : ad.direction,
+      seeking: musique ? ad.seeking : [],
+      instruments: musique ? [] : ad.instruments,
+      priceUnit: ad.price === null ? null : ad.priceUnit && units.includes(ad.priceUnit) ? ad.priceUnit : (units[0] ?? "total"),
+      condition: sale ? ad.condition : null,
+    };
+  });
+
+export type AdInput = z.infer<typeof adSchema>;
+
+export const adResponseSchema = z.object({
+  message: z
+    .string()
+    .trim()
+    .min(1, "Écrivez quelques mots pour vous présenter.")
+    .max(AD_RESPONSE_MAX_LENGTH, `${AD_RESPONSE_MAX_LENGTH} caractères maximum.`),
+});
