@@ -17,4 +17,7 @@ export default [
     route("auth/confirm", "routes/auth-confirm.tsx"),
     route("mon-profil", "routes/mon-profil.tsx"),
   ]),
+  // Route de données (sans page) : autocomplétion des communes.
+  route("api/communes", "routes/api-communes.ts"),
+  route("api/swipe", "routes/api-swipe.ts"),
 ] satisfies RouteConfig;

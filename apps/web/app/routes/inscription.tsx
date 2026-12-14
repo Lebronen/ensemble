@@ -1,8 +1,10 @@
 import { BIO_MAX_LENGTH, INSTRUMENTS, LOOKING_FOR_OPTIONS, signUpSchema } from "@app/shared";
 import { data, Form, Link, redirect } from "react-router";
 import { z } from "zod";
+import { CityField } from "~/components/city-field";
 import { Alert, AuthShell, ChipGroup, PasswordField, RadioGroup, SubmitButton, TextAreaField, TextField } from "~/components/form";
 import { type FormResult, list, text } from "~/lib/forms";
+import { getCommune } from "~/lib/geo.server";
 import { isPasswordPwned } from "~/lib/pwned.server";
 import { clientIp, HOUR, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin, publicUrl } from "~/lib/security.server";
@@ -18,6 +20,8 @@ type Values = {
   lookingFor: string[];
   inBand?: boolean;
   bio: string;
+  cityCode: string;
+  cityLabel: string;
 };
 
 export const meta: Route.MetaFunction = () => [{ title: "Créer un compte" }];
@@ -42,8 +46,10 @@ export async function action({ request }: Route.ActionArgs) {
     lookingFor: list(formData, "lookingFor"),
     inBand: inBand === "oui" ? true : inBand === "non" ? false : undefined,
     bio: text(formData, "bio"),
+    cityCode: text(formData, "cityCode"),
   };
-  const { password: _password, passwordConfirm: _passwordConfirm, ...values } = raw;
+  const { password: _password, passwordConfirm: _passwordConfirm, ...rest } = raw;
+  const values: Values = { ...rest, cityLabel: text(formData, "cityCodeLabel") };
 
   const parsed = signUpSchema.safeParse(raw);
   if (!parsed.success) {
@@ -66,6 +72,14 @@ export async function action({ request }: Route.ActionArgs) {
     );
   }
 
+  const commune = await getCommune(input.cityCode);
+  if (!commune) {
+    return data<FormResult<Values>>(
+      { errors: { cityCode: ["Commune introuvable. Choisissez-la dans la liste, ou réessayez dans un instant."] }, values },
+      { status: 400 },
+    );
+  }
+
   const { supabase, headers } = createSupabase(request);
   const { error } = await supabase.auth.signUp({
     email: input.email,
@@ -81,6 +95,10 @@ export async function action({ request }: Route.ActionArgs) {
         looking_for: input.lookingFor,
         in_band: input.inBand,
         bio: input.bio,
+        city: commune.name,
+        city_code: commune.code,
+        longitude: commune.longitude,
+        latitude: commune.latitude,
       },
     },
   });
@@ -127,6 +145,13 @@ export default function SignUp({ actionData }: Route.ComponentProps) {
           <TextField label="Prénom" name="firstName" autoComplete="given-name" required maxLength={50} defaultValue={values.firstName} errors={errors.firstName} hint="Affiché sur votre profil." />
           <TextField label="Nom" name="lastName" autoComplete="family-name" required maxLength={50} defaultValue={values.lastName} errors={errors.lastName} hint="Jamais affiché publiquement." />
         </div>
+        <CityField
+          name="cityCode"
+          defaultCode={values.cityCode}
+          defaultLabel={values.cityLabel}
+          errors={errors.cityCode}
+          hint="Seule la commune est utilisée, pour vous proposer des musiciens proches."
+        />
         <TextField label="Adresse e-mail" name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={values.email} errors={errors.email} />
         <PasswordField label="Mot de passe" name="password" autoComplete="new-password" showRules errors={errors.password} />
         <PasswordField label="Confirmez le mot de passe" name="passwordConfirm" autoComplete="new-password" errors={errors.passwordConfirm} />

@@ -44,6 +44,12 @@ Les migrations sont dans `supabase/migrations`, et `pnpm db:reset` les rejoue de
 - **Données :** le nom de famille est stocké à part et n'est lisible que par son propriétaire. Les profils ne sont visibles que par les membres connectés.
 - **En production :** définir `APP_ORIGIN`, et `TRUST_PROXY=true` derrière un proxy de confiance. Il faut aussi reporter dans le tableau de bord Supabase les réglages de `supabase/config.toml` et les modèles de `supabase/templates`.
 
+## Suggestions de profils
+
+La page « Trouver des musiciens » propose deux modes : **Découverte** (un profil à la fois, « Passer » ou « Intéressé ») et **Liste** (profils classés, avec filtres). Un intérêt réciproque crée un match.
+
+Chacun ne voit que ses propres likes et refus, et un match n'est révélé qu'au moment où l'on like soi-même. La commune est cherchée via l'API publique geo.api.gouv.fr ; seule sa position centrale est stockée.
+
 ## Commandes
 
 | Commande | Rôle |

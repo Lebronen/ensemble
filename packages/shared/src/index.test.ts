@@ -11,6 +11,7 @@ const valid = {
   lookingFor: ["piano"],
   inBand: false,
   bio: "Je cherche un pianiste pour de la musique de chambre.",
+  cityCode: "78172",
 };
 
 test("accepte une inscription valide et normalise l'e-mail", () => {
@@ -59,4 +60,9 @@ test("refuse un prénom avec des caractères spéciaux", () => {
 
 test("la connexion exige un mot de passe", () => {
   expect(signInSchema.safeParse({ email: "a@b.fr", password: "" }).success).toBe(false);
+});
+
+test("exige une commune valide", () => {
+  expect(signUpSchema.safeParse({ ...valid, cityCode: "" }).success).toBe(false);
+  expect(signUpSchema.safeParse({ ...valid, cityCode: "2A004" }).success).toBe(true);
 });
