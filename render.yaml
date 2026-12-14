@@ -1,0 +1,41 @@
+# Déploiement sur Render (https://render.com) : « New » > « Blueprint », puis choisir ce dépôt.
+# Les valeurs marquées « sync: false » sont demandées à la création (voir docs/deploiement.md).
+services:
+  - type: web
+    name: ensemble
+    runtime: node
+    plan: free
+    # Francfort : au plus près de la base Supabase (région Europe), pour le RGPD et la rapidité.
+    region: frankfurt
+    branch: main
+    buildCommand: npm install -g pnpm@10 && pnpm install --frozen-lockfile && pnpm build
+    startCommand: pnpm start
+    healthCheckPath: /api/sante
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # Render transmet l'adresse IP des visiteurs dans X-Forwarded-For (limitation des tentatives).
+      - key: TRUST_PROXY
+        value: "true"
+      # Adresse publique du site, ex. https://ensemble.onrender.com (liens des e-mails et contrôle d'origine).
+      - key: PUBLIC_URL
+        sync: false
+      - key: APP_ORIGIN
+        sync: false
+      # Projet Supabase en ligne : Project Settings > API Keys.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      # Envoi des notifications par e-mail (mêmes identifiants Gmail qu'en local).
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      # Secret de la tâche planifiée qui appelle /api/cron/notifications (généré par Render).
+      - key: CRON_SECRET
+        generateValue: true

@@ -10,7 +10,8 @@ const MB = 1024 * 1024;
 export const MEDIA_LIMITS: Record<MediaKind, { max: number; maxBytes: number; label: string; plural: string }> = {
   photo: { max: 6, maxBytes: 10 * MB, label: "photo", plural: "Photos" },
   audio: { max: 3, maxBytes: 20 * MB, label: "vocal", plural: "Vocaux et extraits audio" },
-  video: { max: 2, maxBytes: 50 * MB, label: "vidéo", plural: "Vidéos" },
+  // 20 Mo : le stockage gratuit de Supabase en ligne est de 1 Go au total (la base accepte jusqu'à 50 Mo).
+  video: { max: 2, maxBytes: 20 * MB, label: "vidéo", plural: "Vidéos" },
 };
 
 /** Durée maximale d'un vocal enregistré depuis le site. */

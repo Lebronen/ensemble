@@ -20,7 +20,7 @@ export const LEGAL = {
   /** Adresse dédiée aux demandes RGPD (accès, rectification, effacement…). */
   privacyEmail: TODO,
   host: {
-    name: TODO, // ex. Vercel Inc., Render Services Inc.
+    name: "Render Services, Inc.",
     address: TODO,
     phone: TODO,
   },
@@ -28,18 +28,18 @@ export const LEGAL = {
   processors: [
     {
       name: "Supabase Inc.",
-      role: "Hébergement de la base de données et authentification des comptes",
-      location: "Région d'hébergement à choisir dans l'Union européenne (ex. Francfort)",
+      role: "Hébergement de la base de données, des photos, vocaux et vidéos, et authentification des comptes",
+      location: "Union européenne (région choisie à la création du projet)",
     },
     {
       name: "Google LLC (Gmail)",
-      role: "Envoi des e-mails de confirmation et de réinitialisation du mot de passe",
+      role: "Envoi des e-mails de confirmation, de réinitialisation du mot de passe et de notification",
       location: "États-Unis, transfert encadré par le Data Privacy Framework UE–États-Unis",
     },
     {
-      name: "Hébergeur du site",
+      name: "Render Services, Inc.",
       role: "Hébergement et exécution du site web",
-      location: TODO,
+      location: "Francfort (Allemagne) ; société établie aux États-Unis",
     },
   ],
 } as const;

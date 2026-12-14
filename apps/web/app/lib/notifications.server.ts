@@ -9,6 +9,10 @@ import type { Transporter } from "nodemailer";
  * minutes, le serveur relit les notifications dues, applique les choix de chaque membre et les règles de
  * regroupement (planNotifications), envoie les e-mails par SMTP et enregistre le résultat.
  *
+ * En production sur un hébergement qui s'endort quand personne ne visite le site (Render gratuit), une tâche
+ * planifiée externe appelle /api/cron/notifications toutes les quelques minutes : elle déclenche un passage
+ * (runNotifications) et garde le serveur éveillé.
+ *
  * Variables d'environnement (apps/web/.env) :
  * - SUPABASE_SECRET_KEY : clé secrète (« service_role ») ; sans elle, les notifications sont désactivées ;
  * - SMTP_USER, SMTP_PASS (et SMTP_HOST, SMTP_PORT, MAIL_FROM si besoin) : sans elles, les e-mails sont
@@ -20,27 +24,46 @@ const INTERVAL_MS = 60_000;
 const RETRY_DELAY_MS = 10 * 60_000;
 const STATE = Symbol.for("ensemble.notifications");
 
-type WorkerState = { timer: NodeJS.Timeout; running: boolean };
+/** État partagé par tout le processus (et conservé lors d'un rechargement à chaud en développement). */
+type WorkerState = { admin: SupabaseClient | null; started: boolean; running: boolean };
 const globals = globalThis as typeof globalThis & { [STATE]?: WorkerState };
 
-/** Démarre l'envoi périodique (une seule fois par processus, même après un rechargement à chaud). */
-export function startNotificationWorker() {
-  if (globals[STATE]) return;
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) {
-    console.warn("[notifications] SUPABASE_SECRET_KEY absente de apps/web/.env : les e-mails de notification sont désactivés.");
-    globals[STATE] = { timer: setTimeout(() => {}, 0), running: false };
-    return;
+function state(): WorkerState {
+  if (!globals[STATE]) {
+    const url = process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_SECRET_KEY;
+    if (!url || !key) console.warn("[notifications] SUPABASE_SECRET_KEY absente : les e-mails de notification sont désactivés.");
+    globals[STATE] = {
+      admin: url && key ? createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } }) : null,
+      started: false,
+      running: false,
+    };
   }
-  const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  const state: WorkerState = {
-    running: false,
-    timer: setInterval(() => void tick(admin, state), INTERVAL_MS),
-  };
-  state.timer.unref?.();
-  globals[STATE] = state;
-  setTimeout(() => void tick(admin, state), 5_000).unref?.();
+  return globals[STATE];
+}
+
+/** Démarre l'envoi périodique (une seule fois par processus). */
+export function startNotificationWorker() {
+  const current = state();
+  if (current.started || !current.admin) return;
+  current.started = true;
+  setInterval(() => void runNotifications(), INTERVAL_MS).unref?.();
+  setTimeout(() => void runNotifications(), 5_000).unref?.();
+}
+
+export type RunResult = { ok: boolean; sent: number; skipped?: "disabled" | "busy" };
+
+/** Un passage : lit les notifications dues, envoie les e-mails, enregistre le résultat. */
+export async function runNotifications(): Promise<RunResult> {
+  const current = state();
+  if (!current.admin) return { ok: false, sent: 0, skipped: "disabled" };
+  if (current.running) return { ok: true, sent: 0, skipped: "busy" };
+  current.running = true;
+  try {
+    return await tick(current.admin);
+  } finally {
+    current.running = false;
+  }
 }
 
 let transporter: Transporter | null | undefined;
@@ -72,32 +95,31 @@ async function getTransporter(): Promise<Transporter | null> {
   return transporter;
 }
 
-async function tick(admin: SupabaseClient, state: WorkerState) {
-  if (state.running) return;
-  state.running = true;
+async function tick(admin: SupabaseClient): Promise<RunResult> {
   try {
     const { data, error } = await admin.rpc("due_notifications", { p_limit: 200 });
     if (error) {
-      // Migration pas encore appliquée, ou base arrêtée : on réessaiera à la prochaine minute.
+      // Migration pas encore appliquée, ou base arrêtée : on réessaiera au prochain passage.
       if (error.code !== "PGRST202") console.error("[notifications] Lecture impossible :", error.code, error.message);
-      return;
+      return { ok: false, sent: 0 };
     }
     const rows = (data ?? []) as DueNotification[];
-    if (rows.length === 0) return;
-    await deliver(admin, planNotifications(rows));
+    if (rows.length === 0) return { ok: true, sent: 0 };
+    return { ok: true, sent: await deliver(admin, planNotifications(rows)) };
   } catch (error) {
     console.error("[notifications] Erreur :", error);
-  } finally {
-    state.running = false;
+    return { ok: false, sent: 0 };
   }
 }
 
-async function deliver(admin: SupabaseClient, plan: NotificationPlan) {
+/** Envoie les e-mails prévus et renvoie le nombre d'e-mails envoyés. */
+async function deliver(admin: SupabaseClient, plan: NotificationPlan): Promise<number> {
   const smtp = await getTransporter();
   const baseUrl = process.env.PUBLIC_URL ?? process.env.APP_ORIGIN ?? "http://localhost:5173";
   const from = process.env.MAIL_FROM ?? (process.env.SMTP_USER ? `Ensemble <${process.env.SMTP_USER}>` : "Ensemble <notifications@localhost>");
   const sent: number[] = [];
   const failed: number[] = [];
+  let emailsSent = 0;
 
   for (const email of plan.emails) {
     const rendered = renderNotificationEmail(email, baseUrl);
@@ -116,6 +138,7 @@ async function deliver(admin: SupabaseClient, plan: NotificationPlan) {
         console.info(`[notifications] (non envoyé) À ${email.to} : ${rendered.subject}\n${rendered.text}\n`);
       }
       sent.push(...email.ids);
+      emailsSent += 1;
     } catch (error) {
       console.error(`[notifications] Envoi impossible à ${email.to} :`, error);
       failed.push(...email.ids);
@@ -128,4 +151,5 @@ async function deliver(admin: SupabaseClient, plan: NotificationPlan) {
   const results = [await settle(sent, plan.cancelled, failed, new Date(Date.now() + RETRY_DELAY_MS).toISOString())];
   for (const group of plan.postponed) results.push(await settle([], [], group.ids, group.until));
   for (const { error } of results) if (error) console.error("[notifications] Enregistrement impossible :", error.message);
+  return emailsSent;
 }

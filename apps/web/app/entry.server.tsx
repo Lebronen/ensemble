@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { PassThrough } from "node:stream";
 import { createReadableStreamFromReadable } from "@react-router/node";
 import { isbot } from "isbot";
@@ -5,6 +6,10 @@ import { renderToPipeableStream } from "react-dom/server";
 import type { EntryContext } from "react-router";
 import { ServerRouter } from "react-router";
 import { startNotificationWorker } from "./lib/notifications.server";
+
+// En production locale (« pnpm start »), react-router-serve ne lit pas apps/web/.env : on le charge ici.
+// Les variables déjà définies (par l'hébergeur ou par le serveur de développement) ne sont pas écrasées.
+if (existsSync(".env")) process.loadEnvFile(".env");
 
 // Envoi des notifications par e-mail, toutes les minutes, tant que le serveur tourne.
 startNotificationWorker();
