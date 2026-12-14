@@ -5,7 +5,7 @@ import {
   profileUpdateSchema,
   RADIUS_OPTIONS,
 } from "@app/shared";
-import { KeyRound } from "lucide-react";
+import { Download, KeyRound, Trash2 } from "lucide-react";
 import { data, Form, Link, useFetcher, useNavigation, useSearchParams } from "react-router";
 import { z } from "zod";
 import { CityField } from "~/components/city-field";
@@ -219,6 +219,20 @@ export default function MyProfile({ loaderData, actionData }: Route.ComponentPro
         <Link to="/reinitialiser-mot-de-passe" className="inline-flex items-center gap-2 text-sm text-accent hover:underline">
           <KeyRound size={16} aria-hidden />
           Changer mon mot de passe
+        </Link>
+      </Section>
+
+      <Section title="Mes données" className="mt-10" description="Vos droits RGPD, sans avoir à nous écrire.">
+        <a href="/api/mes-donnees" className="inline-flex items-center gap-2 text-sm text-accent hover:underline">
+          <Download size={16} aria-hidden />
+          Télécharger mes données (JSON)
+        </a>
+        <Link to="/confidentialite" className="block text-sm text-muted hover:text-ink hover:underline">
+          Comment vos données sont utilisées
+        </Link>
+        <Link to="/supprimer-mon-compte" className="inline-flex items-center gap-2 text-sm text-red-300 hover:underline">
+          <Trash2 size={16} aria-hidden />
+          Supprimer mon compte
         </Link>
       </Section>
 

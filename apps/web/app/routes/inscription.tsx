@@ -1,8 +1,8 @@
-import { BIO_MAX_LENGTH, INSTRUMENTS, LOOKING_FOR_OPTIONS, signUpSchema } from "@app/shared";
+import { BIO_MAX_LENGTH, INSTRUMENTS, LOOKING_FOR_OPTIONS, MINIMUM_AGE, signUpSchema, TERMS_VERSION } from "@app/shared";
 import { data, Form, Link, redirect } from "react-router";
 import { z } from "zod";
 import { CityField } from "~/components/city-field";
-import { Alert, AuthShell, ChipGroup, PasswordField, RadioGroup, SubmitButton, TextAreaField, TextField } from "~/components/form";
+import { Alert, AuthShell, Checkbox, ChipGroup, PasswordField, RadioGroup, SubmitButton, TextAreaField, TextField } from "~/components/form";
 import { type FormResult, list, text } from "~/lib/forms";
 import { getCommune } from "~/lib/geo.server";
 import { isPasswordPwned } from "~/lib/pwned.server";
@@ -47,8 +47,10 @@ export async function action({ request }: Route.ActionArgs) {
     inBand: inBand === "oui" ? true : inBand === "non" ? false : undefined,
     bio: text(formData, "bio"),
     cityCode: text(formData, "cityCode"),
+    adult: formData.get("adult") === "on",
+    acceptTerms: formData.get("acceptTerms") === "on",
   };
-  const { password: _password, passwordConfirm: _passwordConfirm, ...rest } = raw;
+  const { password: _password, passwordConfirm: _passwordConfirm, adult: _adult, acceptTerms: _terms, ...rest } = raw;
   const values: Values = { ...rest, cityLabel: text(formData, "cityCodeLabel") };
 
   const parsed = signUpSchema.safeParse(raw);
@@ -99,6 +101,9 @@ export async function action({ request }: Route.ActionArgs) {
         city_code: commune.code,
         longitude: commune.longitude,
         latitude: commune.latitude,
+        // Preuve du consentement, exigée par la base (déclencheur handle_new_user).
+        terms_version: TERMS_VERSION,
+        adult: true,
       },
     },
   });
@@ -187,6 +192,23 @@ export default function SignUp({ actionData }: Route.ComponentProps) {
           errors={errors.bio}
           placeholder="Votre parcours, vos influences, ce que vous aimeriez jouer…"
         />
+        <fieldset className="space-y-3 rounded-lg border border-line p-4">
+          <legend className="px-1 text-sm font-medium">Avant de créer votre compte</legend>
+          <Checkbox name="adult" errors={errors.adult}>
+            J'ai {MINIMUM_AGE} ans ou plus.
+          </Checkbox>
+          <Checkbox name="acceptTerms" errors={errors.acceptTerms}>
+            J'accepte les{" "}
+            <Link to="/conditions" target="_blank" className="text-accent underline">
+              conditions d'utilisation
+            </Link>{" "}
+            et j'ai lu la{" "}
+            <Link to="/confidentialite" target="_blank" className="text-accent underline">
+              politique de confidentialité
+            </Link>
+            .
+          </Checkbox>
+        </fieldset>
         <SubmitButton pendingLabel="Création du compte…">Créer mon compte</SubmitButton>
       </Form>
     </AuthShell>

@@ -16,6 +16,11 @@ export default [
     route("reinitialiser-mot-de-passe", "routes/reinitialiser-mot-de-passe.tsx"),
     route("auth/confirm", "routes/auth-confirm.tsx"),
     route("mon-profil", "routes/mon-profil.tsx"),
+    route("accepter-conditions", "routes/accepter-conditions.tsx"),
+    route("supprimer-mon-compte", "routes/supprimer-mon-compte.tsx"),
+    route("mentions-legales", "routes/legal/mentions-legales.tsx"),
+    route("confidentialite", "routes/legal/confidentialite.tsx"),
+    route("conditions", "routes/legal/conditions.tsx"),
     route("messages", "routes/messages.tsx", [
       index("routes/messages-index.tsx"),
       route(":id", "routes/conversation.tsx"),
@@ -25,4 +30,5 @@ export default [
   route("api/communes", "routes/api-communes.ts"),
   route("api/swipe", "routes/api-swipe.ts"),
   route("api/safety", "routes/api-safety.ts"),
+  route("api/mes-donnees", "routes/api-mes-donnees.ts"),
 ] satisfies RouteConfig;

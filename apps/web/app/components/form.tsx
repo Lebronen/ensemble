@@ -262,3 +262,25 @@ export function Alert({ tone = "error", children }: { tone?: "error" | "success"
     </div>
   );
 }
+
+/** Case à cocher obligatoire (consentement), jamais pré-cochée. */
+export function Checkbox({ name, errors, children }: { name: string; errors?: string[]; children: ReactNode }) {
+  const id = useId();
+  return (
+    <div>
+      <div className="flex items-start gap-2 text-sm">
+        <input
+          id={id}
+          type="checkbox"
+          name={name}
+          required
+          aria-invalid={errors?.length ? true : undefined}
+          aria-describedby={errors?.length ? `${id}-errors` : undefined}
+          className="mt-0.5 size-4 shrink-0 accent-amber-500"
+        />
+        <label htmlFor={id}>{children}</label>
+      </div>
+      <FieldErrors id={`${id}-errors`} errors={errors} />
+    </div>
+  );
+}
