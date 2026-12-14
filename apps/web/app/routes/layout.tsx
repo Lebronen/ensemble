@@ -35,6 +35,7 @@ const TERMS_EXEMPT_PATHS = new Set([
   "/mentions-legales",
   "/supprimer-mon-compte",
   "/deconnexion",
+  "/notifications/desabonner",
 ]);
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
