@@ -103,6 +103,11 @@ export async function action({ request }: Route.ActionArgs) {
     },
   });
 
+  // Adresse déjà inscrite : même réponse qu'une inscription réussie, pour ne pas révéler qui a un compte.
+  if (error?.code === "user_already_exists") {
+    return redirect("/inscription/verifier-email", { headers });
+  }
+
   if (error) {
     if (error.code === "weak_password") {
       return data<FormResult<Values>>({ errors: { password: ["Ce mot de passe est trop faible. Choisissez-en un autre."] }, values }, { status: 400 });
