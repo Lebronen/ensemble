@@ -10,7 +10,7 @@ import type { Route } from "./+types/api-media";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const KINDS: MediaKind[] = ["photo", "audio", "video"];
 /** Taille maximale d'une requête d'envoi (la plus grosse vidéo autorisée, plus une marge). */
-const MAX_REQUEST_BYTES = 52 * 1024 * 1024;
+const MAX_REQUEST_BYTES = 22 * 1024 * 1024;
 
 export type MediaResponse = { ok: true } | { ok: false; error: string };
 
@@ -22,7 +22,7 @@ export async function action({ request }: Route.ActionArgs) {
   if (!user) return fail("Connectez-vous pour continuer.", 401);
 
   const length = Number(request.headers.get("Content-Length") ?? "0");
-  if (length > MAX_REQUEST_BYTES) return fail("Fichier trop lourd (50 Mo maximum).", 413);
+  if (length > MAX_REQUEST_BYTES) return fail("Fichier trop lourd (20 Mo maximum).", 413);
 
   const formData = await request.formData();
   const intent = text(formData, "intent");

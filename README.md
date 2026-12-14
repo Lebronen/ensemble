@@ -35,6 +35,10 @@ Après toute modification de ce fichier ou de `supabase/config.toml`, relancez l
 
 Les migrations sont dans `supabase/migrations`, et `pnpm db:reset` les rejoue depuis une base vide.
 
+## Mise en ligne
+
+Pour faire tester le site sans nom de domaine (Render et Supabase gratuits) : voir [docs/deploiement.md](docs/deploiement.md).
+
 ## Comptes et sécurité
 
 - **Mots de passe :** 10 caractères minimum avec au moins une majuscule, un chiffre et un caractère spécial, et refus des mots de passe présents dans des fuites connues (Have I Been Pwned, méthode k-anonymity).

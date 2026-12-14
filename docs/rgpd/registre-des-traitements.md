@@ -15,7 +15,7 @@ Les champs entre crochets sont à compléter une fois la structure éditrice cr�
 | Base légale | Exécution du contrat (CGU), art. 6.1.b |
 | Personnes concernées | Membres majeurs (18 ans et plus) |
 | Données | E-mail, empreinte du mot de passe (bcrypt), prénom, nom, déclaration de majorité, version et date d'acceptation des CGU |
-| Destinataires | Équipe de l'éditeur ; sous-traitants : Supabase (base et authentification), Google (envoi des e-mails) |
+| Destinataires | Équipe de l'éditeur ; sous-traitants : Supabase (base, authentification et fichiers, région Europe), Render (hébergement du site, région Francfort), Google (envoi des e-mails) |
 | Transferts hors UE | Google LLC (États-Unis), Data Privacy Framework |
 | Durée | Durée du compte ; suppression après 2 ans d'inactivité, avec avertissement un mois avant |
 | Sécurité | HTTPS, cookies de session httpOnly, empreinte bcrypt, refus des mots de passe fuités, limitation des tentatives, RLS |
