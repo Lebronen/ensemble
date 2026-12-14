@@ -25,6 +25,7 @@ export default [
     route("mon-profil", "routes/mon-profil.tsx"),
     route("bienvenue", "routes/bienvenue.tsx"),
     route("accepter-conditions", "routes/accepter-conditions.tsx"),
+    route("notifications/desabonner", "routes/notifications-desabonner.tsx"),
     route("supprimer-mon-compte", "routes/supprimer-mon-compte.tsx"),
     route("mentions-legales", "routes/legal/mentions-legales.tsx"),
     route("confidentialite", "routes/legal/confidentialite.tsx"),
@@ -40,5 +41,6 @@ export default [
   route("api/safety", "routes/api-safety.ts"),
   route("api/mes-donnees", "routes/api-mes-donnees.ts"),
   route("api/media", "routes/api-media.ts"),
+  route("api/notifications", "routes/api-notifications.ts"),
   route("media/:id", "routes/media.ts"),
 ] satisfies RouteConfig;

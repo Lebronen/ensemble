@@ -10,6 +10,7 @@ import { data, Form, Link, useFetcher, useNavigation, useSearchParams } from "re
 import { z } from "zod";
 import { CityField } from "~/components/city-field";
 import { MediaManager } from "~/components/media-manager";
+import { NotificationSettings } from "~/components/notification-settings";
 import { InstrumentsField, MusicalFields, readMusicalFields } from "~/components/musical-fields";
 import { Alert, AuthShell, ChipGroup, RadioGroup, TextAreaField, TextField } from "~/components/form";
 import { type FormResult, list, text } from "~/lib/forms";
@@ -46,7 +47,18 @@ export async function loader({ request }: Route.LoaderArgs) {
       .select("first_name, instruments, looking_for, in_band, bio, city, city_code, search_radius_km, genres, instrument_levels, goals, repertoire, availability")
       .eq("id", user.id)
       .single<Profile>(),
-    supabase.from("private_profiles").select("last_name").eq("id", user.id).single<{ last_name: string }>(),
+    supabase
+      .from("private_profiles")
+      .select("last_name, notify_likes, notify_matches, notify_messages, notify_ads, notify_bands")
+      .eq("id", user.id)
+      .single<{
+        last_name: string;
+        notify_likes?: boolean;
+        notify_matches?: boolean;
+        notify_messages?: boolean;
+        notify_ads?: boolean;
+        notify_bands?: boolean;
+      }>(),
     supabase
       .from("blocks")
       .select("blocked_id, created_at, blocked:profiles!blocks_blocked_id_fkey(first_name)")
@@ -63,6 +75,13 @@ export async function loader({ request }: Route.LoaderArgs) {
     {
       email: user.email ?? "",
       lastName: privateResult.data?.last_name ?? "",
+      notifications: {
+        notify_likes: privateResult.data?.notify_likes ?? true,
+        notify_matches: privateResult.data?.notify_matches ?? true,
+        notify_messages: privateResult.data?.notify_messages ?? true,
+        notify_ads: privateResult.data?.notify_ads ?? true,
+        notify_bands: privateResult.data?.notify_bands ?? true,
+      },
       profile: profileResult.data,
       blocked,
       media: media[user.id] ?? [],
@@ -144,7 +163,7 @@ const notices: Record<string, string> = {
 };
 
 export default function MyProfile({ loaderData, actionData }: Route.ComponentProps) {
-  const { profile, lastName, email, blocked, media } = loaderData;
+  const { profile, lastName, email, blocked, media, notifications } = loaderData;
   const errors = actionData?.errors ?? {};
   const [searchParams] = useSearchParams();
   const notice = notices[searchParams.get("info") ?? ""];
@@ -239,6 +258,12 @@ export default function MyProfile({ loaderData, actionData }: Route.ComponentPro
       >
         <MediaManager media={media} />
       </Section>
+
+      <div id="notifications" className="scroll-mt-6">
+        <Section title="Notifications par e-mail" className="mt-10" description={`Envoyées à ${email}. Chaque e-mail contient aussi un lien pour se désabonner.`}>
+          <NotificationSettings values={notifications} />
+        </Section>
+      </div>
 
       <Section title="Mon compte" className="mt-10">
         <div>

@@ -53,6 +53,18 @@ Les champs entre crochets sont à compléter une fois la structure éditrice cr�
 | Destinataires | Destinataire du message ; équipe de modération pour un message signalé |
 | Durée | Durée du compte de l'expéditeur et du destinataire (suppression en cascade) |
 
+## 3 bis. Notifications par e-mail
+
+| Rubrique | Contenu |
+|---|---|
+| Finalité | Prévenir un membre d'un like, d'un match, d'un message non lu, d'une réponse à ses annonces ou d'une invitation dans un groupe |
+| Base légale | Exécution du contrat, art. 6.1.b (notifications liées au service, activées par défaut, désactivables à tout moment) |
+| Données | Adresse e-mail, prénom, prénom de l'autre membre, titre de l'annonce ou nom du groupe, choix de notification, jeton de désabonnement, file d'attente des notifications |
+| Destinataires | Le membre concerné ; sous-traitant d'envoi : Google (Gmail) |
+| Transferts hors UE | Google LLC (États-Unis), Data Privacy Framework |
+| Durée | File d'attente : 30 jours après envoi ou annulation. Choix : durée du compte |
+| Droits | Désabonnement en un clic dans chaque e-mail (en-tête List-Unsubscribe), réglages dans « Mon profil » |
+
 ## 4. Modération et sécurité
 
 | Rubrique | Contenu |

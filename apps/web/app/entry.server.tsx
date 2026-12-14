@@ -4,6 +4,10 @@ import { isbot } from "isbot";
 import { renderToPipeableStream } from "react-dom/server";
 import type { EntryContext } from "react-router";
 import { ServerRouter } from "react-router";
+import { startNotificationWorker } from "./lib/notifications.server";
+
+// Envoi des notifications par e-mail, toutes les minutes, tant que le serveur tourne.
+startNotificationWorker();
 
 export const streamTimeout = 5_000;
 
