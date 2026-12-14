@@ -1,6 +1,7 @@
 import { DEFAULT_RADIUS_KM, INSTRUMENTS, LIKE_MESSAGE_MAX_LENGTH, labelOf, RADIUS_OPTIONS } from "@app/shared";
 import { computeAffinity, rankCandidates, type SwipeRecord } from "@app/shared/matching";
-import { Heart, MapPin, MessageCircle, Sparkles, X } from "lucide-react";
+import { Flag, Heart, MapPin, MessageCircle, Sparkles, X } from "lucide-react";
+import { ReportDialog } from "~/components/safety";
 import { useCallback, useEffect, useId, useState } from "react";
 import { data, Form, Link, useLoaderData, useNavigate, useRevalidator, useSearchParams, useSubmit } from "react-router";
 import { requireUser } from "~/lib/supabase.server";
@@ -544,6 +545,7 @@ function LikeComposer({ name, onSend, onCancel }: { name: string; onSend: (messa
 function IncomingLikes({ incoming, onSwipe }: { incoming: Incoming[]; onSwipe: SwipeFn }) {
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [composingFor, setComposingFor] = useState<string | null>(null);
+  const [reporting, setReporting] = useState<Incoming | null>(null);
   const visible = incoming.filter((i) => !hidden.has(i.id));
   if (visible.length === 0) return null;
 
@@ -574,6 +576,13 @@ function IncomingLikes({ incoming, onSwipe }: { incoming: Incoming[]; onSwipe: S
                   {person.message}
                 </p>
               )}
+              <button
+                type="button"
+                onClick={() => setReporting(person)}
+                className="mt-3 flex items-center gap-1 text-xs text-muted hover:text-red-300"
+              >
+                <Flag size={12} aria-hidden /> Signaler
+              </button>
               {composingFor === person.id ? (
                 <LikeComposer name={person.firstName} onSend={(m) => answer(person, "like", m)} onCancel={() => setComposingFor(null)} />
               ) : (
@@ -599,6 +608,13 @@ function IncomingLikes({ incoming, onSwipe }: { incoming: Incoming[]; onSwipe: S
           </li>
         ))}
       </ul>
+      {reporting && (
+        <ReportDialog
+          person={reporting}
+          onClose={() => setReporting(null)}
+          onDone={(blocked) => blocked && setHidden((h) => new Set(h).add(reporting.id))}
+        />
+      )}
     </section>
   );
 }

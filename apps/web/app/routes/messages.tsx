@@ -1,6 +1,6 @@
 import { labelOf } from "@app/shared";
 import { MessageCircle } from "lucide-react";
-import { data, Link, NavLink, Outlet, useParams } from "react-router";
+import { data, Link, NavLink, Outlet, useParams, useSearchParams } from "react-router";
 import { shortDate } from "~/lib/dates";
 import { requireUser } from "~/lib/supabase.server";
 import { usePolling } from "~/lib/use-polling";
@@ -34,6 +34,8 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function Messages({ loaderData }: Route.ComponentProps) {
   const { conversations } = loaderData;
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const ended = searchParams.get("info") === "termine";
   usePolling(4000);
 
   return (
@@ -43,6 +45,11 @@ export default function Messages({ loaderData }: Route.ComponentProps) {
         className={cn("w-full shrink-0 overflow-y-auto border-r border-line md:block md:w-80", id ? "hidden" : "block")}
       >
         <h1 className="px-5 pt-6 pb-3 text-2xl font-semibold">Messages</h1>
+        {ended && (
+          <p role="status" className="mx-5 mb-3 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">
+            C'est fait : cette conversation est fermée.
+          </p>
+        )}
         {conversations.length === 0 ? (
           <div className="px-5 text-sm text-muted">
             <p>Pas encore de conversation.</p>

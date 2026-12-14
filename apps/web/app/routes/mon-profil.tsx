@@ -6,7 +6,7 @@ import {
   RADIUS_OPTIONS,
 } from "@app/shared";
 import { KeyRound } from "lucide-react";
-import { data, Form, Link, useNavigation, useSearchParams } from "react-router";
+import { data, Form, Link, useFetcher, useNavigation, useSearchParams } from "react-router";
 import { z } from "zod";
 import { CityField } from "~/components/city-field";
 import { Alert, AuthShell, ChipGroup, RadioGroup, TextAreaField, TextField } from "~/components/form";
@@ -32,21 +32,30 @@ type Profile = {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { supabase, user, headers } = await requireUser(request);
-  const [profileResult, privateResult] = await Promise.all([
+  const [profileResult, privateResult, blocksResult] = await Promise.all([
     supabase
       .from("profiles")
       .select("first_name, instruments, looking_for, in_band, bio, city, city_code, search_radius_km")
       .eq("id", user.id)
       .single<Profile>(),
     supabase.from("private_profiles").select("last_name").eq("id", user.id).single<{ last_name: string }>(),
+    supabase
+      .from("blocks")
+      .select("blocked_id, created_at, blocked:profiles!blocks_blocked_id_fkey(first_name)")
+      .order("created_at", { ascending: false }),
   ]);
   if (profileResult.error) throw profileResult.error;
+
+  const blocked = ((blocksResult.data ?? []) as unknown as Array<{ blocked_id: string; blocked: { first_name: string } | null }>).map(
+    (b) => ({ id: b.blocked_id, firstName: b.blocked?.first_name ?? "Membre" }),
+  );
 
   return data(
     {
       email: user.email ?? "",
       lastName: privateResult.data?.last_name ?? "",
       profile: profileResult.data,
+      blocked,
     },
     { headers },
   );
@@ -121,7 +130,7 @@ const notices: Record<string, string> = {
 };
 
 export default function MyProfile({ loaderData, actionData }: Route.ComponentProps) {
-  const { profile, lastName, email } = loaderData;
+  const { profile, lastName, email, blocked } = loaderData;
   const errors = actionData?.errors ?? {};
   const [searchParams] = useSearchParams();
   const notice = notices[searchParams.get("info") ?? ""];
@@ -212,6 +221,18 @@ export default function MyProfile({ loaderData, actionData }: Route.ComponentPro
           Changer mon mot de passe
         </Link>
       </Section>
+
+      <Section title="Personnes bloquées" className="mt-10" description="Elles ne voient plus votre profil et ne peuvent plus vous écrire.">
+        {blocked.length === 0 ? (
+          <p className="text-sm text-muted">Vous n'avez bloqué personne.</p>
+        ) : (
+          <ul className="divide-y divide-line rounded-lg border border-line">
+            {blocked.map((b) => (
+              <BlockedRow key={b.id} id={b.id} firstName={b.firstName} />
+            ))}
+          </ul>
+        )}
+      </Section>
     </AuthShell>
   );
 }
@@ -236,3 +257,19 @@ function Section({
   );
 }
 
+function BlockedRow({ id, firstName }: { id: string; firstName: string }) {
+  const fetcher = useFetcher();
+  const pending = fetcher.state !== "idle";
+  return (
+    <li className="flex items-center justify-between gap-3 px-4 py-3">
+      <span>{firstName}</span>
+      <fetcher.Form method="post" action="/api/safety">
+        <input type="hidden" name="intent" value="unblock" />
+        <input type="hidden" name="other" value={id} />
+        <button type="submit" disabled={pending} className="text-sm text-accent hover:underline disabled:opacity-60">
+          {pending ? "…" : "Débloquer"}
+        </button>
+      </fetcher.Form>
+    </li>
+  );
+}

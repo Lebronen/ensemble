@@ -24,4 +24,5 @@ export default [
   // Route de données (sans page) : autocomplétion des communes.
   route("api/communes", "routes/api-communes.ts"),
   route("api/swipe", "routes/api-swipe.ts"),
+  route("api/safety", "routes/api-safety.ts"),
 ] satisfies RouteConfig;

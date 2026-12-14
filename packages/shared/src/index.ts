@@ -169,3 +169,22 @@ export const profileUpdateSchema = z.object({ ...profileFields, searchRadius: ra
 
 export type ProfileUpdate = z.infer<typeof profileUpdateSchema>;
 
+/** Motifs de signalement (mêmes valeurs qu'en base). */
+export const REPORT_REASONS = [
+  { id: "harcelement", label: "Harcèlement ou propos insultants" },
+  { id: "contenu_inapproprie", label: "Contenu sexuel ou inapproprié" },
+  { id: "arnaque", label: "Arnaque, spam ou publicité" },
+  { id: "faux_profil", label: "Faux profil ou usurpation" },
+  { id: "mineur", label: "La personne semble mineure" },
+  { id: "autre", label: "Autre raison" },
+] as const;
+
+export type ReportReason = (typeof REPORT_REASONS)[number]["id"];
+export const REPORT_DETAILS_MAX_LENGTH = 1000;
+
+export const reportSchema = z.object({
+  reason: z.enum(REPORT_REASONS.map((r) => r.id) as [ReportReason, ...ReportReason[]], "Choisissez un motif."),
+  details: z.string().trim().max(REPORT_DETAILS_MAX_LENGTH, `${REPORT_DETAILS_MAX_LENGTH} caractères maximum.`),
+  messageId: z.coerce.number().int().positive().nullable(),
+  alsoBlock: z.boolean(),
+});
