@@ -5,6 +5,7 @@ import { data, Link, useFetcher, useNavigate } from "react-router";
 import { ReportDialog, SafetyMenu } from "~/components/safety";
 import { formatDay, formatTime, sameDay } from "~/lib/dates";
 import { text } from "~/lib/forms";
+import { mainPhotos } from "~/lib/media.server";
 import { MINUTE, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
@@ -39,9 +40,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   if (!match) throw data("Conversation introuvable", { status: 404 });
 
   const pair = `and(sender_id.eq.${user.id},recipient_id.eq.${match.id}),and(sender_id.eq.${match.id},recipient_id.eq.${user.id})`;
-  const [{ data: rows, error: messagesError }] = await Promise.all([
+  const [{ data: rows, error: messagesError }, , photos] = await Promise.all([
     supabase.from("messages").select("id, sender_id, body, created_at, read_at").or(pair).order("created_at", { ascending: false }).limit(200),
     supabase.rpc("mark_conversation_read", { p_other: match.id }),
+    mainPhotos(supabase, [match.id]),
   ]);
   if (messagesError) throw messagesError;
 
@@ -54,6 +56,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
         instruments: match.instruments,
         city: match.city,
         likeMessage: match.their_message,
+        photo: photos[match.id] ?? null,
       },
       myLikeMessage: match.my_message,
       matchedAt: match.matched_at,
@@ -126,7 +129,7 @@ export default function Conversation({ loaderData }: Route.ComponentProps) {
         <Link to="/messages" className="text-muted hover:text-ink md:hidden" aria-label="Retour aux conversations">
           <ArrowLeft size={20} />
         </Link>
-        <Avatar name={other.firstName} size="lg" />
+        <Avatar name={other.firstName} photo={other.photo} size="lg" />
         <div className="min-w-0">
           <h2 className="truncate font-semibold">{other.firstName}</h2>
           <p className="truncate text-sm text-muted">

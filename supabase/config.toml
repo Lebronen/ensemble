@@ -1,5 +1,10 @@
 project_id = "ensemble"
 
+[storage]
+enabled = true
+# Taille maximale d'un fichier envoyé (vidéos de profil).
+file_size_limit = "50MiB"
+
 [auth]
 site_url = "http://localhost:5173"
 # Adresses vers lesquelles les liens des e-mails peuvent pointer : ce PC et les appareils du réseau local.

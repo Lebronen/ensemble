@@ -4,6 +4,8 @@ import { Flag, Heart, MapPin, MessageCircle, Sparkles, X } from "lucide-react";
 import { ReportDialog } from "~/components/safety";
 import { useCallback, useEffect, useId, useState } from "react";
 import { data, Form, Link, useLoaderData, useNavigate, useRevalidator, useSearchParams, useSubmit } from "react-router";
+import { ProfileMedia } from "~/components/profile-media";
+import { mediaByProfile } from "~/lib/media.server";
 import { requireUser } from "~/lib/supabase.server";
 import { cn } from "~/lib/utils";
 import type { Route } from "./+types/musiciens";
@@ -98,6 +100,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     .slice(0, view === "decouverte" ? 20 : 60);
 
   const incomingRows = (incomingResult.data ?? []) as IncomingRow[];
+  const media = await mediaByProfile(supabase, [...ranked.map((c) => c.id), ...incomingRows.map((r) => r.id)]);
 
   return data(
     {
@@ -118,6 +121,7 @@ export async function loader({ request }: Route.LoaderArgs) {
         message: r.message,
         reasons: [] as string[],
         myAction: null as "like" | "pass" | null,
+        media: media[r.id] ?? [],
       })),
       candidates: ranked.map((c) => ({
         id: c.id,
@@ -129,6 +133,7 @@ export async function loader({ request }: Route.LoaderArgs) {
         city: c.city,
         reasons: c.reasons,
         myAction: c.my_action,
+        media: media[c.id] ?? [],
       })),
     },
     { headers },
@@ -396,6 +401,11 @@ function List({ candidates, onSwipe }: { candidates: Card[]; onSwipe: SwipeFn })
 function ProfileCard({ card, large = false, children }: { card: Card; large?: boolean; children?: React.ReactNode }) {
   return (
     <article className={cn("h-full rounded-xl border border-line bg-panel", large ? "p-6" : "p-4")}>
+      {card.media.length > 0 && (
+        <div className="mb-4">
+          <ProfileMedia media={card.media} name={card.firstName} compact={!large} />
+        </div>
+      )}
       <div className="flex items-start justify-between gap-3">
         <h2 className={cn("font-semibold", large ? "text-2xl" : "text-lg")}>{card.firstName}</h2>
         {card.city && (

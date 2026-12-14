@@ -26,7 +26,7 @@ Les champs entre crochets sont à compléter une fois la structure éditrice cr�
 |---|---|
 | Finalité | Afficher les profils, classer les suggestions, gérer likes, refus et matchs |
 | Base légale | Exécution du contrat, art. 6.1.b |
-| Données | Instruments, recherche, groupe, bio, commune (centre géographique uniquement), rayon de recherche, likes, refus, messages joints aux likes |
+| Données | Instruments, recherche, groupe, bio, commune (centre géographique uniquement), rayon de recherche, photos (réencodées, métadonnées retirées), vocaux et vidéos, likes, refus, messages joints aux likes |
 | Destinataires | Autres membres connectés (prénom, commune, instruments, recherche, groupe, bio) ; destinataire d'un like |
 | Profilage | Classement automatique des suggestions (compatibilité, distance, préférences apprises des likes). Aucun effet juridique ni significatif au sens de l'art. 22 |
 | Durée | Durée du compte |
