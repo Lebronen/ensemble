@@ -1,7 +1,8 @@
 import { labelOf, MESSAGE_MAX_LENGTH } from "@app/shared";
-import { ArrowLeft, Send } from "lucide-react";
-import { Fragment, useEffect, useRef, useState } from "react";
-import { data, Link, useFetcher } from "react-router";
+import { ArrowLeft, Flag, Send } from "lucide-react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { data, Link, useFetcher, useNavigate } from "react-router";
+import { ReportDialog, SafetyMenu } from "~/components/safety";
 import { formatDay, formatTime, sameDay } from "~/lib/dates";
 import { text } from "~/lib/forms";
 import { MINUTE, withinLimits } from "~/lib/rate-limit.server";
@@ -114,6 +115,10 @@ export default function Conversation({ loaderData }: Route.ComponentProps) {
   }, [lastId, pendingBody, other.id]);
 
   const lastMine = [...messages].reverse().find((m) => m.sender_id === me);
+  const navigate = useNavigate();
+  const [reporting, setReporting] = useState<{ id: number; body: string } | null>(null);
+  const person = { id: other.id, firstName: other.firstName };
+  const leave = useCallback(() => navigate("/messages?info=termine", { replace: true }), [navigate]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -129,7 +134,16 @@ export default function Conversation({ loaderData }: Route.ComponentProps) {
             {other.city ? ` · ${other.city}` : ""}
           </p>
         </div>
+        <SafetyMenu person={person} onDone={leave} />
       </header>
+      {reporting && (
+        <ReportDialog
+          person={person}
+          message={reporting}
+          onClose={() => setReporting(null)}
+          onDone={(blocked) => blocked && leave()}
+        />
+      )}
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4" aria-live="polite">
         <p className="mb-4 text-center text-xs text-muted">Vous avez matché le {formatDay(matchedAt)}</p>
@@ -145,7 +159,12 @@ export default function Conversation({ loaderData }: Route.ComponentProps) {
                 {(!previous || !sameDay(previous.created_at, m.created_at)) && (
                   <li className="py-3 text-center text-xs text-muted">{formatDay(m.created_at)}</li>
                 )}
-                <Bubble mine={mine} body={m.body} time={formatTime(m.created_at)} />
+                <Bubble
+                  mine={mine}
+                  body={m.body}
+                  time={formatTime(m.created_at)}
+                  onReport={mine ? undefined : () => setReporting({ id: m.id, body: m.body })}
+                />
                 {mine && m.id === lastMine?.id && m.read_at && (
                   <li className="pr-1 text-right text-xs text-muted">Vu</li>
                 )}
@@ -204,9 +223,21 @@ export default function Conversation({ loaderData }: Route.ComponentProps) {
   );
 }
 
-function Bubble({ mine, body, time, pending = false }: { mine: boolean; body: string; time: string; pending?: boolean }) {
+function Bubble({
+  mine,
+  body,
+  time,
+  pending = false,
+  onReport,
+}: {
+  mine: boolean;
+  body: string;
+  time: string;
+  pending?: boolean;
+  onReport?: () => void;
+}) {
   return (
-    <li className={cn("flex", mine ? "justify-end" : "justify-start")}>
+    <li className={cn("group flex items-center gap-1", mine ? "justify-end" : "justify-start")}>
       <div
         className={cn(
           "max-w-[75%] rounded-2xl px-3.5 py-2",
@@ -217,6 +248,17 @@ function Bubble({ mine, body, time, pending = false }: { mine: boolean; body: st
         <p className="whitespace-pre-wrap break-words">{body}</p>
         <p className={cn("mt-0.5 text-right text-[11px]", mine ? "text-black/60" : "text-muted")}>{time}</p>
       </div>
+      {onReport && (
+        <button
+          type="button"
+          onClick={onReport}
+          aria-label="Signaler ce message"
+          title="Signaler ce message"
+          className="rounded-full p-1.5 text-muted opacity-0 transition hover:text-red-300 focus:opacity-100 group-hover:opacity-100"
+        >
+          <Flag size={14} />
+        </button>
+      )}
     </li>
   );
 }
