@@ -32,7 +32,7 @@ export async function action({ request }: Route.ActionArgs) {
   const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
   if (error) throw redirect("/connexion?info=lien", { headers });
 
-  const fallback = type === "recovery" ? "/reinitialiser-mot-de-passe" : "/mon-profil?info=bienvenue";
+  const fallback = type === "recovery" ? "/reinitialiser-mot-de-passe" : "/bienvenue";
   return redirect(safeRedirect(formData.get("next"), fallback), { headers });
 }
 

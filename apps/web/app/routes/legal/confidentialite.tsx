@@ -29,7 +29,10 @@ export default function Privacy() {
         </li>
         <li>
           <strong>Profil :</strong> instruments, ce que vous recherchez, appartenance à un groupe, bio, commune et rayon de
-          recherche. Seul le centre géographique de la commune est enregistré, jamais votre adresse.
+          recherche. Seul le centre géographique de la commune est enregistré, jamais votre adresse. Les photos, vocaux
+          et vidéos que vous choisissez d'ajouter ; les photos sont réencodées, ce qui retire leurs informations cachées
+          (modèle d'appareil, date, position GPS). Les vidéos et fichiers audio sont conservés tels quels : évitez d'y
+          montrer des éléments permettant de vous localiser.
         </li>
         <li>
           <strong>Activité :</strong> profils que vous avez likés ou passés et messages joints aux likes, matchs, messages
@@ -68,7 +71,8 @@ export default function Privacy() {
       <ul>
         <li>
           <strong>Les autres membres connectés</strong> voient votre prénom, votre commune, vos instruments, votre
-          recherche, si vous êtes dans un groupe et votre bio. Jamais votre nom ni votre adresse e-mail.
+          recherche, si vous êtes dans un groupe, votre bio et vos photos, vocaux et vidéos. Jamais votre nom ni votre
+          adresse e-mail.
         </li>
         <li>
           <strong>La personne que vous likez</strong> voit votre like et le message éventuel qui l'accompagne. Vos refus

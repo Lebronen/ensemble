@@ -1,6 +1,7 @@
 import { data, Form, Link, redirect } from "react-router";
 import { Alert, AuthShell } from "~/components/form";
 import { text } from "~/lib/forms";
+import { deleteAllMediaFiles } from "~/lib/media.server";
 import { HOUR, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
@@ -26,6 +27,8 @@ export async function action({ request }: Route.ActionArgs) {
     return data({ error: "Trop de tentatives. Réessayez plus tard." }, { status: 429, headers });
   }
 
+  // Les fichiers (photos, vocaux, vidéos) ne sont pas supprimés en cascade par la base : on les efface d'abord.
+  await deleteAllMediaFiles(supabase, user.id);
   const { error } = await supabase.rpc("delete_my_account");
   if (error) {
     console.error("Suppression de compte impossible :", error.code, error.message);
@@ -41,7 +44,7 @@ export default function DeleteAccount({ actionData }: Route.ComponentProps) {
     <AuthShell title="Supprimer mon compte">
       <p>La suppression est immédiate et définitive. Elle efface :</p>
       <ul className="mt-2 list-disc space-y-1 pl-6 text-muted">
-        <li>votre compte, votre profil et votre adresse e-mail ;</li>
+        <li>votre compte, votre profil, votre adresse e-mail, vos photos, vocaux et vidéos ;</li>
         <li>vos likes, vos matchs et toutes vos conversations, y compris chez les personnes avec qui vous avez échangé ;</li>
         <li>les personnes que vous avez bloquées.</li>
       </ul>

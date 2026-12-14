@@ -2,6 +2,7 @@ import { labelOf } from "@app/shared";
 import { MessageCircle } from "lucide-react";
 import { data, Link, NavLink, Outlet, useParams, useSearchParams } from "react-router";
 import { shortDate } from "~/lib/dates";
+import { mainPhotos } from "~/lib/media.server";
 import { requireUser } from "~/lib/supabase.server";
 import { usePolling } from "~/lib/use-polling";
 import { cn } from "~/lib/utils";
@@ -27,7 +28,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   const { supabase, headers } = await requireUser(request);
   const { data: rows, error } = await supabase.rpc("my_conversations");
   if (error) throw error;
-  return data({ conversations: (rows ?? []) as ConversationRow[] }, { headers });
+  const conversations = (rows ?? []) as ConversationRow[];
+  const photos = await mainPhotos(supabase, conversations.map((c) => c.id));
+  return data({ conversations: conversations.map((c) => ({ ...c, photo: photos[c.id] ?? null })) }, { headers });
 }
 
 /** Messagerie : liste des conversations à gauche, conversation ouverte à droite. */
@@ -76,7 +79,7 @@ export default function Messages({ loaderData }: Route.ComponentProps) {
                       cn("flex gap-3 px-5 py-3 hover:bg-line/50", isActive && "bg-line")
                     }
                   >
-                    <Avatar name={c.first_name} />
+                    <Avatar name={c.first_name} photo={c.photo} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2">
                         <span className={cn("truncate", c.unread > 0 ? "font-semibold" : "font-medium")}>{c.first_name}</span>
@@ -110,7 +113,16 @@ export default function Messages({ loaderData }: Route.ComponentProps) {
   );
 }
 
-export function Avatar({ name, size = "md" }: { name: string; size?: "md" | "lg" }) {
+export function Avatar({ name, photo, size = "md" }: { name: string; photo?: string | null; size?: "md" | "lg" }) {
+  if (photo) {
+    return (
+      <img
+        src={`/media/${photo}`}
+        alt=""
+        className={cn("shrink-0 rounded-full object-cover", size === "lg" ? "size-11" : "size-10")}
+      />
+    );
+  }
   return (
     <span
       aria-hidden

@@ -9,9 +9,11 @@ import { Download, KeyRound, Trash2 } from "lucide-react";
 import { data, Form, Link, useFetcher, useNavigation, useSearchParams } from "react-router";
 import { z } from "zod";
 import { CityField } from "~/components/city-field";
+import { MediaManager } from "~/components/media-manager";
 import { Alert, AuthShell, ChipGroup, RadioGroup, TextAreaField, TextField } from "~/components/form";
 import { type FormResult, list, text } from "~/lib/forms";
 import { getCommune, toPoint } from "~/lib/geo.server";
+import { mediaByProfile } from "~/lib/media.server";
 import { MINUTE, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
@@ -32,7 +34,7 @@ type Profile = {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { supabase, user, headers } = await requireUser(request);
-  const [profileResult, privateResult, blocksResult] = await Promise.all([
+  const [profileResult, privateResult, blocksResult, media] = await Promise.all([
     supabase
       .from("profiles")
       .select("first_name, instruments, looking_for, in_band, bio, city, city_code, search_radius_km")
@@ -43,6 +45,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       .from("blocks")
       .select("blocked_id, created_at, blocked:profiles!blocks_blocked_id_fkey(first_name)")
       .order("created_at", { ascending: false }),
+    mediaByProfile(supabase, [user.id]),
   ]);
   if (profileResult.error) throw profileResult.error;
 
@@ -56,6 +59,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       lastName: privateResult.data?.last_name ?? "",
       profile: profileResult.data,
       blocked,
+      media: media[user.id] ?? [],
     },
     { headers },
   );
@@ -125,12 +129,11 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 const notices: Record<string, string> = {
-  bienvenue: "Votre adresse est confirmée. Bienvenue !",
   "mot-de-passe": "Votre mot de passe a été modifié. Vos autres appareils ont été déconnectés.",
 };
 
 export default function MyProfile({ loaderData, actionData }: Route.ComponentProps) {
-  const { profile, lastName, email, blocked } = loaderData;
+  const { profile, lastName, email, blocked, media } = loaderData;
   const errors = actionData?.errors ?? {};
   const [searchParams] = useSearchParams();
   const notice = notices[searchParams.get("info") ?? ""];
@@ -210,6 +213,14 @@ export default function MyProfile({ loaderData, actionData }: Route.ComponentPro
           </button>
         </div>
       </Form>
+
+      <Section
+        title="Photos, vocaux et vidéos"
+        className="mt-10"
+        description="Visibles par les membres connectés. Les informations cachées des photos (dont la position GPS) sont retirées."
+      >
+        <MediaManager media={media} />
+      </Section>
 
       <Section title="Mon compte" className="mt-10">
         <div>
