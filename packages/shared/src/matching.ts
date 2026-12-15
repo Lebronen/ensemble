@@ -1,62 +1,22 @@
 import { BAND, bestLevel, type InstrumentLevels, LEVELS, labelOf, optionLabel } from "./index";
 
 /**
- * Algorithme de suggestion de profils, inspiré des applis de rencontre :
+ * Classement des annonces et des réponses aux annonces.
  *
- * 1. Compatibilité réciproque (comme Hinge ou OkCupid) : on mesure à la fois si le candidat
- *    correspond à ce que je cherche ET si je correspond à ce qu'il cherche. Un intérêt dans
- *    les deux sens donne un bonus, car c'est ce qui produit des matchs.
- * 1 bis. Affinités musicales : styles en commun, niveau proche, mêmes objectifs, même répertoire
- *    et disponibilités compatibles. Une information non renseignée compte comme neutre.
- * 2. Proximité : le score décroît avec la distance (rayon de recherche filtré en amont).
- * 3. Apprentissage des likes : mes likes et refus passés indiquent les instruments qui m'attirent
- *    vraiment, au-delà de ce que j'ai déclaré (comme le « swipe history » de Tinder).
- * 4. Coup de pouce aux nouveaux profils, pour qu'ils soient vus rapidement.
- * 5. Une petite part de hasard, stable sur la journée, pour varier les suggestions.
+ * Toute annonce reçoit un score de pertinence, quelle que soit sa catégorie : on ne cache rien, on
+ * ordonne. Le score combine ce que l'annonce représente pour le membre (selon sa catégorie, son sens et
+ * ses instruments), la distance, les styles en commun et la fraîcheur.
  */
 
-/** Profil musical. Facultatif : les comptes créés avant son ajout peuvent ne pas l'avoir rempli. */
-export type MusicalProfile = {
+/** Profil du membre qui consulte les annonces. Les champs musicaux peuvent être vides (profils anciens). */
+export type Viewer = {
+  id: string;
+  instruments: string[];
+  lookingFor: string[];
+  inBand: boolean;
   genres?: string[];
   instrumentLevels?: InstrumentLevels | null;
-  goals?: string[];
-  repertoire?: string[];
-  availability?: string[];
 };
-
-export type Viewer = MusicalProfile & {
-  id: string;
-  instruments: string[];
-  lookingFor: string[];
-  inBand: boolean;
-};
-
-export type Candidate = MusicalProfile & {
-  id: string;
-  instruments: string[];
-  lookingFor: string[];
-  inBand: boolean;
-  distanceKm: number | null;
-  createdAt: string | Date;
-};
-
-export type SwipeRecord = { action: "like" | "pass"; instruments: string[] };
-
-/** Taux de like par instrument, lissé (1 like et 1 refus fictifs) pour ne pas sur-réagir aux premiers swipes. */
-export type Affinity = Map<string, number>;
-
-export const WEIGHTS = {
-  reciprocal: 0.35,
-  proximity: 0.2,
-  genres: 0.15,
-  level: 0.07,
-  goals: 0.06,
-  availability: 0.04,
-  repertoire: 0.03,
-  affinity: 0.06,
-  freshness: 0.02,
-  jitter: 0.02,
-} as const;
 
 /** Score neutre quand l'un des deux n'a pas renseigné l'information. */
 const UNKNOWN = 0.5;
@@ -68,41 +28,15 @@ function overlap(a: string[] = [], b: string[] = []): { score: number; common: s
   return { score: common.length / Math.min(a.length, b.length), common };
 }
 
-/** 1 pour un même niveau, 0 pour débutant face à professionnel. */
-function levelScore(a?: string | null, b?: string | null): number {
-  const i = LEVELS.findIndex((l) => l.id === a);
-  const j = LEVELS.findIndex((l) => l.id === b);
-  if (i < 0 || j < 0) return UNKNOWN;
-  return 1 - Math.abs(i - j) / (LEVELS.length - 1);
-}
-
-const GOAL_REASONS: Record<string, string> = {
-  loisir: "Joue aussi pour le plaisir",
-  concerts: "Veut aussi faire des concerts",
-  enregistrement: "Veut aussi enregistrer",
-  carriere: "Veut aussi en faire son métier",
-};
+/** Rang du niveau : 0 (débutant) à 3 (professionnel), -1 si inconnu. */
+const levelRank = (level?: string | null) => LEVELS.findIndex((l) => l.id === level);
 
 /** Distance à laquelle le score de proximité est divisé par e (~37 %). */
 const PROXIMITY_SCALE_KM = 20;
 /** Score de proximité quand la distance est inconnue (commune non renseignée). */
 const UNKNOWN_PROXIMITY = 0.3;
-const FRESHNESS_DAYS = 14;
 
-export function computeAffinity(history: SwipeRecord[]): Affinity {
-  const counts = new Map<string, { likes: number; total: number }>();
-  for (const swipe of history) {
-    for (const instrument of new Set(swipe.instruments)) {
-      const c = counts.get(instrument) ?? { likes: 0, total: 0 };
-      c.total += 1;
-      if (swipe.action === "like") c.likes += 1;
-      counts.set(instrument, c);
-    }
-  }
-  const affinity: Affinity = new Map();
-  for (const [instrument, c] of counts) affinity.set(instrument, (c.likes + 1) / (c.total + 2));
-  return affinity;
-}
+const proximityScore = (km: number | null) => (km === null ? UNKNOWN_PROXIMITY : Math.exp(-Math.max(0, km) / PROXIMITY_SCALE_KM));
 
 const intersect = (a: string[], b: string[]) => a.filter((x) => b.includes(x));
 
@@ -116,107 +50,6 @@ function offered(seeker: { lookingFor: string[] }, offer: { instruments: string[
   return matches;
 }
 
-/** Hachage FNV-1a ramené à [0, 1[ : hasard reproductible pour un même couple et un même jour. */
-function stableRandom(key: string): number {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < key.length; i++) {
-    hash ^= key.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193);
-  }
-  return (hash >>> 0) / 2 ** 32;
-}
-
-export type ScoredCandidate<C extends Candidate = Candidate> = C & {
-  score: number;
-  /** Ce que le candidat apporte à l'utilisateur (ex. « piano »). */
-  offers: string[];
-  /** Ce que l'utilisateur apporte au candidat. */
-  seeks: string[];
-  reasons: string[];
-};
-
-export function scoreCandidate<C extends Candidate>(
-  viewer: Viewer,
-  candidate: C,
-  affinity: Affinity = new Map(),
-  now: Date = new Date(),
-): ScoredCandidate<C> {
-  const offers = offered(viewer, candidate);
-  const seeks = offered(candidate, viewer);
-
-  const iWant = offers.length > 0 ? 1 : 0;
-  const theyWant = seeks.length > 0 ? 1 : 0;
-  const reciprocal = (0.6 * iWant + 0.4 * theyWant + (iWant && theyWant ? 0.2 : 0)) / 1.2;
-
-  const proximity =
-    candidate.distanceKm === null ? UNKNOWN_PROXIMITY : Math.exp(-Math.max(0, candidate.distanceKm) / PROXIMITY_SCALE_KM);
-
-  const rates = candidate.instruments.map((i) => affinity.get(i)).filter((r): r is number => r !== undefined);
-  const learned = rates.length > 0 ? Math.max(...rates) : 0.5;
-
-  const ageDays = (now.getTime() - new Date(candidate.createdAt).getTime()) / 86_400_000;
-  const freshness = ageDays >= 0 && ageDays < FRESHNESS_DAYS ? 1 - ageDays / FRESHNESS_DAYS : 0;
-
-  const genres = overlap(viewer.genres, candidate.genres);
-  const goals = overlap(viewer.goals, candidate.goals);
-  const repertoire = overlap(viewer.repertoire, candidate.repertoire);
-  const availability = overlap(viewer.availability, candidate.availability);
-  // On compare le niveau du candidat sur ce que je recherche à mon niveau sur ce qu'il recherche.
-  const instrumentsOnly = (list: string[]) => list.filter((x) => x !== BAND);
-  const candidateLevel = bestLevel(candidate.instrumentLevels, instrumentsOnly(offers));
-  const viewerLevel = bestLevel(viewer.instrumentLevels, instrumentsOnly(seeks));
-  const level = levelScore(viewerLevel, candidateLevel);
-
-  const day = now.toISOString().slice(0, 10);
-  const jitter = stableRandom(`${viewer.id}:${candidate.id}:${day}`);
-
-  const score =
-    WEIGHTS.reciprocal * reciprocal +
-    WEIGHTS.proximity * proximity +
-    WEIGHTS.genres * genres.score +
-    WEIGHTS.level * level +
-    WEIGHTS.goals * goals.score +
-    WEIGHTS.availability * availability.score +
-    WEIGHTS.repertoire * repertoire.score +
-    WEIGHTS.affinity * learned +
-    WEIGHTS.freshness * freshness +
-    WEIGHTS.jitter * jitter;
-
-  const reasons: string[] = [];
-  if (offers.includes(BAND)) reasons.push("A un groupe, et vous en cherchez un");
-  const instrumentOffers = offers.filter((o) => o !== BAND);
-  if (instrumentOffers.length > 0) {
-    reasons.push(`Joue ${listFr(instrumentOffers.map((i) => labelOf(i).toLowerCase()))}, que vous recherchez`);
-  }
-  if (seeks.includes(BAND)) reasons.push("Cherche un groupe, et vous en avez un");
-  const instrumentSeeks = seeks.filter((s) => s !== BAND);
-  if (instrumentSeeks.length > 0) {
-    reasons.push(`Recherche ${listFr(instrumentSeeks.map((i) => labelOf(i).toLowerCase()))}, comme vous`);
-  }
-  if (genres.common.length > 0) {
-    reasons.push(`Aime aussi ${listFr(genres.common.map((g) => optionLabel(g).toLowerCase()))}`);
-  }
-  if (candidateLevel && candidateLevel === viewerLevel) reasons.push(`Même niveau que vous : ${optionLabel(candidateLevel).toLowerCase()}`);
-  const firstGoal = goals.common[0];
-  if (firstGoal && GOAL_REASONS[firstGoal]) reasons.push(GOAL_REASONS[firstGoal]);
-  if (availability.common.length > 0) {
-    reasons.push(`Disponible ${listFr(availability.common.map((a) => optionLabel(a).toLowerCase()))}, comme vous`);
-  }
-  if (candidate.distanceKm !== null) reasons.push(formatDistance(candidate.distanceKm));
-  if (freshness > 0) reasons.push("Nouveau sur Ensemble");
-
-  return { ...candidate, score, offers, seeks, reasons };
-}
-
-export function rankCandidates<C extends Candidate>(
-  viewer: Viewer,
-  candidates: C[],
-  affinity: Affinity = new Map(),
-  now: Date = new Date(),
-): ScoredCandidate<C>[] {
-  return candidates.map((c) => scoreCandidate(viewer, c, affinity, now)).sort((a, b) => b.score - a.score);
-}
-
 export function formatDistance(km: number): string {
   if (km < 1) return "À moins de 1 km";
   return `À ${Math.round(km)} km`;
@@ -226,6 +59,8 @@ function listFr(items: string[]): string {
   if (items.length <= 1) return items.join("");
   return `${items.slice(0, -1).join(", ")} et ${items.at(-1)}`;
 }
+
+const names = (list: string[]) => listFr(list.map((i) => labelOf(i).toLowerCase()));
 
 // ============================================================================================
 // Annonces
@@ -244,81 +79,158 @@ export type AdForRanking = {
   genres: string[];
   distanceKm: number | null;
   createdAt: string | Date;
-  /** Annonce publiée par l'utilisateur (ou par un groupe qu'il gère) : jamais suggérée. */
+  /** Annonce publiée par l'utilisateur (ou par un groupe qu'il gère) : toujours en dernier. */
   isMine?: boolean;
 };
 
-export const AD_WEIGHTS = { fit: 0.55, proximity: 0.25, genres: 0.12, freshness: 0.08 } as const;
+export const AD_WEIGHTS = { relevance: 0.5, proximity: 0.25, genres: 0.15, freshness: 0.1 } as const;
 const AD_FRESHNESS_DAYS = 30;
-/** Niveau à partir duquel on peut raisonnablement donner des cours. */
-const TEACHING_LEVELS = ["confirme", "professionnel"];
+/** Seuil à partir duquel une annonce est mise en avant comme « pour vous ». */
+export const AD_RELEVANT = 0.6;
 
 export type ScoredAd<A extends AdForRanking = AdForRanking> = A & {
   score: number;
-  /** Adéquation de l'annonce avec l'utilisateur, de 0 (aucune) à 1. */
-  fit: number;
+  /** Ce que l'annonce représente pour le membre, de 0 à 1, selon sa catégorie. */
+  relevance: number;
   reasons: string[];
 };
 
-/** En quoi l'annonce concerne l'utilisateur, selon sa catégorie. */
-function adFit(viewer: Viewer, ad: AdForRanking): { fit: number; reason: string | null } {
+/**
+ * Ce que l'annonce représente pour le membre, de 0 à 1. Chaque catégorie a ses priorités, mais toutes
+ * reposent sur la même idée : l'annonce concerne-t-elle un instrument qu'il joue, et dans quel sens ?
+ */
+export function adRelevance(viewer: Viewer, ad: AdForRanking): { relevance: number; reason: string | null } {
   const category = ad.category ?? "musique";
-  const mine = intersect(ad.instruments ?? [], viewer.instruments);
-  const names = (list: string[]) => listFr(list.map((i) => labelOf(i).toLowerCase()));
+  const offer = ad.direction === "offer";
+  const adInstruments = ad.instruments ?? [];
+  const mine = intersect(adInstruments, viewer.instruments);
+  const levelOf = (list: string[]) => levelRank(bestLevel(viewer.instrumentLevels, list));
+
   switch (category) {
     case "musique": {
       const fits = offered({ lookingFor: ad.seeking }, viewer);
       const instrumentFits = fits.filter((f) => f !== BAND);
-      if (instrumentFits.length > 0) return { fit: 1, reason: `Recherche ${names(instrumentFits)}, que vous jouez` };
-      if (fits.includes(BAND)) return { fit: 1, reason: "Cherche un groupe, et vous en avez un" };
-      return { fit: 0, reason: null };
+      if (instrumentFits.length > 0) return { relevance: 1, reason: `Recherche ${names(instrumentFits)}, que vous jouez` };
+      if (fits.includes(BAND)) return { relevance: 1, reason: "Cherche un groupe, et vous en avez un" };
+      return { relevance: 0.15, reason: null };
     }
-    case "cours": {
-      if (ad.direction === "request") {
-        const canTeach = mine.filter((i) => TEACHING_LEVELS.includes(viewer.instrumentLevels?.[i] ?? ""));
-        return canTeach.length > 0 ? { fit: 0.9, reason: `Cherche des cours de ${names(canTeach)}, que vous maîtrisez` } : { fit: 0, reason: null };
+    case "materiel":
+      if (offer) {
+        if (mine.length > 0) return { relevance: 1, reason: `Matériel de ${names(mine)}, que vous jouez` };
+        return { relevance: adInstruments.length === 0 ? 0.4 : 0.1, reason: null };
       }
-      return mine.length > 0 ? { fit: 0.5, reason: `Cours de ${names(mine)}` } : { fit: 0, reason: null };
+      if (mine.length > 0) return { relevance: 0.6, reason: `Cherche du matériel de ${names(mine)} : vous en avez peut-être` };
+      return { relevance: adInstruments.length === 0 ? 0.3 : 0.05, reason: null };
+    case "cours": {
+      if (offer) {
+        if (mine.length === 0) return { relevance: adInstruments.length === 0 ? 0.3 : 0.2, reason: null };
+        // Des cours sont d'autant plus utiles que l'on débute.
+        const rank = levelOf(mine);
+        const relevance = rank < 0 ? 0.7 : [1, 0.9, 0.6, 0.3][rank] ?? 0.6;
+        return { relevance, reason: `Cours de ${names(mine)}, que vous jouez` };
+      }
+      if (mine.length === 0) return { relevance: 0.05, reason: null };
+      // Une demande de cours intéresse d'abord ceux qui maîtrisent l'instrument.
+      const rank = levelOf(mine);
+      const relevance = rank < 0 ? 0.3 : [0.1, 0.4, 1, 1][rank] ?? 0.3;
+      return { relevance, reason: rank >= 2 ? `Cherche des cours de ${names(mine)}, que vous maîtrisez` : null };
     }
     case "prestations":
-      if (ad.direction === "request") {
-        if ((ad.instruments ?? []).length === 0) return { fit: 0.6, reason: "Cherche des artistes" };
-        return mine.length > 0 ? { fit: 0.9, reason: `Cherche ${names(mine)}, que vous jouez` } : { fit: 0, reason: null };
+      if (!offer) {
+        if (mine.length > 0) return { relevance: 1, reason: `Cherche ${names(mine)}, que vous jouez` };
+        if (adInstruments.length === 0) return { relevance: 0.7, reason: "Cherche des artistes" };
+        return { relevance: 0.1, reason: null };
       }
-      return { fit: 0, reason: null };
-    case "materiel":
-      return mine.length > 0 ? { fit: 0.5, reason: `Matériel pour ${names(mine)}` } : { fit: 0, reason: null };
+      return { relevance: 0.2, reason: null };
     case "salles":
-      return ad.direction === "offer" ? { fit: 0.3, reason: "Salle ou studio près de chez vous" } : { fit: 0, reason: null };
+      return offer ? { relevance: 0.5, reason: "Une salle pour répéter ou enregistrer" } : { relevance: 0.15, reason: null };
     default:
-      return { fit: 0, reason: null };
+      return mine.length > 0 ? { relevance: 0.6, reason: `Concerne ${names(mine)}, que vous jouez` } : { relevance: 0.25, reason: null };
   }
 }
 
-/** Pertinence d'une annonce pour l'utilisateur : d'abord en quoi elle le concerne, puis la distance et les styles. */
+/** Score d'une annonce pour le membre : pertinence, distance, styles en commun et fraîcheur. */
 export function scoreAd<A extends AdForRanking>(viewer: Viewer, ad: A, now: Date = new Date()): ScoredAd<A> {
-  const { fit, reason } = adFit(viewer, ad);
-  const proximity = ad.distanceKm === null ? UNKNOWN_PROXIMITY : Math.exp(-Math.max(0, ad.distanceKm) / PROXIMITY_SCALE_KM);
+  const { relevance, reason } = adRelevance(viewer, ad);
   const genres = overlap(viewer.genres, ad.genres);
   const ageDays = (now.getTime() - new Date(ad.createdAt).getTime()) / 86_400_000;
   const freshness = ageDays >= 0 && ageDays < AD_FRESHNESS_DAYS ? 1 - ageDays / AD_FRESHNESS_DAYS : 0;
 
   const score =
-    AD_WEIGHTS.fit * fit + AD_WEIGHTS.proximity * proximity + AD_WEIGHTS.genres * genres.score + AD_WEIGHTS.freshness * freshness;
+    AD_WEIGHTS.relevance * relevance +
+    AD_WEIGHTS.proximity * proximityScore(ad.distanceKm) +
+    AD_WEIGHTS.genres * genres.score +
+    AD_WEIGHTS.freshness * freshness;
 
   const reasons: string[] = [];
   if (reason) reasons.push(reason);
   if (genres.common.length > 0) reasons.push(`Aime aussi ${listFr(genres.common.map((g) => optionLabel(g).toLowerCase()))}`);
   if (ad.distanceKm !== null) reasons.push(formatDistance(ad.distanceKm));
 
-  return { ...ad, score, fit, reasons };
+  return { ...ad, score, relevance, reasons };
 }
 
-/** Annonces qui concernent l'utilisateur, les plus pertinentes d'abord (les siennes exclues). */
-export function suggestAds<A extends AdForRanking>(viewer: Viewer, ads: A[], now: Date = new Date()): ScoredAd<A>[] {
+/** Toutes les annonces, des plus pertinentes aux moins pertinentes ; les siennes en dernier. */
+export function rankAds<A extends AdForRanking>(viewer: Viewer, ads: A[], now: Date = new Date()): ScoredAd<A>[] {
   return ads
-    .filter((ad) => !ad.isMine)
     .map((ad) => scoreAd(viewer, ad, now))
-    .filter((ad) => ad.fit > 0)
+    .sort((a, b) => Number(Boolean(a.isMine)) - Number(Boolean(b.isMine)) || b.score - a.score);
+}
+
+/** Annonces mises en avant : celles qui concernent vraiment le membre (les siennes exclues). */
+export function suggestAds<A extends AdForRanking>(viewer: Viewer, ads: A[], now: Date = new Date()): ScoredAd<A>[] {
+  return rankAds(viewer, ads, now).filter((ad) => !ad.isMine && ad.relevance >= AD_RELEVANT);
+}
+
+// ============================================================================================
+// Réponses à une annonce
+// ============================================================================================
+
+export type Responder = {
+  id: string;
+  instruments: string[];
+  instrumentLevels?: InstrumentLevels | null;
+  genres?: string[];
+  inBand: boolean;
+  distanceKm: number | null;
+};
+
+export const RESPONDER_WEIGHTS = { fit: 0.4, level: 0.15, genres: 0.2, proximity: 0.25 } as const;
+
+export type ScoredResponder<R extends Responder = Responder> = R & { score: number; reasons: string[] };
+
+/**
+ * Classe les personnes qui ont répondu à une annonce : celles qui jouent ce que l'annonce recherche,
+ * au meilleur niveau sur cet instrument, qui partagent ses styles et habitent le plus près.
+ */
+export function rankResponders<R extends Responder>(ad: AdForRanking, responders: R[]): ScoredResponder<R>[] {
+  const wanted = ad.category === undefined || ad.category === "musique" ? ad.seeking : (ad.instruments ?? []);
+  return responders
+    .map((r) => {
+      const fits = ad.category === undefined || ad.category === "musique" ? offered({ lookingFor: wanted }, r) : intersect(wanted, r.instruments);
+      const instrumentFits = fits.filter((f) => f !== BAND);
+      const fit = fits.length > 0 ? 1 : wanted.length === 0 ? UNKNOWN : 0.2;
+      const level = bestLevel(r.instrumentLevels, instrumentFits.length > 0 ? instrumentFits : r.instruments);
+      const rank = levelRank(level);
+      const levelScore = rank < 0 ? UNKNOWN : rank / (LEVELS.length - 1);
+      const genres = overlap(ad.genres, r.genres);
+      const score =
+        RESPONDER_WEIGHTS.fit * fit +
+        RESPONDER_WEIGHTS.level * levelScore +
+        RESPONDER_WEIGHTS.genres * genres.score +
+        RESPONDER_WEIGHTS.proximity * proximityScore(r.distanceKm);
+
+      const reasons: string[] = [];
+      if (instrumentFits.length > 0) {
+        reasons.push(`Joue ${names(instrumentFits)}${level ? ` (${optionLabel(level).toLowerCase()})` : ""}, comme recherché`);
+      } else if (fits.includes(BAND)) {
+        reasons.push("A un groupe, comme recherché");
+      } else if (wanted.length > 0) {
+        reasons.push("Ne joue pas ce que recherche l'annonce");
+      }
+      if (genres.common.length > 0) reasons.push(`Aime ${listFr(genres.common.map((g) => optionLabel(g).toLowerCase()))}`);
+      if (r.distanceKm !== null) reasons.push(formatDistance(r.distanceKm));
+      return { ...r, score, reasons };
+    })
     .sort((a, b) => b.score - a.score);
 }

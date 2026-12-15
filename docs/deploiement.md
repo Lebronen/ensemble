@@ -101,7 +101,7 @@ Pourquoi toutes les 5 minutes : sans visite pendant 15 minutes, Render endort le
 
 Depuis un téléphone ou un autre ordinateur :
 1. Créez un compte : l'e-mail de confirmation doit arriver et son lien ouvrir `https://ensemble.onrender.com/...`.
-2. Ajoutez une photo de profil, likez un second compte de test, échangez un message.
+2. Ajoutez une photo de profil, publiez une annonce avec un compte et répondez-y avec un second compte de test ; acceptez la réponse et échangez un message.
 3. Laissez un message non lu plus de 15 minutes : l'e-mail de notification doit arriver.
 
 En cas de problème : Render > service > **Logs** (erreurs du site), Supabase > **Logs** (authentification, base).

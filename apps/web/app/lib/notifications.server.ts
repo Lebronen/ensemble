@@ -148,8 +148,7 @@ async function deliver(admin: SupabaseClient, plan: NotificationPlan): Promise<n
   const settle = (sentIds: number[], cancelled: number[], postponed: number[], until: string) =>
     admin.rpc("settle_notifications", { p_sent: sentIds, p_cancelled: cancelled, p_postponed: postponed, p_until: until });
 
-  const results = [await settle(sent, plan.cancelled, failed, new Date(Date.now() + RETRY_DELAY_MS).toISOString())];
-  for (const group of plan.postponed) results.push(await settle([], [], group.ids, group.until));
-  for (const { error } of results) if (error) console.error("[notifications] Enregistrement impossible :", error.message);
+  const { error } = await settle(sent, plan.cancelled, failed, new Date(Date.now() + RETRY_DELAY_MS).toISOString());
+  if (error) console.error("[notifications] Enregistrement impossible :", error.message);
   return emailsSent;
 }

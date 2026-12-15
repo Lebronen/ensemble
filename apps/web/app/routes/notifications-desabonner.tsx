@@ -8,8 +8,6 @@ import { createSupabase } from "~/lib/supabase.server";
 import type { Route } from "./+types/notifications-desabonner";
 
 const KINDS: Record<string, string> = {
-  like: "quand quelqu'un vous like",
-  match: "pour vos nouveaux matchs",
   message: "pour vos messages non lus",
   ad_response: "pour les annonces",
   ad_accepted: "pour les annonces",

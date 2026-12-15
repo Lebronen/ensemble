@@ -18,14 +18,14 @@ export default function Welcome({ loaderData }: Route.ComponentProps) {
   return (
     <AuthShell
       title="Bienvenue !"
-      subtitle="Votre compte est activé. Pour vous présenter, ajoutez une photo, un extrait de ce que vous jouez ou une vidéo. Les profils avec médias reçoivent bien plus de réponses."
+      subtitle="Votre compte est activé. Pour vous présenter, ajoutez une photo, un extrait de ce que vous jouez ou une vidéo. Quand vous répondez à une annonce, son auteur voit votre profil : les profils avec médias sont bien plus souvent acceptés."
     >
       <MediaManager media={loaderData.media} />
       <div className="mt-10 flex flex-wrap items-center gap-4">
-        <Link to="/musiciens" className="rounded-md bg-accent px-4 py-2.5 font-medium text-black hover:brightness-110">
-          Découvrir les musiciens
+        <Link to="/annonces" className="rounded-md bg-accent px-4 py-2.5 font-medium text-black hover:brightness-110">
+          Voir les annonces
         </Link>
-        <Link to="/musiciens" className="text-sm text-muted hover:text-ink">
+        <Link to="/annonces" className="text-sm text-muted hover:text-ink">
           Passer cette étape
         </Link>
       </div>

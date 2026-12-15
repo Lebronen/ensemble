@@ -1,5 +1,5 @@
 import { AD_LIFETIME_DAYS, AD_RESPONSE_MAX_LENGTH, adCategory, adDirectionLabel, adResponseSchema, CONDITIONS, formatPrice, labelOf, optionLabel } from "@app/shared";
-import { formatDistance } from "@app/shared/matching";
+import { formatDistance, rankResponders } from "@app/shared/matching";
 import { ArrowLeft, Check, Lock, MapPin, MessageCircle, RotateCcw, Send, Trash2, Users, X } from "lucide-react";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { z } from "zod";
@@ -51,6 +51,10 @@ type ResponseRow = {
   instruments: string[];
   instrument_levels: Record<string, string>;
   city: string | null;
+  genres: string[];
+  availability: string[];
+  in_band: boolean;
+  distance_km: number | null;
   message: string;
   status: "pending" | "accepted" | "declined";
   created_at: string;
@@ -71,12 +75,19 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const ad = ((rows ?? []) as DetailRow[])[0];
   if (!ad) throw data("Annonce introuvable", { status: 404 });
 
-  let responses: Array<ResponseRow & { photo: string | null }> = [];
+  let responses: Array<ResponseRow & { photo: string | null; reasons: string[] }> = [];
   if (ad.is_mine) {
     const { data: responseRows } = await supabase.rpc("ad_responses_for", { p_ad: ad.id });
     const list = (responseRows ?? []) as ResponseRow[];
     const photos = await mainPhotos(supabase, list.map((r) => r.responder_id));
-    responses = list.map((r) => ({ ...r, photo: photos[r.responder_id] ?? null }));
+    // Les réponses les plus pertinentes d'abord (celles à traiter avant les autres).
+    const ranked = rankResponders(
+      { id: ad.id, category: ad.category, direction: ad.direction, seeking: ad.seeking, instruments: ad.instruments, genres: ad.genres, distanceKm: null, createdAt: ad.created_at },
+      list.map((r) => ({ ...r, instrumentLevels: r.instrument_levels, inBand: r.in_band, distanceKm: r.distance_km })),
+    );
+    responses = ranked
+      .sort((a, b) => Number(b.status === "pending") - Number(a.status === "pending"))
+      .map(({ score: _score, instrumentLevels: _l, inBand: _b, distanceKm: _d, ...r }) => ({ ...r, photo: photos[r.responder_id] ?? null }));
   }
   const media = await mediaByAd(supabase, [ad.id]);
   return data({ ad, responses, photos: media[ad.id] ?? [], published: new URL(request.url).searchParams.get("info") === "publiee" }, { headers });
@@ -261,7 +272,7 @@ function Manage({
   busy,
 }: {
   ad: DetailRow;
-  responses: Array<ResponseRow & { photo: string | null }>;
+  responses: Array<ResponseRow & { photo: string | null; reasons: string[] }>;
   photos: Array<{ id: string; kind: "photo" | "audio" | "video"; mime: string }>;
   busy: boolean;
 }) {
@@ -296,7 +307,7 @@ function Manage({
         <MediaManager media={photos} owner={{ type: "ad", id: ad.id }} kinds={["photo"]} />
       </Section>
 
-      <Section title={`Réponses (${responses.length})`}>
+      <Section title={`Réponses (${responses.length})`} description="Les plus pertinentes en premier : instrument recherché, niveau, styles et distance.">
         {responses.length === 0 ? (
           <EmptyState>Pas encore de réponse.</EmptyState>
         ) : (
@@ -320,6 +331,13 @@ function Manage({
                   </div>
                   <span className="text-xs text-muted">{shortDate(r.created_at)}</span>
                 </div>
+                {r.reasons.length > 0 && (
+                  <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-accent">
+                    {r.reasons.map((reason) => (
+                      <li key={reason}>{reason}</li>
+                    ))}
+                  </ul>
+                )}
                 <p className="mt-3 whitespace-pre-line">{r.message}</p>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   {r.status === "pending" ? (

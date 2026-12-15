@@ -9,12 +9,12 @@ import type { Route } from "./+types/api-safety";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export type SafetyIntent = "unmatch" | "block" | "unblock" | "report";
+export type SafetyIntent = "end" | "block" | "unblock" | "report";
 export type SafetyResult =
   | { ok: true; intent: SafetyIntent; blocked: boolean }
   | { ok: false; error: string; errors?: Partial<Record<string, string[]>> };
 
-/** Annuler un match, bloquer, débloquer ou signaler un membre. */
+/** Mettre fin à un contact, bloquer, débloquer ou signaler un membre. */
 export async function action({ request }: Route.ActionArgs) {
   assertSameOrigin(request);
   const { user, supabase, headers } = await getUser(request);
@@ -25,7 +25,7 @@ export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const intent = text(formData, "intent") as SafetyIntent;
   const other = text(formData, "other");
-  if (!UUID.test(other) || other === user.id || !["unmatch", "block", "unblock", "report"].includes(intent)) {
+  if (!UUID.test(other) || other === user.id || !["end", "block", "unblock", "report"].includes(intent)) {
     return fail("Requête invalide.", 400);
   }
   if (!withinLimits([[`safety:${user.id}`, 60, HOUR]])) return fail("Trop d'actions. Réessayez plus tard.", 429);
@@ -59,7 +59,7 @@ export async function action({ request }: Route.ActionArgs) {
     return data<SafetyResult>({ ok: true, intent, blocked: false }, { headers });
   }
 
-  const fn = { unmatch: "unmatch", block: "block_user", unblock: "unblock_user" }[intent];
+  const fn = { end: "end_contact", block: "block_user", unblock: "unblock_user" }[intent];
   const { error } = await supabase.rpc(fn, { p_other: other });
   if (error) {
     console.error(`Action ${intent} impossible :`, error.code, error.message);

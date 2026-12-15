@@ -49,12 +49,10 @@ export async function loader({ request }: Route.LoaderArgs) {
       .single<Profile>(),
     supabase
       .from("private_profiles")
-      .select("last_name, notify_likes, notify_matches, notify_messages, notify_ads, notify_bands")
+      .select("last_name, notify_messages, notify_ads, notify_bands")
       .eq("id", user.id)
       .single<{
         last_name: string;
-        notify_likes?: boolean;
-        notify_matches?: boolean;
         notify_messages?: boolean;
         notify_ads?: boolean;
         notify_bands?: boolean;
@@ -76,8 +74,6 @@ export async function loader({ request }: Route.LoaderArgs) {
       email: user.email ?? "",
       lastName: privateResult.data?.last_name ?? "",
       notifications: {
-        notify_likes: privateResult.data?.notify_likes ?? true,
-        notify_matches: privateResult.data?.notify_matches ?? true,
         notify_messages: privateResult.data?.notify_messages ?? true,
         notify_ads: privateResult.data?.notify_ads ?? true,
         notify_bands: privateResult.data?.notify_bands ?? true,
@@ -211,7 +207,7 @@ export default function MyProfile({ loaderData, actionData }: Route.ComponentPro
           <MusicalFields values={profile} errors={errors} />
         </Section>
 
-        <Section title="Ma recherche" description="Elle détermine les profils qui vous sont proposés et leur ordre.">
+        <Section title="Ma recherche" description="Visible sur votre profil ; le rayon sert de filtre par défaut aux annonces.">
           <ChipGroup
             legend="Vous recherchez"
             name="lookingFor"

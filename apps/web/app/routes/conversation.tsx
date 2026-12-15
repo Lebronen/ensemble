@@ -15,14 +15,16 @@ import type { Route } from "./+types/conversation";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-type MatchRow = {
+type ContactRow = {
   id: string;
   first_name: string;
   instruments: string[];
   city: string | null;
+  ad_id: string | null;
+  ad_title: string | null;
   their_message: string | null;
   my_message: string | null;
-  matched_at: string;
+  connected_at: string;
 };
 type MessageRow = { id: number; sender_id: string; body: string; created_at: string; read_at: string | null };
 
@@ -33,10 +35,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const otherId = params.id ?? "";
   if (!UUID.test(otherId)) throw data("Conversation introuvable", { status: 404 });
 
-  const { data: matches, error } = await supabase.rpc("my_matches");
+  const { data: contacts, error } = await supabase.rpc("my_contacts");
   if (error) throw error;
-  const match = ((matches ?? []) as MatchRow[]).find((m) => m.id === otherId);
-  // Pas de match (ou plus de match) : la conversation n'existe pas pour cet utilisateur.
+  const match = ((contacts ?? []) as ContactRow[]).find((m) => m.id === otherId);
+  // Pas (ou plus) de contact : la conversation n'existe pas pour cet utilisateur.
   if (!match) throw data("Conversation introuvable", { status: 404 });
 
   const pair = `and(sender_id.eq.${user.id},recipient_id.eq.${match.id}),and(sender_id.eq.${match.id},recipient_id.eq.${user.id})`;
@@ -59,7 +61,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
         photo: photos[match.id] ?? null,
       },
       myLikeMessage: match.my_message,
-      matchedAt: match.matched_at,
+      matchedAt: match.connected_at,
+      ad: match.ad_id ? { id: match.ad_id, title: match.ad_title ?? "" } : null,
       messages: ((rows ?? []) as MessageRow[]).reverse(),
     },
     { headers },
@@ -86,7 +89,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     return data<SendResult>({ ok: false, error: "Vous envoyez beaucoup de messages. Patientez un instant." }, { status: 429, headers });
   }
 
-  // La base vérifie elle-même que l'expéditeur est l'utilisateur connecté et que le match existe.
+  // La base vérifie elle-même que l'expéditeur est l'utilisateur connecté et que le contact existe.
   const { error } = await supabase.from("messages").insert({ recipient_id: otherId, body });
   if (error) {
     console.error("Envoi du message impossible :", error.code, error.message);
@@ -97,7 +100,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 }
 
 export default function Conversation({ loaderData }: Route.ComponentProps) {
-  const { me, other, myLikeMessage, matchedAt, messages } = loaderData;
+  const { me, other, myLikeMessage, matchedAt, ad, messages } = loaderData;
   const fetcher = useFetcher<SendResult>();
   const [draft, setDraft] = useState("");
   const bottom = useRef<HTMLDivElement>(null);
@@ -149,9 +152,20 @@ export default function Conversation({ loaderData }: Route.ComponentProps) {
       )}
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4" aria-live="polite">
-        <p className="mb-4 text-center text-xs text-muted">Vous avez matché le {formatDay(matchedAt)}</p>
-        {other.likeMessage && <LikeNote author={`${other.firstName} a liké votre profil`} body={other.likeMessage} mine={false} />}
-        {myLikeMessage && <LikeNote author="Vous avez liké son profil" body={myLikeMessage} mine />}
+        <p className="mb-4 text-center text-xs text-muted">
+          En contact depuis le {formatDay(matchedAt)}
+          {ad && (
+            <>
+              {" "}
+              grâce à l'annonce{" "}
+              <Link to={`/annonces/${ad.id}`} className="underline">
+                « {ad.title} »
+              </Link>
+            </>
+          )}
+        </p>
+        {other.likeMessage && <LikeNote author={`Réponse de ${other.firstName} à l'annonce`} body={other.likeMessage} mine={false} />}
+        {myLikeMessage && <LikeNote author="Votre réponse à l'annonce" body={myLikeMessage} mine />}
 
         <ol className="space-y-1.5">
           {messages.map((m, i) => {
@@ -266,7 +280,7 @@ function Bubble({
   );
 }
 
-/** Le message envoyé avec le like, affiché en tête de conversation comme sur Hinge. */
+/** La réponse à l'annonce qui a ouvert la conversation, affichée en tête. */
 function LikeNote({ author, body, mine }: { author: string; body: string; mine: boolean }) {
   return (
     <figure className={cn("mb-4 flex flex-col", mine ? "items-end" : "items-start")}>

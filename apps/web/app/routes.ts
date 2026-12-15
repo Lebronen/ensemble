@@ -3,7 +3,6 @@ import { index, layout, route, type RouteConfig } from "@react-router/dev/routes
 export default [
   layout("routes/layout.tsx", [
     index("routes/home.tsx"),
-    route("musiciens", "routes/musiciens.tsx"),
     route("annonces", "routes/annonces.tsx"),
     route("annonces/nouvelle", "routes/annonce-nouvelle.tsx"),
     route("annonces/mes-annonces", "routes/mes-annonces.tsx"),
@@ -37,7 +36,6 @@ export default [
   ]),
   // Route de données (sans page) : autocomplétion des communes.
   route("api/communes", "routes/api-communes.ts"),
-  route("api/swipe", "routes/api-swipe.ts"),
   route("api/safety", "routes/api-safety.ts"),
   route("api/mes-donnees", "routes/api-mes-donnees.ts"),
   route("api/media", "routes/api-media.ts"),
