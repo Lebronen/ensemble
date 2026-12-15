@@ -1,4 +1,4 @@
-import { suggestAds, type Viewer } from "@app/shared/matching";
+import { AD_RELEVANT, rankAds, type Viewer } from "@app/shared/matching";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { type AdCardData, type AdFeedRow, toAdCard } from "./ads";
 
@@ -9,10 +9,10 @@ export async function adFeed(supabase: SupabaseClient, radiusKm: number | null):
   return (data ?? []) as AdFeedRow[];
 }
 
-/** Annonces qui correspondent au membre, les plus pertinentes d'abord, avec leurs explications. */
+/** Toutes les annonces, des plus pertinentes aux moins pertinentes pour le membre, avec leurs explications. */
 export function rankAdsFor(viewer: Viewer, rows: AdFeedRow[]): AdCardData[] {
   const byId = new Map(rows.map((r) => [r.id, r]));
-  return suggestAds(
+  return rankAds(
     viewer,
     rows.map((r) => ({
       id: r.id,
@@ -25,5 +25,9 @@ export function rankAdsFor(viewer: Viewer, rows: AdFeedRow[]): AdCardData[] {
       createdAt: r.created_at,
       isMine: r.is_mine,
     })),
-  ).map((scored) => ({ ...toAdCard(byId.get(scored.id) as AdFeedRow), reasons: scored.reasons }));
+  ).map((scored) => ({
+    ...toAdCard(byId.get(scored.id) as AdFeedRow),
+    reasons: scored.reasons,
+    forYou: !scored.isMine && scored.relevance >= AD_RELEVANT,
+  }));
 }

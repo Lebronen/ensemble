@@ -15,9 +15,10 @@ type ConversationRow = {
   first_name: string;
   instruments: string[];
   city: string | null;
-  their_like_message: string | null;
-  my_like_message: string | null;
-  matched_at: string;
+  ad_title: string | null;
+  their_message: string | null;
+  my_message: string | null;
+  connected_at: string;
   last_body: string | null;
   last_at: string | null;
   last_from_me: boolean | null;
@@ -57,9 +58,10 @@ export default function Messages({ loaderData }: Route.ComponentProps) {
           <div className="px-5 text-sm text-muted">
             <p>Pas encore de conversation.</p>
             <p className="mt-2">
-              Une conversation s'ouvre quand l'intérêt est réciproque.{" "}
-              <Link to="/musiciens" className="text-accent hover:underline">
-                Trouver des musiciens
+              Une conversation s'ouvre quand l'auteur d'une annonce accepte votre réponse, ou quand vous acceptez une réponse à
+              votre annonce.{" "}
+              <Link to="/annonces" className="text-accent hover:underline">
+                Voir les annonces
               </Link>
             </p>
           </div>
@@ -68,9 +70,9 @@ export default function Messages({ loaderData }: Route.ComponentProps) {
             {conversations.map((c) => {
               const preview = c.last_body
                 ? `${c.last_from_me ? "Vous : " : ""}${c.last_body}`
-                : c.their_like_message
-                  ? `« ${c.their_like_message} »`
-                  : "Nouveau match : dites bonjour !";
+                : c.ad_title
+                  ? `Annonce « ${c.ad_title} » : dites bonjour !`
+                  : "Nouveau contact : dites bonjour !";
               return (
                 <li key={c.id}>
                   <NavLink
@@ -83,7 +85,7 @@ export default function Messages({ loaderData }: Route.ComponentProps) {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2">
                         <span className={cn("truncate", c.unread > 0 ? "font-semibold" : "font-medium")}>{c.first_name}</span>
-                        <span className="shrink-0 text-xs text-muted">{shortDate(c.last_at ?? c.matched_at)}</span>
+                        <span className="shrink-0 text-xs text-muted">{shortDate(c.last_at ?? c.connected_at)}</span>
                       </div>
                       <div className="flex items-center justify-between gap-2">
                         <p className={cn("truncate text-sm", c.unread > 0 ? "text-ink" : "text-muted")}>{preview}</p>

@@ -48,11 +48,11 @@ Pour faire tester le site sans nom de domaine (Render et Supabase gratuits) : vo
 - **Données :** le nom de famille est stocké à part et n'est lisible que par son propriétaire. Les profils ne sont visibles que par les membres connectés.
 - **En production :** définir `APP_ORIGIN`, et `TRUST_PROXY=true` derrière un proxy de confiance. Il faut aussi reporter dans le tableau de bord Supabase les réglages de `supabase/config.toml` et les modèles de `supabase/templates`.
 
-## Suggestions de profils
+## Annonces et mise en relation
 
-La page « Trouver des musiciens » propose deux modes : **Découverte** (un profil à la fois, « Passer » ou « Intéressé ») et **Liste** (profils classés, avec filtres). Un intérêt réciproque crée un match.
+Toute la mise en relation passe par les annonces : musiciens et groupes, matériel, cours, concerts et prestations, salles et studios. Le fil des annonces se parcourt en continu, les plus pertinentes pour chacun en premier. On répond à une annonce par un court message ; si l'auteur l'accepte, une conversation s'ouvre.
 
-Chacun ne voit que ses propres likes et refus, et un match n'est révélé qu'au moment où l'on like soi-même. La commune est cherchée via l'API publique geo.api.gouv.fr ; seule sa position centrale est stockée.
+La commune est cherchée via l'API publique geo.api.gouv.fr ; seule sa position centrale est stockée.
 
 ## Commandes
 

@@ -58,7 +58,7 @@ export default function DeleteAccount({ actionData }: Route.ComponentProps) {
       <p>La suppression est immédiate et définitive. Elle efface :</p>
       <ul className="mt-2 list-disc space-y-1 pl-6 text-muted">
         <li>votre compte, votre profil, votre adresse e-mail, vos photos, vocaux et vidéos ;</li>
-        <li>vos likes, vos matchs et toutes vos conversations, y compris chez les personnes avec qui vous avez échangé ;</li>
+        <li>toutes vos conversations, y compris chez les personnes avec qui vous avez échangé ;</li>
         <li>vos annonces et vos réponses aux annonces ;</li>
         <li>votre place dans vos groupes (un groupe dont vous êtes le dernier membre inscrit est supprimé) ;</li>
         <li>les personnes que vous avez bloquées.</li>

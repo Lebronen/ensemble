@@ -230,7 +230,7 @@ export default function ManageBand({ loaderData, actionData }: Route.ComponentPr
             <h3 className="font-medium">Inviter un membre inscrit</h3>
             {contacts.length === 0 ? (
               <p className="text-sm text-muted">
-                Vous pouvez inviter les personnes avec qui vous êtes en contact (match ou réponse à une annonce). Vous n'en avez pas encore.
+                Vous pouvez inviter les personnes avec qui vous êtes en contact (réponse à une annonce acceptée). Vous n'en avez pas encore.
               </p>
             ) : (
               <>

@@ -1,15 +1,17 @@
 import { AD_CATEGORIES, DEFAULT_RADIUS_KM, GENRES, LOOKING_FOR_OPTIONS, RADIUS_OPTIONS } from "@app/shared";
 import { ListChecks, Plus } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { data, Form, Link, useSubmit } from "react-router";
-import { AdCard } from "~/components/ad-card";
+import { AdFeedItem } from "~/components/ad-feed-item";
 import { buttonClass, EmptyState, PageHeader, Select } from "~/components/page";
-import { type AdCardData, toAdCard } from "~/lib/ads";
+import type { AdCardData } from "~/lib/ads";
 import { adFeed, rankAdsFor } from "~/lib/ads.server";
+import { mediaByAd } from "~/lib/media.server";
 import { requireUser } from "~/lib/supabase.server";
-import { cn } from "~/lib/utils";
 import type { Route } from "./+types/annonces";
 
-type View = "pour-vous" | "toutes";
+type Sort = "pertinence" | "recentes";
+const PAGE = 15;
 
 export const meta: Route.MetaFunction = () => [{ title: "Annonces" }];
 
@@ -22,8 +24,8 @@ function parseRadius(value: string | null, fallback: number | null): number | nu
 export async function loader({ request }: Route.LoaderArgs) {
   const { supabase, user, headers } = await requireUser(request);
   const url = new URL(request.url);
-  const view: View = url.searchParams.get("vue") === "toutes" ? "toutes" : "pour-vous";
-  const seeking = url.searchParams.get("instrument") ?? "";
+  const sort: Sort = url.searchParams.get("tri") === "recentes" ? "recentes" : "pertinence";
+  const instrument = url.searchParams.get("instrument") ?? "";
   const category = url.searchParams.get("categorie") ?? "";
   const genre = url.searchParams.get("style") ?? "";
 
@@ -41,128 +43,123 @@ export async function loader({ request }: Route.LoaderArgs) {
     }>();
   if (error) throw error;
   const radius = parseRadius(url.searchParams.get("rayon"), me.search_radius_km ?? DEFAULT_RADIUS_KM);
-  const rows = (await adFeed(supabase, radius)).filter((r) => !category || r.category === category);
 
-  let ads: AdCardData[];
-  if (view === "pour-vous") {
-    ads = rankAdsFor(
-      {
-        id: user.id,
-        instruments: me.instruments,
-        lookingFor: me.looking_for,
-        inBand: me.in_band,
-        genres: me.genres,
-        instrumentLevels: me.instrument_levels,
-      },
-      rows,
-    );
-  } else {
-    ads = rows
-      .filter((r) => !seeking || r.seeking.includes(seeking) || r.instruments.includes(seeking))
-      .filter((r) => !genre || r.genres.includes(genre))
-      .map(toAdCard);
-  }
-  return data({ view, radius, seeking, genre, category, ads, total: rows.length }, { headers });
+  const rows = (await adFeed(supabase, radius))
+    .filter((r) => !category || r.category === category)
+    .filter((r) => !instrument || r.seeking.includes(instrument) || r.instruments.includes(instrument))
+    .filter((r) => !genre || r.genres.includes(genre));
+
+  // Le classement est toujours calculé : il fournit le badge « Pour vous » et les explications.
+  const ranked = rankAdsFor(
+    { id: user.id, instruments: me.instruments, lookingFor: me.looking_for, inBand: me.in_band, genres: me.genres, instrumentLevels: me.instrument_levels },
+    rows,
+  );
+  const ads: AdCardData[] =
+    sort === "pertinence" ? ranked : [...ranked].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const photos = await mediaByAd(supabase, ads.map((a) => a.id));
+
+  return data({ sort, radius, instrument, category, genre, ads, photos }, { headers });
 }
 
 export default function Ads({ loaderData }: Route.ComponentProps) {
-  const { view, radius, seeking, genre, category, ads, total } = loaderData;
+  const { sort, radius, instrument, category, genre, ads, photos } = loaderData;
   const submit = useSubmit();
-  const tab = (v: View) => `?vue=${v}${radius === null ? "&rayon=tout" : `&rayon=${radius}`}${category ? `&categorie=${category}` : ""}`;
+  const [visible, setVisible] = useState(PAGE);
+  const sentinel = useRef<HTMLDivElement>(null);
+
+  // Nouveau filtre : on repart du début du fil.
+  useEffect(() => setVisible(PAGE), [ads]);
+
+  // Fil infini : les annonces suivantes s'affichent quand on approche du bas de la page.
+  useEffect(() => {
+    const target = sentinel.current;
+    if (!target) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) setVisible((v) => v + PAGE);
+    }, { rootMargin: "600px" });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-2xl">
       <PageHeader
         title="Annonces"
-        subtitle="Musiciens et groupes, matériel d'occasion, cours, concerts, salles de répétition : répondez à une annonce, et son auteur vous ouvre la conversation s'il est intéressé."
+        subtitle="Musiciens et groupes, matériel, cours, concerts, salles : les annonces qui vous concernent le plus en premier."
         actions={
           <>
             <Link to="/annonces/mes-annonces" className={buttonClass.secondary}>
-              <ListChecks size={16} /> Mes annonces et réponses
+              <ListChecks size={16} /> Mes annonces
             </Link>
             <Link to="/annonces/nouvelle" className={buttonClass.primary}>
-              <Plus size={16} /> Publier une annonce
+              <Plus size={16} /> Publier
             </Link>
           </>
         }
       />
 
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <nav aria-label="Affichage" className="flex rounded-md border border-line p-0.5 text-sm">
-          {(["pour-vous", "toutes"] as const).map((v) => (
-            <Link
-              key={v}
-              to={tab(v)}
-              aria-current={view === v ? "page" : undefined}
-              className={cn("rounded px-3 py-1.5", view === v ? "bg-line text-ink" : "text-muted hover:text-ink")}
-            >
-              {v === "pour-vous" ? "Pour vous" : "Toutes"}
-            </Link>
+      <Form
+        method="get"
+        onChange={(e) => submit(e.currentTarget, { replace: true, preventScrollReset: true })}
+        className="sticky top-0 z-10 -mx-2 mt-6 flex flex-wrap gap-2 bg-surface/95 px-2 py-2 text-sm backdrop-blur"
+      >
+        <Select label="Tri" name="tri" defaultValue={sort}>
+          <option value="pertinence">Les plus pertinentes</option>
+          <option value="recentes">Les plus récentes</option>
+        </Select>
+        <Select label="Catégorie" name="categorie" defaultValue={category}>
+          <option value="">Toutes les catégories</option>
+          {AD_CATEGORIES.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.label}
+            </option>
           ))}
-        </nav>
-        <Form method="get" onChange={(e) => submit(e.currentTarget, { replace: true })} className="flex flex-wrap gap-2 text-sm">
-          <input type="hidden" name="vue" value={view} />
-          <Select label="Rayon" name="rayon" defaultValue={radius === null ? "tout" : String(radius)}>
-            {RADIUS_OPTIONS.map((r) => (
-              <option key={String(r)} value={r === null ? "tout" : r}>
-                {r === null ? "Toute la France" : `${r} km`}
-              </option>
-            ))}
-          </Select>
-          <Select label="Catégorie" name="categorie" defaultValue={category}>
-            <option value="">Toutes les catégories</option>
-            {AD_CATEGORIES.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.label}
-              </option>
-            ))}
-          </Select>
-          {view === "toutes" && (
-            <>
-              <Select label="Instrument" name="instrument" defaultValue={seeking}>
-                <option value="">Tous les instruments</option>
-                {LOOKING_FOR_OPTIONS.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.label}
-                  </option>
-                ))}
-              </Select>
-              <Select label="Style" name="style" defaultValue={genre}>
-                <option value="">Tous les styles</option>
-                {GENRES.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.label}
-                  </option>
-                ))}
-              </Select>
-            </>
-          )}
-          <noscript>
-            <button type="submit" className={buttonClass.small}>
-              Filtrer
-            </button>
-          </noscript>
-        </Form>
-      </div>
+        </Select>
+        <Select label="Instrument" name="instrument" defaultValue={instrument}>
+          <option value="">Tous les instruments</option>
+          {LOOKING_FOR_OPTIONS.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.label}
+            </option>
+          ))}
+        </Select>
+        <Select label="Style" name="style" defaultValue={genre}>
+          <option value="">Tous les styles</option>
+          {GENRES.map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.label}
+            </option>
+          ))}
+        </Select>
+        <Select label="Rayon" name="rayon" defaultValue={radius === null ? "tout" : String(radius)}>
+          {RADIUS_OPTIONS.map((r) => (
+            <option key={String(r)} value={r === null ? "tout" : r}>
+              {r === null ? "Toute la France" : `${r} km`}
+            </option>
+          ))}
+        </Select>
+        <noscript>
+          <button type="submit" className={buttonClass.small}>
+            Filtrer
+          </button>
+        </noscript>
+      </Form>
 
-      <div className="mt-6">
+      <div className="mt-4">
         {ads.length === 0 ? (
-          <EmptyState>
-            {view === "pour-vous"
-              ? total > 0
-                ? "Aucune annonce ne vous concerne directement dans ce rayon. Élargissez le rayon ou regardez toutes les annonces."
-                : "Aucune annonce dans ce rayon pour l'instant."
-              : "Aucune annonce ne correspond à ces filtres."}
-          </EmptyState>
+          <EmptyState>Aucune annonce ne correspond. Élargissez le rayon ou retirez un filtre.</EmptyState>
         ) : (
-          <ul className="grid gap-4 md:grid-cols-2">
-            {ads.map((ad) => (
+          <ul className="space-y-4">
+            {ads.slice(0, visible).map((ad) => (
               <li key={ad.id}>
-                <AdCard ad={ad} />
+                <AdFeedItem ad={ad} photos={photos[ad.id] ?? []} />
               </li>
             ))}
           </ul>
         )}
+        <div ref={sentinel} aria-hidden className="h-1" />
+        {visible < ads.length && <p className="py-6 text-center text-sm text-muted">Chargement…</p>}
+        {ads.length > 0 && visible >= ads.length && <p className="py-6 text-center text-sm text-muted">Vous avez tout vu.</p>}
       </div>
     </div>
   );

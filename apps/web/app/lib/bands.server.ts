@@ -57,9 +57,9 @@ export async function myBands(supabase: SupabaseClient, userId: string): Promise
   return ((data ?? []) as unknown as MyBand[]).filter((b) => b.band);
 }
 
-/** Personnes avec qui l'on est en contact (match ou réponse à une annonce acceptée). */
+/** Personnes avec qui l'on est en contact (réponse à une annonce acceptée). */
 export async function myContacts(supabase: SupabaseClient): Promise<Array<{ id: string; first_name: string }>> {
-  const { data } = await supabase.rpc("my_matches");
+  const { data } = await supabase.rpc("my_contacts");
   return ((data ?? []) as Array<{ id: string; first_name: string }>).map(({ id, first_name }) => ({ id, first_name }));
 }
 

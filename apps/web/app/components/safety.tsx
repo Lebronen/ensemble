@@ -1,5 +1,5 @@
 import { REPORT_DETAILS_MAX_LENGTH, REPORT_REASONS } from "@app/shared";
-import { Ban, Flag, HeartOff, MoreVertical } from "lucide-react";
+import { Ban, Flag, MoreVertical, UserX } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useFetcher } from "react-router";
 import { cn } from "~/lib/utils";
@@ -30,10 +30,10 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   );
 }
 
-/** Menu « ⋮ » d'une conversation : annuler le match, bloquer, signaler. */
-export function SafetyMenu({ person, onDone }: { person: Person; onDone: (blockedOrUnmatched: boolean) => void }) {
+/** Menu « ⋮ » d'une conversation : mettre fin au contact, bloquer, signaler. */
+export function SafetyMenu({ person, onDone }: { person: Person; onDone: (blockedOrEnded: boolean) => void }) {
   const [open, setOpen] = useState(false);
-  const [dialog, setDialog] = useState<"unmatch" | "block" | "report" | null>(null);
+  const [dialog, setDialog] = useState<"end" | "block" | "report" | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -61,8 +61,8 @@ export function SafetyMenu({ person, onDone }: { person: Person; onDone: (blocke
       </button>
       {open && (
         <div role="menu" className="absolute right-0 z-30 mt-1 w-56 overflow-hidden rounded-lg border border-line bg-panel py-1 shadow-xl">
-          <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), setDialog("unmatch"))}>
-            <HeartOff size={16} aria-hidden /> Annuler le match
+          <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), setDialog("end"))}>
+            <UserX size={16} aria-hidden /> Mettre fin au contact
           </button>
           <button type="button" role="menuitem" className={cn(item, "text-red-300")} onClick={() => (setOpen(false), setDialog("block"))}>
             <Ban size={16} aria-hidden /> Bloquer {person.firstName}
@@ -72,7 +72,7 @@ export function SafetyMenu({ person, onDone }: { person: Person; onDone: (blocke
           </button>
         </div>
       )}
-      {(dialog === "unmatch" || dialog === "block") && (
+      {(dialog === "end" || dialog === "block") && (
         <ConfirmAction intent={dialog} person={person} onClose={() => setDialog(null)} onDone={() => onDone(true)} />
       )}
       {dialog === "report" && (
@@ -83,14 +83,14 @@ export function SafetyMenu({ person, onDone }: { person: Person; onDone: (blocke
 }
 
 const confirmTexts = {
-  unmatch: {
-    title: (n: string) => `Annuler le match avec ${n} ?`,
-    body: "La conversation disparaîtra pour vous deux et vous ne pourrez plus vous écrire. Ce profil ne vous sera plus proposé.",
-    button: "Annuler le match",
+  end: {
+    title: (n: string) => `Mettre fin au contact avec ${n} ?`,
+    body: "La conversation disparaîtra pour vous deux et vous ne pourrez plus vous écrire.",
+    button: "Mettre fin au contact",
   },
   block: {
     title: (n: string) => `Bloquer ${n} ?`,
-    body: "Vous ne verrez plus son profil et il ne verra plus le vôtre. La conversation et le match sont supprimés. Cette personne n'est pas prévenue. Vous pourrez la débloquer depuis « Mon profil ».",
+    body: "Vous ne verrez plus son profil et il ne verra plus le vôtre. La conversation est fermée. Cette personne n'est pas prévenue. Vous pourrez la débloquer depuis « Mon profil ».",
     button: "Bloquer",
   },
 };
@@ -101,7 +101,7 @@ function ConfirmAction({
   onClose,
   onDone,
 }: {
-  intent: "unmatch" | "block";
+  intent: "end" | "block";
   person: Person;
   onClose: () => void;
   onDone: () => void;

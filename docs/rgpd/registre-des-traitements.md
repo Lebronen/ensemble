@@ -20,15 +20,15 @@ Les champs entre crochets sont à compléter une fois la structure éditrice cr�
 | Durée | Durée du compte ; suppression après 2 ans d'inactivité, avec avertissement un mois avant |
 | Sécurité | HTTPS, cookies de session httpOnly, empreinte bcrypt, refus des mots de passe fuités, limitation des tentatives, RLS |
 
-## 2. Profils, suggestions et mise en relation
+## 2. Profils
 
 | Rubrique | Contenu |
 |---|---|
-| Finalité | Afficher les profils, classer les suggestions, gérer likes, refus et matchs |
+| Finalité | Présenter les membres (sur leurs annonces, leurs réponses, leurs groupes et dans la messagerie) |
 | Base légale | Exécution du contrat, art. 6.1.b |
-| Données | Instruments, recherche, groupe, bio, commune (centre géographique uniquement), rayon de recherche, photos (réencodées, métadonnées retirées), vocaux et vidéos, likes, refus, messages joints aux likes |
-| Destinataires | Autres membres connectés (prénom, commune, instruments, recherche, groupe, bio) ; destinataire d'un like |
-| Profilage | Classement automatique des suggestions (compatibilité, distance, préférences apprises des likes). Aucun effet juridique ni significatif au sens de l'art. 22 |
+| Données | Instruments, recherche, groupe, bio, commune (centre géographique uniquement), rayon de recherche, photos (réencodées, métadonnées retirées), vocaux et vidéos, styles, niveau par instrument, objectifs, répertoire, disponibilités |
+| Destinataires | Autres membres connectés (prénom, commune, instruments, recherche, groupe, bio, profil musical, médias) |
+| Profilage | Le profil sert au classement des annonces et des réponses (voir 2 bis). Aucun effet juridique ni significatif au sens de l'art. 22 |
 | Durée | Durée du compte |
 
 ## 2 bis. Groupes et annonces
@@ -39,7 +39,7 @@ Les champs entre crochets sont à compléter une fois la structure éditrice cr�
 | Base légale | Exécution du contrat, art. 6.1.b |
 | Données | Groupe : nom, présentation, styles, commune, membres (prénom des inscrits, nom saisi pour les membres sans compte), rôle, médias. Annonce : catégorie (musiciens et groupes, matériel, cours, concerts et prestations, salles et studios, autre), sens (propose / recherche), titre, texte, instruments, styles, prix, état du matériel, photos (réencodées, métadonnées retirées), commune, dates. Réponse : message, statut, personne qui l'a acceptée |
 | Destinataires | Autres membres connectés (groupes, membres actifs, annonces ouvertes) ; auteur et administrateurs du groupe pour les réponses reçues |
-| Profilage | Classement automatique des annonces (ce qu'elles recherchent, distance, styles). Aucun effet juridique ni significatif au sens de l'art. 22 |
+| Profilage | Classement automatique des annonces (catégorie, instruments et niveau, distance, styles) et des réponses reçues (instrument recherché, niveau, styles, distance). Aucun effet juridique ni significatif au sens de l'art. 22 |
 | Durée | Annonces : en ligne 60 jours, conservées jusqu'à leur suppression ou celle du compte. Groupe : supprimé avec son dernier membre inscrit. Nom d'un membre sans compte : jusqu'à son retrait par un administrateur |
 | Point d'attention | Le nom d'un membre sans compte est saisi par un tiers : à mentionner dans la politique de confidentialité (droit d'opposition auprès de l'éditeur) |
 
@@ -47,7 +47,7 @@ Les champs entre crochets sont à compléter une fois la structure éditrice cr�
 
 | Rubrique | Contenu |
 |---|---|
-| Finalité | Échanges entre membres ayant matché, ou dont la réponse à une annonce a été acceptée |
+| Finalité | Échanges entre membres dont la réponse à une annonce a été acceptée |
 | Base légale | Exécution du contrat, art. 6.1.b |
 | Données | Contenu des messages, dates d'envoi et de lecture |
 | Destinataires | Destinataire du message ; équipe de modération pour un message signalé |
@@ -57,7 +57,7 @@ Les champs entre crochets sont à compléter une fois la structure éditrice cr�
 
 | Rubrique | Contenu |
 |---|---|
-| Finalité | Prévenir un membre d'un like, d'un match, d'un message non lu, d'une réponse à ses annonces ou d'une invitation dans un groupe |
+| Finalité | Prévenir un membre d'un message non lu, d'une réponse à ses annonces (reçue ou acceptée) ou d'une invitation dans un groupe |
 | Base légale | Exécution du contrat, art. 6.1.b (notifications liées au service, activées par défaut, désactivables à tout moment) |
 | Données | Adresse e-mail, prénom, prénom de l'autre membre, titre de l'annonce ou nom du groupe, choix de notification, jeton de désabonnement, file d'attente des notifications |
 | Destinataires | Le membre concerné ; sous-traitant d'envoi : Google (Gmail) |

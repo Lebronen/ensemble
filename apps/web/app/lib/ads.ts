@@ -36,6 +36,7 @@ export function toAdCard(row: AdFeedRow) {
     id: row.id,
     title: row.title,
     excerpt: row.body.length > 180 ? `${row.body.slice(0, 177)}…` : row.body,
+    body: row.body,
     seeking: row.seeking,
     genres: row.genres,
     city: row.city,
@@ -55,4 +56,4 @@ export function toAdCard(row: AdFeedRow) {
   };
 }
 
-export type AdCardData = ReturnType<typeof toAdCard> & { reasons?: string[] };
+export type AdCardData = ReturnType<typeof toAdCard> & { reasons?: string[]; forYou?: boolean };

@@ -35,8 +35,9 @@ export default function Privacy() {
           montrer des éléments permettant de vous localiser.
         </li>
         <li>
-          <strong>Activité :</strong> profils que vous avez likés ou passés et messages joints aux likes, matchs, messages
-          échangés, personnes bloquées, signalements envoyés.
+          <strong>Activité :</strong> annonces publiées (avec leurs photos et leur prix éventuel), réponses envoyées et
+          reçues, groupes dont vous êtes membre, messages échangés, personnes bloquées, signalements envoyés, choix de
+          notifications par e-mail.
         </li>
         <li>
           <strong>Données techniques :</strong> cookies de session (voir la section 9) et adresse IP, utilisée pour limiter
@@ -48,13 +49,15 @@ export default function Privacy() {
       <h2>3. Finalités et bases légales</h2>
       <ul>
         <li>
-          <strong>Fournir le service</strong> (compte, profil, suggestions, matchs, messagerie) : exécution du contrat que
+          <strong>Fournir le service</strong> (compte, profil, groupes, annonces, messagerie, notifications par e-mail) :
+          exécution du contrat que
           constituent les conditions d'utilisation (article 6.1.b du RGPD).
         </li>
         <li>
-          <strong>Proposer des profils pertinents</strong> : vos instruments, votre recherche, votre commune et vos likes
-          servent à classer les suggestions. Ce classement automatique n'a aucun effet juridique et ne vous empêche jamais
-          de voir un profil (exécution du contrat).
+          <strong>Classer les annonces et les réponses</strong> : vos instruments et leur niveau, vos styles et votre
+          commune servent à afficher en premier les annonces qui vous concernent, et à classer les réponses reçues sur vos
+          annonces. Ce classement automatique n'a aucun effet juridique et ne vous empêche jamais de voir une annonce ou une
+          réponse (exécution du contrat).
         </li>
         <li>
           <strong>Sécurité et modération</strong> (limitation des tentatives, refus des mots de passe compromis, blocages,
@@ -75,8 +78,9 @@ export default function Privacy() {
           adresse e-mail.
         </li>
         <li>
-          <strong>La personne que vous likez</strong> voit votre like et le message éventuel qui l'accompagne. Vos refus
-          ne sont jamais visibles.
+          <strong>L'auteur d'une annonce</strong> (et les administrateurs du groupe qui l'a publiée) voit les réponses que
+          vous y envoyez. Les membres d'un groupe sont visibles sur sa page ; le nom d'un membre sans compte y est saisi
+          par un administrateur.
         </li>
         <li>
           <strong>Vos messages</strong> ne sont lisibles que par leur destinataire, et par l'équipe de modération quand un
@@ -109,7 +113,7 @@ export default function Privacy() {
       <h2>6. Durées de conservation</h2>
       <ul>
         <li>
-          <strong>Compte, profil, likes, matchs et messages :</strong> tant que votre compte existe. Ils sont supprimés
+          <strong>Compte, profil, annonces, réponses et messages :</strong> tant que votre compte existe. Ils sont supprimés
           immédiatement quand vous supprimez votre compte.
         </li>
         <li>

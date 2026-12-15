@@ -3,21 +3,16 @@
  * les e-mails. Fonctions pures, testées ; l'envoi lui-même est fait par le serveur du site.
  */
 
-export type NotificationKind = "like" | "match" | "message" | "ad_response" | "ad_accepted" | "band_invite";
+export type NotificationKind = "message" | "ad_response" | "ad_accepted" | "band_invite";
 
 /** Réglages proposés dans « Mon profil » ; chaque type de notification dépend de l'un d'eux. */
 export const NOTIFICATION_SETTINGS = [
-  { id: "notify_likes", label: "Quelqu'un me like", hint: "Au plus un e-mail par jour." },
-  { id: "notify_matches", label: "J'ai un nouveau match" },
   { id: "notify_messages", label: "J'ai un message non lu", hint: "Si le message n'est pas lu au bout de 15 minutes, un e-mail par conversation." },
   { id: "notify_ads", label: "Annonces", hint: "Une réponse à mon annonce, ou ma réponse à une annonce est acceptée." },
   { id: "notify_bands", label: "On m'invite dans un groupe" },
 ] as const;
 
 export type NotificationSetting = (typeof NOTIFICATION_SETTINGS)[number]["id"];
-
-/** Délai minimal entre deux e-mails de likes. */
-export const LIKE_EMAIL_INTERVAL_MS = 24 * 3600 * 1000;
 
 /** Ligne renvoyée par la fonction `due_notifications` de la base. */
 export type DueNotification = {
@@ -36,7 +31,6 @@ export type DueNotification = {
   still_unread: boolean;
   already_emailed: boolean;
   blocked: boolean;
-  last_like_email: string | null;
 };
 
 export type EmailItem = { actorId: string | null; actorName: string; refId: string | null; refTitle: string | null };
@@ -56,14 +50,11 @@ export type PlannedEmail = {
 export type NotificationPlan = {
   emails: PlannedEmail[];
   cancelled: number[];
-  /** Notifications à reporter, regroupées par date (likes : un e-mail par jour au plus). */
-  postponed: Array<{ ids: number[]; until: string }>;
 };
 
-/** Décide, pour un lot de notifications dues, lesquelles envoyer, regrouper, reporter ou annuler. */
-export function planNotifications(rows: DueNotification[], now: Date = new Date()): NotificationPlan {
+/** Décide, pour un lot de notifications dues, lesquelles envoyer, regrouper ou annuler. */
+export function planNotifications(rows: DueNotification[]): NotificationPlan {
   const cancelled: number[] = [];
-  const postponed = new Map<string, number[]>();
   const groups = new Map<string, PlannedEmail>();
 
   for (const row of rows) {
@@ -75,14 +66,6 @@ export function planNotifications(rows: DueNotification[], now: Date = new Date(
     if (row.kind === "message" && (!row.still_unread || row.already_emailed)) {
       cancelled.push(row.id);
       continue;
-    }
-    if (row.kind === "like" && row.last_like_email) {
-      const next = new Date(row.last_like_email).getTime() + LIKE_EMAIL_INTERVAL_MS;
-      if (next > now.getTime()) {
-        const until = new Date(next).toISOString();
-        postponed.set(until, [...(postponed.get(until) ?? []), row.id]);
-        continue;
-      }
     }
 
     const key = `${row.recipient_id}:${row.kind}`;
@@ -107,11 +90,7 @@ export function planNotifications(rows: DueNotification[], now: Date = new Date(
     }
   }
 
-  return {
-    emails: [...groups.values()],
-    cancelled,
-    postponed: [...postponed.entries()].map(([until, ids]) => ({ until, ids })),
-  };
+  return { emails: [...groups.values()], cancelled };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -142,20 +121,6 @@ function content(email: PlannedEmail): { subject: string; lines: string[]; cta: 
   const items = email.items;
   const one = items.length === 1 ? items[0] : undefined;
   switch (email.kind) {
-    case "like":
-      return {
-        subject: one ? `${one.actorName} vous a liké sur Ensemble` : `${items.length} personnes vous ont liké sur Ensemble`,
-        lines: [one ? `${one.actorName} a aimé votre profil.` : `${names(items)} ont aimé votre profil.`, "Likez en retour pour pouvoir discuter."],
-        cta: "Voir qui vous a liké",
-        path: "/musiciens",
-      };
-    case "match":
-      return {
-        subject: one ? `Nouveau match avec ${one.actorName} !` : `${items.length} nouveaux matchs !`,
-        lines: [one ? `${one.actorName} et vous vous êtes likés mutuellement.` : `Vous avez matché avec ${names(items)}.`, "Vous pouvez maintenant discuter."],
-        cta: one ? `Écrire à ${one.actorName}` : "Voir mes messages",
-        path: one?.actorId ? `/messages/${one.actorId}` : "/messages",
-      };
     case "message":
       return {
         subject: one ? `Nouveau message de ${one.actorName}` : `Nouveaux messages de ${names(items)}`,
@@ -200,8 +165,6 @@ function content(email: PlannedEmail): { subject: string; lines: string[]; cta: 
 }
 
 const REASONS: Record<NotificationKind, string> = {
-  like: "quelqu'un vous like",
-  match: "vous avez un nouveau match",
   message: "vous avez un message non lu",
   ad_response: "quelqu'un répond à vos annonces",
   ad_accepted: "votre réponse à une annonce est acceptée",
