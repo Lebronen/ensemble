@@ -1,0 +1,71 @@
+# Boucle de revue dev → main
+#
+# À chaque push sur dev :
+#   1. l'agent auteur ouvre (ou retrouve) la merge request dev → main ;
+#   2. l'agent relecteur l'analyse et rend un verdict ;
+#   3. s'il demande des changements, l'agent auteur corrige et pousse sur dev,
+#      puis le relecteur repasse — jusqu'à approbation complète (5 tours max) ;
+#   4. une fois approuvée, la merge request est fusionnée dans main
+#      et dev est réaligné sur main.
+#
+# Prérequis (réglages du dépôt sur GitHub) :
+#   - secret ANTHROPIC_API_KEY (Settings → Secrets and variables → Actions) ;
+#   - « Allow GitHub Actions to create and approve pull requests » coché
+#     (Settings → Actions → General → Workflow permissions).
+
+name: Boucle de revue dev → main
+
+on:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: write
+  pull-requests: write
+  statuses: write
+
+concurrency:
+  group: boucle-revue-dev-main
+  cancel-in-progress: false
+
+jobs:
+  boucle:
+    name: Agents auteur et relecteur
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+
+      - name: Vérifier la clé API Anthropic
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Le secret ANTHROPIC_API_KEY est absent (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Installer les dépendances
+        run: pnpm install --frozen-lockfile
+
+      - name: Installer Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Lancer la boucle auteur / relecteur
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          TOURS_MAX: "5"
+        run: bash .github/scripts/boucle-revue.sh
