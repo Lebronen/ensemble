@@ -463,6 +463,7 @@ function Manage({
         <Form method="post">
           {ad.status === "open" ? (
             <button
+              type="submit"
               name="intent"
               value="close"
               disabled={busy}
@@ -472,6 +473,7 @@ function Manage({
             </button>
           ) : (
             <button
+              type="submit"
               name="intent"
               value="reopen"
               disabled={busy}
@@ -493,6 +495,7 @@ function Manage({
           }}
         >
           <button
+            type="submit"
             name="intent"
             value="delete"
             disabled={busy}
@@ -573,6 +576,7 @@ function Manage({
                     <Form method="post" className="flex gap-2">
                       <input type="hidden" name="response" value={r.id} />
                       <button
+                        type="submit"
                         name="intent"
                         value="accept"
                         disabled={busy}
@@ -581,6 +585,7 @@ function Manage({
                         <Check size={16} /> Accepter et discuter
                       </button>
                       <button
+                        type="submit"
                         name="intent"
                         value="decline"
                         disabled={busy}

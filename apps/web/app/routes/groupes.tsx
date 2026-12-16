@@ -117,6 +117,7 @@ export default function Bands({
                 <Form method="post" className="flex gap-2">
                   <input type="hidden" name="band" value={band.id} />
                   <button
+                    type="submit"
                     name="intent"
                     value="accept"
                     disabled={busy}
@@ -125,6 +126,7 @@ export default function Bands({
                     <Check size={16} /> Rejoindre
                   </button>
                   <button
+                    type="submit"
                     name="intent"
                     value="decline"
                     disabled={busy}

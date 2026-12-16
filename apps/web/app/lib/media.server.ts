@@ -296,7 +296,8 @@ export async function mediaByAd(
     kind: MediaKind;
     mime_type: string;
   }>) {
-    (byAd[m.ad_id] ??= []).push({ id: m.id, kind: m.kind, mime: m.mime_type });
+    byAd[m.ad_id] ??= [];
+    byAd[m.ad_id].push({ id: m.id, kind: m.kind, mime: m.mime_type });
   }
   return byAd;
 }
@@ -323,7 +324,8 @@ export async function mediaByBand(
     kind: MediaKind;
     mime_type: string;
   }>) {
-    (byBand[m.band_id] ??= []).push({
+    byBand[m.band_id] ??= [];
+    byBand[m.band_id].push({
       id: m.id,
       kind: m.kind,
       mime: m.mime_type,
@@ -347,7 +349,8 @@ export async function mediaByProfile(
     .order("created_at");
   const byProfile: Record<string, MediaItem[]> = {};
   for (const m of (data ?? []) as MediaRow[]) {
-    (byProfile[m.profile_id] ??= []).push({
+    byProfile[m.profile_id] ??= [];
+    byProfile[m.profile_id].push({
       id: m.id,
       kind: m.kind,
       mime: m.mime_type,

@@ -25,7 +25,7 @@ export function ProfileMedia({
         <div className="relative overflow-hidden rounded-lg bg-black">
           <img
             src={`/media/${photo.id}`}
-            alt={`Photo de ${name}${photos.length > 1 ? ` (${index + 1} sur ${photos.length})` : ""}`}
+            alt={`${name}${photos.length > 1 ? ` (${index + 1} sur ${photos.length})` : ""}`}
             loading="lazy"
             className={cn(
               "w-full object-cover",

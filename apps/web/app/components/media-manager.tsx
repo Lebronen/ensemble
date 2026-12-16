@@ -293,7 +293,10 @@ function VoiceRecorder({
   }, [recording, seconds]);
 
   useEffect(
-    () => () => recorder.current?.stream.getTracks().forEach((t) => t.stop()),
+    () => () =>
+      recorder.current?.stream.getTracks().forEach((t) => {
+        t.stop();
+      }),
     [],
   );
 
@@ -314,7 +317,9 @@ function VoiceRecorder({
       const chunks: Blob[] = [];
       rec.ondataavailable = (e) => e.data.size > 0 && chunks.push(e.data);
       rec.onstop = () => {
-        stream.getTracks().forEach((t) => t.stop());
+        stream.getTracks().forEach((t) => {
+          t.stop();
+        });
         setRecording(false);
         const type = rec.mimeType || "audio/webm";
         if (chunks.length)

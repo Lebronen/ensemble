@@ -99,6 +99,13 @@ for tour in $(seq 1 "$TOURS_MAX"); do
         echo "dev a reçu un nouveau commit pendant la revue : le workflow suivant reprendra."
         exit 0
       fi
+      # Garde déterministe : pas de fusion si une vérification a échoué,
+      # même si le relecteur a approuvé.
+      if grep -Eq '^→ code de sortie : [1-9]' "$TRAVAIL/verifications.txt"; then
+        statut failure "Approuvée mais une vérification échoue (tour $tour)"
+        commenter "Fusion refusée : une vérification (check, typecheck ou test) a un code de sortie non nul, malgré l'approbation. La merge request reste ouverte."
+        exit 1
+      fi
       statut success "Approuvée par l'agent relecteur (tour $tour)"
       gh pr merge "$PR" --merge --match-head-commit "$(git rev-parse HEAD)"
       # Réaligner dev sur main (avance rapide jusqu'au commit de fusion).

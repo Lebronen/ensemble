@@ -388,6 +388,7 @@ export default function ManageBand({
                         value={m.role === "admin" ? "member" : "admin"}
                       />
                       <button
+                        type="submit"
                         name="intent"
                         value="role"
                         disabled={
@@ -419,6 +420,7 @@ export default function ManageBand({
                   >
                     <input type="hidden" name="member" value={m.id} />
                     <button
+                      type="submit"
                       name="intent"
                       value="remove"
                       disabled={busy}

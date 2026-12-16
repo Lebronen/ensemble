@@ -154,6 +154,7 @@ export default function Band({ loaderData, actionData }: Route.ComponentProps) {
             {(myStatus === "member" || myStatus === "admin") && (
               <Form method="post" onSubmit={confirmLeave}>
                 <button
+                  type="submit"
                   name="intent"
                   value="leave"
                   disabled={busy}
@@ -177,6 +178,7 @@ export default function Band({ loaderData, actionData }: Route.ComponentProps) {
           <p>Vous êtes invité à rejoindre ce groupe.</p>
           <Form method="post" className="flex gap-2">
             <button
+              type="submit"
               name="intent"
               value="accept"
               disabled={busy}
@@ -185,6 +187,7 @@ export default function Band({ loaderData, actionData }: Route.ComponentProps) {
               <Check size={16} /> Rejoindre
             </button>
             <button
+              type="submit"
               name="intent"
               value="decline"
               disabled={busy}

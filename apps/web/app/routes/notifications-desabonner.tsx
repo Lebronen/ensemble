@@ -90,6 +90,7 @@ export default function Unsubscribe({
           <Form method="post" className="mt-6 flex flex-wrap gap-2">
             <input type="hidden" name="jeton" value={token} />
             <button
+              type="submit"
               name="type"
               value={type}
               disabled={busy}
@@ -99,6 +100,7 @@ export default function Unsubscribe({
             </button>
             {type !== "all" && (
               <button
+                type="submit"
                 name="type"
                 value="all"
                 disabled={busy}
