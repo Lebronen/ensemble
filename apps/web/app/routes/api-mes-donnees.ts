@@ -11,7 +11,10 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
   const day = new Date().toISOString().slice(0, 10);
   headers.set("Content-Type", "application/json; charset=utf-8");
-  headers.set("Content-Disposition", `attachment; filename="ensemble-mes-donnees-${day}.json"`);
+  headers.set(
+    "Content-Disposition",
+    `attachment; filename="ensemble-mes-donnees-${day}.json"`,
+  );
   headers.set("Cache-Control", "no-store");
   return new Response(JSON.stringify(data, null, 2), { headers });
 }

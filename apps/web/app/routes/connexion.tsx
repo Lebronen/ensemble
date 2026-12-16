@@ -1,7 +1,13 @@
 import { signInSchema } from "@app/shared";
 import { data, Form, Link, redirect, useSearchParams } from "react-router";
 import { z } from "zod";
-import { Alert, AuthShell, PasswordField, SubmitButton, TextField } from "~/components/form";
+import {
+  Alert,
+  AuthShell,
+  PasswordField,
+  SubmitButton,
+  TextField,
+} from "~/components/form";
 import { type FormResult, text } from "~/lib/forms";
 import { clientIp, MINUTE, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin, safeRedirect } from "~/lib/security.server";
@@ -22,15 +28,29 @@ export async function action({ request }: Route.ActionArgs) {
   assertSameOrigin(request);
   const formData = await request.formData();
   const values = { email: text(formData, "email") };
-  const parsed = signInSchema.safeParse({ ...values, password: text(formData, "password") });
+  const parsed = signInSchema.safeParse({
+    ...values,
+    password: text(formData, "password"),
+  });
   if (!parsed.success) {
-    return data<FormResult<Values>>({ errors: z.flattenError(parsed.error).fieldErrors, values }, { status: 400 });
+    return data<FormResult<Values>>(
+      { errors: z.flattenError(parsed.error).fieldErrors, values },
+      { status: 400 },
+    );
   }
 
   const { email, password } = parsed.data;
   const ip = clientIp(request);
-  if (!withinLimits([[`signin:email:${email}`, 10, 15 * MINUTE], [ip && `signin:ip:${ip}`, 50, 15 * MINUTE]])) {
-    return data<FormResult<Values>>({ formError: "Trop de tentatives. Réessayez dans 15 minutes.", values }, { status: 429 });
+  if (
+    !withinLimits([
+      [`signin:email:${email}`, 10, 15 * MINUTE],
+      [ip && `signin:ip:${ip}`, 50, 15 * MINUTE],
+    ])
+  ) {
+    return data<FormResult<Values>>(
+      { formError: "Trop de tentatives. Réessayez dans 15 minutes.", values },
+      { status: 429 },
+    );
   }
 
   const { supabase, headers } = createSupabase(request);
@@ -50,8 +70,14 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 const notices: Record<string, { tone: "error" | "success"; text: string }> = {
-  confirme: { tone: "success", text: "Adresse confirmée. Vous pouvez vous connecter." },
-  lien: { tone: "error", text: "Ce lien est invalide ou a expiré. Recommencez la démarche." },
+  confirme: {
+    tone: "success",
+    text: "Adresse confirmée. Vous pouvez vous connecter.",
+  },
+  lien: {
+    tone: "error",
+    text: "Ce lien est invalide ou a expiré. Recommencez la démarche.",
+  },
 };
 
 export default function SignIn({ actionData }: Route.ComponentProps) {
@@ -74,11 +100,31 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
       {notice && !actionData && <Alert tone={notice.tone}>{notice.text}</Alert>}
       {actionData?.formError && <Alert>{actionData.formError}</Alert>}
       <Form method="post" className="space-y-5" noValidate>
-        <input type="hidden" name="redirectTo" value={searchParams.get("redirectTo") ?? "/"} />
-        <TextField label="Adresse e-mail" name="email" type="email" autoComplete="username" required defaultValue={actionData?.values?.email} errors={errors.email} />
-        <PasswordField label="Mot de passe" name="password" autoComplete="current-password" errors={errors.password} />
+        <input
+          type="hidden"
+          name="redirectTo"
+          value={searchParams.get("redirectTo") ?? "/"}
+        />
+        <TextField
+          label="Adresse e-mail"
+          name="email"
+          type="email"
+          autoComplete="username"
+          required
+          defaultValue={actionData?.values?.email}
+          errors={errors.email}
+        />
+        <PasswordField
+          label="Mot de passe"
+          name="password"
+          autoComplete="current-password"
+          errors={errors.password}
+        />
         <p className="text-right text-sm">
-          <Link to="/mot-de-passe-oublie" className="text-muted hover:text-ink hover:underline">
+          <Link
+            to="/mot-de-passe-oublie"
+            className="text-muted hover:text-ink hover:underline"
+          >
             Mot de passe oublié ?
           </Link>
         </p>

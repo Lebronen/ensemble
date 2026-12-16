@@ -56,4 +56,7 @@ export function toAdCard(row: AdFeedRow) {
   };
 }
 
-export type AdCardData = ReturnType<typeof toAdCard> & { reasons?: string[]; forYou?: boolean };
+export type AdCardData = ReturnType<typeof toAdCard> & {
+  reasons?: string[];
+  forYou?: boolean;
+};

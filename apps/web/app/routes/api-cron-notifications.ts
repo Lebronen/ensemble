@@ -17,10 +17,21 @@ function sameSecret(given: string, expected: string): boolean {
 export async function loader({ request }: Route.LoaderArgs) {
   const secret = process.env.CRON_SECRET;
   if (!secret || secret.length < 24) {
-    return Response.json({ ok: false, error: "CRON_SECRET n'est pas configuré (24 caractères minimum)." }, { status: 503 });
+    return Response.json(
+      {
+        ok: false,
+        error: "CRON_SECRET n'est pas configuré (24 caractères minimum).",
+      },
+      { status: 503 },
+    );
   }
-  const given = request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") ?? "";
-  if (!sameSecret(given, secret)) return Response.json({ ok: false }, { status: 401 });
+  const given =
+    request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") ?? "";
+  if (!sameSecret(given, secret))
+    return Response.json({ ok: false }, { status: 401 });
   const result = await runNotifications();
-  return Response.json(result, { status: result.ok || result.skipped === "busy" ? 200 : 500, headers: { "Cache-Control": "no-store" } });
+  return Response.json(result, {
+    status: result.ok || result.skipped === "busy" ? 200 : 500,
+    headers: { "Cache-Control": "no-store" },
+  });
 }

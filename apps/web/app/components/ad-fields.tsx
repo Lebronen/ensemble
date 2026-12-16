@@ -27,10 +27,23 @@ export type AdFieldValues = {
 type Errors = Partial<Record<string, string[]>>;
 
 /** Catégorie, sens (propose / recherche) et champs propres à chaque catégorie d'annonce. */
-export function AdFields({ values, defaultGenres, errors }: { values: AdFieldValues; defaultGenres: string[]; errors: Errors }) {
+export function AdFields({
+  values,
+  defaultGenres,
+  errors,
+}: {
+  values: AdFieldValues;
+  defaultGenres: string[];
+  errors: Errors;
+}) {
   const id = useId();
-  const [category, setCategory] = useState<AdCategory>((AD_CATEGORIES.find((c) => c.id === values.category)?.id ?? "musique") as AdCategory);
-  const [direction, setDirection] = useState(values.direction === "request" ? "request" : "offer");
+  const [category, setCategory] = useState<AdCategory>(
+    (AD_CATEGORIES.find((c) => c.id === values.category)?.id ??
+      "musique") as AdCategory,
+  );
+  const [direction, setDirection] = useState(
+    values.direction === "request" ? "request" : "offer",
+  );
   const current = adCategory(category);
   const effectiveDirection = category === "musique" ? "request" : direction;
   const sale = category === "materiel" && effectiveDirection === "offer";
@@ -87,10 +100,20 @@ export function AdFields({ values, defaultGenres, errors }: { values: AdFieldVal
       )}
 
       {category === "musique" ? (
-        <ChipGroup legend="Vous recherchez" name="seeking" options={LOOKING_FOR_OPTIONS} defaultValue={values.seeking} errors={errors.seeking} />
+        <ChipGroup
+          legend="Vous recherchez"
+          name="seeking"
+          options={LOOKING_FOR_OPTIONS}
+          defaultValue={values.seeking}
+          errors={errors.seeking}
+        />
       ) : (
         <ChipGroup
-          legend={category === "prestations" && effectiveDirection === "request" ? "Instruments recherchés (facultatif)" : "Instruments concernés (facultatif)"}
+          legend={
+            category === "prestations" && effectiveDirection === "request"
+              ? "Instruments recherchés (facultatif)"
+              : "Instruments concernés (facultatif)"
+          }
           name="instruments"
           options={INSTRUMENTS}
           defaultValue={values.instruments}
@@ -99,13 +122,26 @@ export function AdFields({ values, defaultGenres, errors }: { values: AdFieldVal
       )}
 
       {category !== "materiel" && (
-        <ChipGroup legend="Styles" name="genres" options={GENRES} defaultValue={values.genres ?? defaultGenres} errors={errors.genres} hint="Facultatif, 8 maximum." />
+        <ChipGroup
+          legend="Styles"
+          name="genres"
+          options={GENRES}
+          defaultValue={values.genres ?? defaultGenres}
+          errors={errors.genres}
+          hint="Facultatif, 8 maximum."
+        />
       )}
 
       {category !== "musique" && (
         <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
           <TextField
-            label={sale ? "Prix de vente (€)" : category === "materiel" ? "Budget (€, facultatif)" : "Prix (€, facultatif)"}
+            label={
+              sale
+                ? "Prix de vente (€)"
+                : category === "materiel"
+                  ? "Budget (€, facultatif)"
+                  : "Prix (€, facultatif)"
+            }
             name="price"
             inputMode="decimal"
             autoComplete="off"
@@ -116,13 +152,20 @@ export function AdFields({ values, defaultGenres, errors }: { values: AdFieldVal
           />
           {units.length > 1 && (
             <div>
-              <label htmlFor={`${id}-unit`} className="mb-1 block text-sm font-medium">
+              <label
+                htmlFor={`${id}-unit`}
+                className="mb-1 block text-sm font-medium"
+              >
                 Unité
               </label>
               <select
                 id={`${id}-unit`}
                 name="priceUnit"
-                defaultValue={values.priceUnit && units.includes(values.priceUnit) ? values.priceUnit : units[0]}
+                defaultValue={
+                  values.priceUnit && units.includes(values.priceUnit)
+                    ? values.priceUnit
+                    : units[0]
+                }
                 className="rounded-md border border-line bg-panel px-3 py-2 text-ink"
               >
                 {units.map((u) => (
@@ -142,7 +185,13 @@ export function AdFields({ values, defaultGenres, errors }: { values: AdFieldVal
           <div className="flex flex-wrap gap-2">
             {CONDITIONS.map((c) => (
               <label key={c.id} className="relative cursor-pointer">
-                <input type="radio" name="condition" value={c.id} defaultChecked={values.condition === c.id} className="peer sr-only" />
+                <input
+                  type="radio"
+                  name="condition"
+                  value={c.id}
+                  defaultChecked={values.condition === c.id}
+                  className="peer sr-only"
+                />
                 <span
                   className={cn(
                     "inline-block rounded-full border border-line px-3 py-1 text-sm text-muted transition",

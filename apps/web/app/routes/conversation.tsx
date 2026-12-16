@@ -10,8 +10,8 @@ import { MINUTE, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
 import { cn } from "~/lib/utils";
-import { Avatar } from "./messages";
 import type { Route } from "./+types/conversation";
+import { Avatar } from "./messages";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -26,24 +26,40 @@ type ContactRow = {
   my_message: string | null;
   connected_at: string;
 };
-type MessageRow = { id: number; sender_id: string; body: string; created_at: string; read_at: string | null };
+type MessageRow = {
+  id: number;
+  sender_id: string;
+  body: string;
+  created_at: string;
+  read_at: string | null;
+};
 
-export const meta: Route.MetaFunction = ({ data }) => [{ title: data ? `${data.other.firstName} · Messages` : "Messages" }];
+export const meta: Route.MetaFunction = ({ data }) => [
+  { title: data ? `${data.other.firstName} · Messages` : "Messages" },
+];
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const { supabase, user, headers } = await requireUser(request);
   const otherId = params.id ?? "";
-  if (!UUID.test(otherId)) throw data("Conversation introuvable", { status: 404 });
+  if (!UUID.test(otherId))
+    throw data("Conversation introuvable", { status: 404 });
 
   const { data: contacts, error } = await supabase.rpc("my_contacts");
   if (error) throw error;
-  const match = ((contacts ?? []) as ContactRow[]).find((m) => m.id === otherId);
+  const match = ((contacts ?? []) as ContactRow[]).find(
+    (m) => m.id === otherId,
+  );
   // Pas (ou plus) de contact : la conversation n'existe pas pour cet utilisateur.
   if (!match) throw data("Conversation introuvable", { status: 404 });
 
   const pair = `and(sender_id.eq.${user.id},recipient_id.eq.${match.id}),and(sender_id.eq.${match.id},recipient_id.eq.${user.id})`;
   const [{ data: rows, error: messagesError }, , photos] = await Promise.all([
-    supabase.from("messages").select("id, sender_id, body, created_at, read_at").or(pair).order("created_at", { ascending: false }).limit(200),
+    supabase
+      .from("messages")
+      .select("id, sender_id, body, created_at, read_at")
+      .or(pair)
+      .order("created_at", { ascending: false })
+      .limit(200),
     supabase.rpc("mark_conversation_read", { p_other: match.id }),
     mainPhotos(supabase, [match.id]),
   ]);
@@ -79,22 +95,49 @@ export async function action({ request, params }: Route.ActionArgs) {
   const otherId = params.id ?? "";
 
   if (!UUID.test(otherId) || otherId === user.id) {
-    return data<SendResult>({ ok: false, error: "Conversation introuvable." }, { status: 404, headers });
+    return data<SendResult>(
+      { ok: false, error: "Conversation introuvable." },
+      { status: 404, headers },
+    );
   }
-  if (body.length === 0) return data<SendResult>({ ok: false, error: "Le message est vide." }, { status: 400, headers });
+  if (body.length === 0)
+    return data<SendResult>(
+      { ok: false, error: "Le message est vide." },
+      { status: 400, headers },
+    );
   if (body.length > MESSAGE_MAX_LENGTH) {
-    return data<SendResult>({ ok: false, error: `Message trop long (${MESSAGE_MAX_LENGTH} caractères maximum).` }, { status: 400, headers });
+    return data<SendResult>(
+      {
+        ok: false,
+        error: `Message trop long (${MESSAGE_MAX_LENGTH} caractères maximum).`,
+      },
+      { status: 400, headers },
+    );
   }
   if (!withinLimits([[`message:${user.id}`, 30, MINUTE]])) {
-    return data<SendResult>({ ok: false, error: "Vous envoyez beaucoup de messages. Patientez un instant." }, { status: 429, headers });
+    return data<SendResult>(
+      {
+        ok: false,
+        error: "Vous envoyez beaucoup de messages. Patientez un instant.",
+      },
+      { status: 429, headers },
+    );
   }
 
   // La base vérifie elle-même que l'expéditeur est l'utilisateur connecté et que le contact existe.
-  const { error } = await supabase.from("messages").insert({ recipient_id: otherId, body });
+  const { error } = await supabase
+    .from("messages")
+    .insert({ recipient_id: otherId, body });
   if (error) {
     console.error("Envoi du message impossible :", error.code, error.message);
-    const message = error.code === "42501" ? "Vous ne pouvez plus écrire à cette personne." : "Le message n'a pas pu être envoyé.";
-    return data<SendResult>({ ok: false, error: message }, { status: 400, headers });
+    const message =
+      error.code === "42501"
+        ? "Vous ne pouvez plus écrire à cette personne."
+        : "Le message n'a pas pu être envoyé.";
+    return data<SendResult>(
+      { ok: false, error: message },
+      { status: 400, headers },
+    );
   }
   return data<SendResult>({ ok: true }, { headers });
 }
@@ -107,7 +150,9 @@ export default function Conversation({ loaderData }: Route.ComponentProps) {
   const formRef = useRef<HTMLFormElement>(null);
 
   const sending = fetcher.state !== "idle";
-  const pendingBody = sending ? String(fetcher.formData?.get("body") ?? "").trim() : "";
+  const pendingBody = sending
+    ? String(fetcher.formData?.get("body") ?? "").trim()
+    : "";
 
   // Vide le champ une fois le message accepté.
   useEffect(() => {
@@ -122,14 +167,24 @@ export default function Conversation({ loaderData }: Route.ComponentProps) {
 
   const lastMine = [...messages].reverse().find((m) => m.sender_id === me);
   const navigate = useNavigate();
-  const [reporting, setReporting] = useState<{ id: number; body: string } | null>(null);
+  const [reporting, setReporting] = useState<{
+    id: number;
+    body: string;
+  } | null>(null);
   const person = { id: other.id, firstName: other.firstName };
-  const leave = useCallback(() => navigate("/messages?info=termine", { replace: true }), [navigate]);
+  const leave = useCallback(
+    () => navigate("/messages?info=termine", { replace: true }),
+    [navigate],
+  );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="flex items-center gap-3 border-b border-line px-4 py-3">
-        <Link to="/messages" className="text-muted hover:text-ink md:hidden" aria-label="Retour aux conversations">
+        <Link
+          to="/messages"
+          className="text-muted hover:text-ink md:hidden"
+          aria-label="Retour aux conversations"
+        >
           <ArrowLeft size={20} />
         </Link>
         <Avatar name={other.firstName} photo={other.photo} size="lg" />
@@ -151,7 +206,10 @@ export default function Conversation({ loaderData }: Route.ComponentProps) {
         />
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4" aria-live="polite">
+      <div
+        className="min-h-0 flex-1 overflow-y-auto px-4 py-4"
+        aria-live="polite"
+      >
         <p className="mb-4 text-center text-xs text-muted">
           En contact depuis le {formatDay(matchedAt)}
           {ad && (
@@ -164,8 +222,20 @@ export default function Conversation({ loaderData }: Route.ComponentProps) {
             </>
           )}
         </p>
-        {other.likeMessage && <LikeNote author={`Réponse de ${other.firstName} à l'annonce`} body={other.likeMessage} mine={false} />}
-        {myLikeMessage && <LikeNote author="Votre réponse à l'annonce" body={myLikeMessage} mine />}
+        {other.likeMessage && (
+          <LikeNote
+            author={`Réponse de ${other.firstName} à l'annonce`}
+            body={other.likeMessage}
+            mine={false}
+          />
+        )}
+        {myLikeMessage && (
+          <LikeNote
+            author="Votre réponse à l'annonce"
+            body={myLikeMessage}
+            mine
+          />
+        )}
 
         <ol className="space-y-1.5">
           {messages.map((m, i) => {
@@ -174,13 +244,19 @@ export default function Conversation({ loaderData }: Route.ComponentProps) {
             return (
               <Fragment key={m.id}>
                 {(!previous || !sameDay(previous.created_at, m.created_at)) && (
-                  <li className="py-3 text-center text-xs text-muted">{formatDay(m.created_at)}</li>
+                  <li className="py-3 text-center text-xs text-muted">
+                    {formatDay(m.created_at)}
+                  </li>
                 )}
                 <Bubble
                   mine={mine}
                   body={m.body}
                   time={formatTime(m.created_at)}
-                  onReport={mine ? undefined : () => setReporting({ id: m.id, body: m.body })}
+                  onReport={
+                    mine
+                      ? undefined
+                      : () => setReporting({ id: m.id, body: m.body })
+                  }
                 />
                 {mine && m.id === lastMine?.id && m.read_at && (
                   <li className="pr-1 text-right text-xs text-muted">Vu</li>
@@ -188,7 +264,9 @@ export default function Conversation({ loaderData }: Route.ComponentProps) {
               </Fragment>
             );
           })}
-          {pendingBody && <Bubble mine body={pendingBody} time="Envoi…" pending />}
+          {pendingBody && (
+            <Bubble mine body={pendingBody} time="Envoi…" pending />
+          )}
         </ol>
         <div ref={bottom} />
       </div>
@@ -235,7 +313,9 @@ export default function Conversation({ loaderData }: Route.ComponentProps) {
           <Send size={18} />
         </button>
       </fetcher.Form>
-      <p className="px-4 pb-2 text-xs text-muted">Entrée pour envoyer, Maj + Entrée pour aller à la ligne.</p>
+      <p className="px-4 pb-2 text-xs text-muted">
+        Entrée pour envoyer, Maj + Entrée pour aller à la ligne.
+      </p>
     </div>
   );
 }
@@ -254,16 +334,30 @@ function Bubble({
   onReport?: () => void;
 }) {
   return (
-    <li className={cn("group flex items-center gap-1", mine ? "justify-end" : "justify-start")}>
+    <li
+      className={cn(
+        "group flex items-center gap-1",
+        mine ? "justify-end" : "justify-start",
+      )}
+    >
       <div
         className={cn(
           "max-w-[75%] rounded-2xl px-3.5 py-2",
-          mine ? "rounded-br-sm bg-accent text-black" : "rounded-bl-sm bg-panel text-ink",
+          mine
+            ? "rounded-br-sm bg-accent text-black"
+            : "rounded-bl-sm bg-panel text-ink",
           pending && "opacity-60",
         )}
       >
         <p className="whitespace-pre-wrap break-words">{body}</p>
-        <p className={cn("mt-0.5 text-right text-[11px]", mine ? "text-black/60" : "text-muted")}>{time}</p>
+        <p
+          className={cn(
+            "mt-0.5 text-right text-[11px]",
+            mine ? "text-black/60" : "text-muted",
+          )}
+        >
+          {time}
+        </p>
       </div>
       {onReport && (
         <button
@@ -281,11 +375,23 @@ function Bubble({
 }
 
 /** La réponse à l'annonce qui a ouvert la conversation, affichée en tête. */
-function LikeNote({ author, body, mine }: { author: string; body: string; mine: boolean }) {
+function LikeNote({
+  author,
+  body,
+  mine,
+}: {
+  author: string;
+  body: string;
+  mine: boolean;
+}) {
   return (
-    <figure className={cn("mb-4 flex flex-col", mine ? "items-end" : "items-start")}>
+    <figure
+      className={cn("mb-4 flex flex-col", mine ? "items-end" : "items-start")}
+    >
       <figcaption className="mb-1 text-xs text-muted">{author}</figcaption>
-      <blockquote className="max-w-[75%] rounded-2xl border border-accent/40 px-3.5 py-2 text-sm italic">« {body} »</blockquote>
+      <blockquote className="max-w-[75%] rounded-2xl border border-accent/40 px-3.5 py-2 text-sm italic">
+        « {body} »
+      </blockquote>
     </figure>
   );
 }
@@ -294,7 +400,10 @@ export function ErrorBoundary() {
   return (
     <div className="m-auto p-6 text-center text-muted">
       <p>Cette conversation n'existe pas ou n'est plus disponible.</p>
-      <Link to="/messages" className="mt-2 inline-block text-accent hover:underline">
+      <Link
+        to="/messages"
+        className="mt-2 inline-block text-accent hover:underline"
+      >
         Retour aux messages
       </Link>
     </div>

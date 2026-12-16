@@ -27,8 +27,12 @@ export function clientIp(request: Request): string | null {
 }
 
 /** Vrai si toutes les limites indiquées sont respectées. Les clés nulles sont ignorées. */
-export function withinLimits(rules: Array<[key: string | null, limit: number, windowMs: number]>): boolean {
-  return rules.every(([key, limit, windowMs]) => key === null || consume(key, limit, windowMs));
+export function withinLimits(
+  rules: Array<[key: string | null, limit: number, windowMs: number]>,
+): boolean {
+  return rules.every(
+    ([key, limit, windowMs]) => key === null || consume(key, limit, windowMs),
+  );
 }
 
 export const MINUTE = 60_000;

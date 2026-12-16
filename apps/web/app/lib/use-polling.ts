@@ -11,7 +11,11 @@ export function usePolling(intervalMs: number) {
 
   useEffect(() => {
     const tick = () => {
-      if (document.visibilityState === "visible" && revalidator.state === "idle" && navigation.state === "idle") {
+      if (
+        document.visibilityState === "visible" &&
+        revalidator.state === "idle" &&
+        navigation.state === "idle"
+      ) {
         void revalidator.revalidate();
       }
     };

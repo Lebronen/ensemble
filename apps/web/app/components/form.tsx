@@ -4,7 +4,15 @@ import { type ReactNode, useId, useState } from "react";
 import { useNavigation } from "react-router";
 import { cn } from "~/lib/utils";
 
-export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children: ReactNode }) {
+export function AuthShell({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string;
+  subtitle?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <div className="mx-auto w-full max-w-xl py-6">
       <h1 className="text-3xl font-semibold">{title}</h1>
@@ -35,15 +43,30 @@ type TextFieldProps = React.InputHTMLAttributes<HTMLInputElement> & {
   hint?: ReactNode;
 };
 
-export function TextField({ label, errors, hint, className, ...input }: TextFieldProps) {
+export function TextField({
+  label,
+  errors,
+  hint,
+  className,
+  ...input
+}: TextFieldProps) {
   const id = useId();
-  const describedBy = [hint && `${id}-hint`, errors?.length && `${id}-errors`].filter(Boolean).join(" ") || undefined;
+  const describedBy =
+    [hint && `${id}-hint`, errors?.length && `${id}-errors`]
+      .filter(Boolean)
+      .join(" ") || undefined;
   return (
     <div className={className}>
       <label htmlFor={id} className="mb-1 block text-sm font-medium">
         {label}
       </label>
-      <input id={id} className={inputClass} aria-invalid={errors?.length ? true : undefined} aria-describedby={describedBy} {...input} />
+      <input
+        id={id}
+        className={inputClass}
+        aria-invalid={errors?.length ? true : undefined}
+        aria-describedby={describedBy}
+        {...input}
+      />
       {hint && (
         <p id={`${id}-hint`} className="mt-1 text-sm text-muted">
           {hint}
@@ -74,7 +97,10 @@ export function PasswordField({
   const id = useId();
   const [visible, setVisible] = useState(false);
   const [value, setValue] = useState("");
-  const describedBy = [showRules && `${id}-rules`, errors?.length && `${id}-errors`].filter(Boolean).join(" ") || undefined;
+  const describedBy =
+    [showRules && `${id}-rules`, errors?.length && `${id}-errors`]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   return (
     <div>
@@ -101,7 +127,9 @@ export function PasswordField({
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
-          aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+          aria-label={
+            visible ? "Masquer le mot de passe" : "Afficher le mot de passe"
+          }
           aria-controls={id}
           aria-pressed={visible}
           className="absolute inset-y-0 right-0 z-10 flex w-11 items-center justify-center rounded-r-md text-muted hover:text-ink"
@@ -110,14 +138,29 @@ export function PasswordField({
         </button>
       </div>
       {showRules && (
-        <ul id={`${id}-rules`} className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
+        <ul
+          id={`${id}-rules`}
+          className="mt-2 grid gap-1 text-sm sm:grid-cols-2"
+        >
           {PASSWORD_RULES.map((rule) => {
             const ok = rule.test(value);
             return (
-              <li key={rule.id} className={cn("flex items-center gap-1.5", ok ? "text-emerald-400" : "text-muted")}>
-                {ok ? <Check size={14} aria-hidden /> : <Circle size={14} aria-hidden />}
+              <li
+                key={rule.id}
+                className={cn(
+                  "flex items-center gap-1.5",
+                  ok ? "text-emerald-400" : "text-muted",
+                )}
+              >
+                {ok ? (
+                  <Check size={14} aria-hidden />
+                ) : (
+                  <Circle size={14} aria-hidden />
+                )}
                 {rule.label}
-                <span className="sr-only">{ok ? " : respecté" : " : manquant"}</span>
+                <span className="sr-only">
+                  {ok ? " : respecté" : " : manquant"}
+                </span>
               </li>
             );
           })}
@@ -152,7 +195,13 @@ export function ChipGroup({
       <div className="flex flex-wrap gap-2">
         {options.map((option) => (
           <label key={option.id} className="relative cursor-pointer">
-            <input type="checkbox" name={name} value={option.id} defaultChecked={defaultValue.includes(option.id)} className="peer sr-only" />
+            <input
+              type="checkbox"
+              name={name}
+              value={option.id}
+              defaultChecked={defaultValue.includes(option.id)}
+              className="peer sr-only"
+            />
             <span className="inline-block rounded-full border border-line px-3 py-1 text-sm text-muted transition peer-checked:border-accent peer-checked:bg-accent/15 peer-checked:text-ink peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
               {option.label}
             </span>
@@ -184,7 +233,13 @@ export function RadioGroup({
       <div className="flex flex-wrap gap-x-6 gap-y-2">
         {options.map((option) => (
           <label key={option.value} className="flex items-center gap-2 text-sm">
-            <input type="radio" name={name} value={option.value} defaultChecked={defaultValue === option.value} className="accent-amber-500" />
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              defaultChecked={defaultValue === option.value}
+              className="accent-amber-500"
+            />
             {option.label}
           </label>
         ))}
@@ -235,7 +290,13 @@ export function TextAreaField({
   );
 }
 
-export function SubmitButton({ children, pendingLabel }: { children: ReactNode; pendingLabel: string }) {
+export function SubmitButton({
+  children,
+  pendingLabel,
+}: {
+  children: ReactNode;
+  pendingLabel: string;
+}) {
   const navigation = useNavigation();
   const pending = navigation.state === "submitting";
   return (
@@ -249,13 +310,21 @@ export function SubmitButton({ children, pendingLabel }: { children: ReactNode; 
   );
 }
 
-export function Alert({ tone = "error", children }: { tone?: "error" | "success"; children: ReactNode }) {
+export function Alert({
+  tone = "error",
+  children,
+}: {
+  tone?: "error" | "success";
+  children: ReactNode;
+}) {
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
         "mb-6 rounded-md border px-4 py-3 text-sm",
-        tone === "error" ? "border-red-500/40 bg-red-500/10 text-red-200" : "border-emerald-500/40 bg-emerald-500/10 text-emerald-200",
+        tone === "error"
+          ? "border-red-500/40 bg-red-500/10 text-red-200"
+          : "border-emerald-500/40 bg-emerald-500/10 text-emerald-200",
       )}
     >
       {children}
@@ -264,7 +333,15 @@ export function Alert({ tone = "error", children }: { tone?: "error" | "success"
 }
 
 /** Case à cocher obligatoire (consentement), jamais pré-cochée. */
-export function Checkbox({ name, errors, children }: { name: string; errors?: string[]; children: ReactNode }) {
+export function Checkbox({
+  name,
+  errors,
+  children,
+}: {
+  name: string;
+  errors?: string[];
+  children: ReactNode;
+}) {
   const id = useId();
   return (
     <div>

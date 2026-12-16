@@ -1,14 +1,21 @@
 import { resetPasswordSchema } from "@app/shared";
 import { data, Form, redirect } from "react-router";
 import { z } from "zod";
-import { Alert, AuthShell, PasswordField, SubmitButton } from "~/components/form";
+import {
+  Alert,
+  AuthShell,
+  PasswordField,
+  SubmitButton,
+} from "~/components/form";
 import { type FormResult, text } from "~/lib/forms";
 import { isPasswordPwned } from "~/lib/pwned.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/reinitialiser-mot-de-passe";
 
-export const meta: Route.MetaFunction = () => [{ title: "Nouveau mot de passe" }];
+export const meta: Route.MetaFunction = () => [
+  { title: "Nouveau mot de passe" },
+];
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { headers } = await requireUser(request);
@@ -24,17 +31,35 @@ export async function action({ request }: Route.ActionArgs) {
     passwordConfirm: text(formData, "passwordConfirm"),
   });
   if (!parsed.success) {
-    return data<FormResult>({ errors: z.flattenError(parsed.error).fieldErrors }, { status: 400, headers });
+    return data<FormResult>(
+      { errors: z.flattenError(parsed.error).fieldErrors },
+      { status: 400, headers },
+    );
   }
 
   const { password } = parsed.data;
   const localPart = user.email?.split("@")[0]?.toLowerCase() ?? "";
   if (localPart.length >= 4 && password.toLowerCase().includes(localPart)) {
-    return data<FormResult>({ errors: { password: ["Le mot de passe ne doit pas reprendre votre adresse e-mail."] } }, { status: 400, headers });
+    return data<FormResult>(
+      {
+        errors: {
+          password: [
+            "Le mot de passe ne doit pas reprendre votre adresse e-mail.",
+          ],
+        },
+      },
+      { status: 400, headers },
+    );
   }
   if (await isPasswordPwned(password)) {
     return data<FormResult>(
-      { errors: { password: ["Ce mot de passe apparaît dans des fuites de données connues. Choisissez-en un autre."] } },
+      {
+        errors: {
+          password: [
+            "Ce mot de passe apparaît dans des fuites de données connues. Choisissez-en un autre.",
+          ],
+        },
+      },
       { status: 400, headers },
     );
   }
@@ -60,8 +85,19 @@ export default function ResetPassword({ actionData }: Route.ComponentProps) {
     <AuthShell title="Nouveau mot de passe">
       {actionData?.formError && <Alert>{actionData.formError}</Alert>}
       <Form method="post" className="space-y-5" noValidate>
-        <PasswordField label="Nouveau mot de passe" name="password" autoComplete="new-password" showRules errors={actionData?.errors?.password} />
-        <PasswordField label="Confirmez le mot de passe" name="passwordConfirm" autoComplete="new-password" errors={actionData?.errors?.passwordConfirm} />
+        <PasswordField
+          label="Nouveau mot de passe"
+          name="password"
+          autoComplete="new-password"
+          showRules
+          errors={actionData?.errors?.password}
+        />
+        <PasswordField
+          label="Confirmez le mot de passe"
+          name="passwordConfirm"
+          autoComplete="new-password"
+          errors={actionData?.errors?.passwordConfirm}
+        />
         <SubmitButton pendingLabel="Enregistrement…">Enregistrer</SubmitButton>
       </Form>
     </AuthShell>

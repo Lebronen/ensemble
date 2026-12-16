@@ -83,25 +83,46 @@ export type InstrumentLevels = Partial<Record<string, string>>;
  * Meilleur niveau parmi les instruments donnés (ou parmi tous si aucun d'eux n'a de niveau).
  * Renvoie null si aucun niveau n'est renseigné.
  */
-export function bestLevel(levels: InstrumentLevels | null | undefined, among?: string[]): string | null {
+export function bestLevel(
+  levels: InstrumentLevels | null | undefined,
+  among?: string[],
+): string | null {
   const rank = (l: string | undefined) => LEVELS.findIndex((x) => x.id === l);
   const pick = (keys: string[]) => {
     let best: string | null = null;
     for (const k of keys) {
       const l = levels?.[k];
-      if (l !== undefined && rank(l) >= 0 && (best === null || rank(l) > rank(best))) best = l;
+      if (
+        l !== undefined &&
+        rank(l) >= 0 &&
+        (best === null || rank(l) > rank(best))
+      )
+        best = l;
     }
     return best;
   };
-  return (among && among.length > 0 ? pick(among) : null) ?? pick(Object.keys(levels ?? {}));
+  return (
+    (among && among.length > 0 ? pick(among) : null) ??
+    pick(Object.keys(levels ?? {}))
+  );
 }
 
 type Option = { readonly id: string; readonly label: string };
-const ids = <T extends readonly Option[]>(options: T) => options.map((o) => o.id) as unknown as [T[number]["id"], ...T[number]["id"][]];
+const ids = <T extends readonly Option[]>(options: T) =>
+  options.map((o) => o.id) as unknown as [
+    T[number]["id"],
+    ...T[number]["id"][],
+  ];
 
 /** Libellé d'une valeur de n'importe quelle liste (style, niveau, objectif…). */
 export function optionLabel(id: string): string {
-  for (const list of [GENRES, LEVELS, GOALS, REPERTOIRE, AVAILABILITY] as const) {
+  for (const list of [
+    GENRES,
+    LEVELS,
+    GOALS,
+    REPERTOIRE,
+    AVAILABILITY,
+  ] as const) {
     const found = (list as readonly Option[]).find((o) => o.id === id);
     if (found) return found.label;
   }
@@ -112,12 +133,21 @@ export function optionLabel(id: string): string {
 export const BAND = "groupe";
 
 /** Ce que l'on peut rechercher : un groupe, ou des musiciens qui jouent d'un instrument. */
-export const LOOKING_FOR_OPTIONS = [{ id: BAND, label: "Un groupe" }, ...INSTRUMENTS] as const;
+export const LOOKING_FOR_OPTIONS = [
+  { id: BAND, label: "Un groupe" },
+  ...INSTRUMENTS,
+] as const;
 
 export type LookingForId = (typeof LOOKING_FOR_OPTIONS)[number]["id"];
 
-const instrumentIds = INSTRUMENTS.map((i) => i.id) as [InstrumentId, ...InstrumentId[]];
-const lookingForIds = LOOKING_FOR_OPTIONS.map((o) => o.id) as [LookingForId, ...LookingForId[]];
+const instrumentIds = INSTRUMENTS.map((i) => i.id) as [
+  InstrumentId,
+  ...InstrumentId[],
+];
+const lookingForIds = LOOKING_FOR_OPTIONS.map((o) => o.id) as [
+  LookingForId,
+  ...LookingForId[],
+];
 
 export function labelOf(id: string): string {
   return LOOKING_FOR_OPTIONS.find((o) => o.id === id)?.label ?? id;
@@ -133,25 +163,43 @@ export const BIO_MAX_LENGTH = 500;
 
 /** Règles affichées en direct sous le champ et vérifiées par le schéma. */
 export const PASSWORD_RULES = [
-  { id: "length", label: `Au moins ${PASSWORD_MIN_LENGTH} caractères`, test: (p: string) => p.length >= PASSWORD_MIN_LENGTH },
-  { id: "upper", label: "Une majuscule", test: (p: string) => /\p{Lu}/u.test(p) },
+  {
+    id: "length",
+    label: `Au moins ${PASSWORD_MIN_LENGTH} caractères`,
+    test: (p: string) => p.length >= PASSWORD_MIN_LENGTH,
+  },
+  {
+    id: "upper",
+    label: "Une majuscule",
+    test: (p: string) => /\p{Lu}/u.test(p),
+  },
   { id: "digit", label: "Un chiffre", test: (p: string) => /\p{Nd}/u.test(p) },
-  { id: "symbol", label: "Un caractère spécial (ex. ! ? @ # €)", test: (p: string) => /[^\p{L}\p{N}\s]/u.test(p) },
+  {
+    id: "symbol",
+    label: "Un caractère spécial (ex. ! ? @ # €)",
+    test: (p: string) => /[^\p{L}\p{N}\s]/u.test(p),
+  },
 ] as const;
 
 const utf8Length = (value: string) => new TextEncoder().encode(value).length;
 
-export const passwordSchema = z
-  .string()
-  .superRefine((p, ctx) => {
-    const missing = PASSWORD_RULES.filter((rule) => !rule.test(p)).map((rule) => rule.label.toLowerCase());
-    if (missing.length > 0) {
-      ctx.addIssue({ code: "custom", message: `Il manque : ${missing.join(", ")}.` });
-    }
-    if (utf8Length(p) > PASSWORD_MAX_BYTES) {
-      ctx.addIssue({ code: "custom", message: "Mot de passe trop long (72 octets maximum)." });
-    }
-  });
+export const passwordSchema = z.string().superRefine((p, ctx) => {
+  const missing = PASSWORD_RULES.filter((rule) => !rule.test(p)).map((rule) =>
+    rule.label.toLowerCase(),
+  );
+  if (missing.length > 0) {
+    ctx.addIssue({
+      code: "custom",
+      message: `Il manque : ${missing.join(", ")}.`,
+    });
+  }
+  if (utf8Length(p) > PASSWORD_MAX_BYTES) {
+    ctx.addIssue({
+      code: "custom",
+      message: "Mot de passe trop long (72 octets maximum).",
+    });
+  }
+});
 
 const PASSWORD_MISMATCH = "Les deux mots de passe ne correspondent pas.";
 
@@ -170,7 +218,10 @@ function nameSchema(field: string) {
     .trim()
     .min(1, `${field} est obligatoire.`)
     .max(50, `${field} est trop long (50 caractères maximum).`)
-    .regex(NAME_PATTERN, `${field} ne peut contenir que des lettres, des espaces, des apostrophes et des tirets.`);
+    .regex(
+      NAME_PATTERN,
+      `${field} ne peut contenir que des lettres, des espaces, des apostrophes et des tirets.`,
+    );
 }
 
 /** Code INSEE d'une commune (2A/2B pour la Corse). */
@@ -191,29 +242,58 @@ const profileFields = {
     .min(1, "Indiquez ce que vous recherchez.")
     .max(10, "10 choix maximum."),
   inBand: z.boolean("Indiquez si vous faites déjà partie d'un groupe."),
-  bio: z.string().trim().max(BIO_MAX_LENGTH, `${BIO_MAX_LENGTH} caractères maximum.`),
+  bio: z
+    .string()
+    .trim()
+    .max(BIO_MAX_LENGTH, `${BIO_MAX_LENGTH} caractères maximum.`),
   cityCode: cityCodeSchema,
-  genres: z.array(z.enum(ids(GENRES), "Style inconnu.")).min(1, "Choisissez au moins un style.").max(8, "8 styles maximum."),
-  instrumentLevels: z.partialRecord(z.enum(instrumentIds, "Instrument inconnu."), z.enum(ids(LEVELS), "Niveau inconnu.")),
-  goals: z.array(z.enum(ids(GOALS), "Objectif inconnu.")).min(1, "Choisissez au moins un objectif."),
-  repertoire: z.array(z.enum(ids(REPERTOIRE), "Choix inconnu.")).min(1, "Indiquez si vous jouez des reprises, des compositions ou les deux."),
-  availability: z.array(z.enum(ids(AVAILABILITY), "Choix inconnu.")).min(1, "Indiquez quand vous êtes disponible."),
+  genres: z
+    .array(z.enum(ids(GENRES), "Style inconnu."))
+    .min(1, "Choisissez au moins un style.")
+    .max(8, "8 styles maximum."),
+  instrumentLevels: z.partialRecord(
+    z.enum(instrumentIds, "Instrument inconnu."),
+    z.enum(ids(LEVELS), "Niveau inconnu."),
+  ),
+  goals: z
+    .array(z.enum(ids(GOALS), "Objectif inconnu."))
+    .min(1, "Choisissez au moins un objectif."),
+  repertoire: z
+    .array(z.enum(ids(REPERTOIRE), "Choix inconnu."))
+    .min(
+      1,
+      "Indiquez si vous jouez des reprises, des compositions ou les deux.",
+    ),
+  availability: z
+    .array(z.enum(ids(AVAILABILITY), "Choix inconnu."))
+    .min(1, "Indiquez quand vous êtes disponible."),
 };
 
 /** Chaque instrument joué doit avoir un niveau, et seulement eux. */
 function checkInstrumentLevels(
-  value: { instruments: string[]; instrumentLevels: Partial<Record<string, string>> },
+  value: {
+    instruments: string[];
+    instrumentLevels: Partial<Record<string, string>>;
+  },
   ctx: z.RefinementCtx,
 ) {
   for (const instrument of value.instruments) {
     if (!value.instrumentLevels[instrument]) {
-      ctx.addIssue({ code: "custom", path: ["instrumentLevels"], message: "Indiquez votre niveau pour chaque instrument." });
+      ctx.addIssue({
+        code: "custom",
+        path: ["instrumentLevels"],
+        message: "Indiquez votre niveau pour chaque instrument.",
+      });
       return;
     }
   }
   for (const instrument of Object.keys(value.instrumentLevels)) {
     if (!value.instruments.includes(instrument)) {
-      ctx.addIssue({ code: "custom", path: ["instrumentLevels"], message: "Niveau donné pour un instrument non choisi." });
+      ctx.addIssue({
+        code: "custom",
+        path: ["instrumentLevels"],
+        message: "Niveau donné pour un instrument non choisi.",
+      });
       return;
     }
   }
@@ -229,18 +309,35 @@ export const signUpSchema = z
     email: emailSchema,
     password: passwordSchema,
     passwordConfirm: z.string(),
-    adult: z.literal(true, `L'inscription est réservée aux personnes de ${MINIMUM_AGE} ans et plus.`),
-    acceptTerms: z.literal(true, "Vous devez accepter les conditions d'utilisation pour créer un compte."),
+    adult: z.literal(
+      true,
+      `L'inscription est réservée aux personnes de ${MINIMUM_AGE} ans et plus.`,
+    ),
+    acceptTerms: z.literal(
+      true,
+      "Vous devez accepter les conditions d'utilisation pour créer un compte.",
+    ),
   })
   .superRefine((value, ctx) => {
     checkInstrumentLevels(value, ctx);
     if (value.password !== value.passwordConfirm) {
-      ctx.addIssue({ code: "custom", path: ["passwordConfirm"], message: PASSWORD_MISMATCH });
+      ctx.addIssue({
+        code: "custom",
+        path: ["passwordConfirm"],
+        message: PASSWORD_MISMATCH,
+      });
     }
     // Mot de passe contextuel interdit (NIST) : il ne doit pas reprendre l'adresse e-mail.
     const localPart = value.email.split("@")[0] ?? "";
-    if (localPart.length >= 4 && value.password.toLowerCase().includes(localPart)) {
-      ctx.addIssue({ code: "custom", path: ["password"], message: "Le mot de passe ne doit pas reprendre votre adresse e-mail." });
+    if (
+      localPart.length >= 4 &&
+      value.password.toLowerCase().includes(localPart)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["password"],
+        message: "Le mot de passe ne doit pas reprendre votre adresse e-mail.",
+      });
     }
   });
 
@@ -248,14 +345,20 @@ export type SignUpInput = z.infer<typeof signUpSchema>;
 
 export const signInSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1, "Saisissez votre mot de passe.").max(1024, "Mot de passe trop long."),
+  password: z
+    .string()
+    .min(1, "Saisissez votre mot de passe.")
+    .max(1024, "Mot de passe trop long."),
 });
 
 export const forgotPasswordSchema = z.object({ email: emailSchema });
 
 export const resetPasswordSchema = z
   .object({ password: passwordSchema, passwordConfirm: z.string() })
-  .refine((v) => v.password === v.passwordConfirm, { path: ["passwordConfirm"], message: PASSWORD_MISMATCH });
+  .refine((v) => v.password === v.passwordConfirm, {
+    path: ["passwordConfirm"],
+    message: PASSWORD_MISMATCH,
+  });
 
 export const citySchema = z.object({ cityCode: cityCodeSchema });
 
@@ -294,8 +397,17 @@ export type ReportReason = (typeof REPORT_REASONS)[number]["id"];
 export const REPORT_DETAILS_MAX_LENGTH = 1000;
 
 export const reportSchema = z.object({
-  reason: z.enum(REPORT_REASONS.map((r) => r.id) as [ReportReason, ...ReportReason[]], "Choisissez un motif."),
-  details: z.string().trim().max(REPORT_DETAILS_MAX_LENGTH, `${REPORT_DETAILS_MAX_LENGTH} caractères maximum.`),
+  reason: z.enum(
+    REPORT_REASONS.map((r) => r.id) as [ReportReason, ...ReportReason[]],
+    "Choisissez un motif.",
+  ),
+  details: z
+    .string()
+    .trim()
+    .max(
+      REPORT_DETAILS_MAX_LENGTH,
+      `${REPORT_DETAILS_MAX_LENGTH} caractères maximum.`,
+    ),
   messageId: z.coerce.number().int().positive().nullable(),
   alsoBlock: z.boolean(),
 });
@@ -312,25 +424,43 @@ export const AD_RESPONSE_MAX_LENGTH = 500;
 /** Durée de publication d'une annonce, en jours (même valeur qu'en base). */
 export const AD_LIFETIME_DAYS = 60;
 
-const genresField = z.array(z.enum(ids(GENRES), "Style inconnu.")).max(8, "8 styles maximum.");
-const instrumentsField = z.array(z.enum(instrumentIds, "Instrument inconnu.")).max(10, "10 instruments maximum.");
+const genresField = z
+  .array(z.enum(ids(GENRES), "Style inconnu."))
+  .max(8, "8 styles maximum.");
+const instrumentsField = z
+  .array(z.enum(instrumentIds, "Instrument inconnu."))
+  .max(10, "10 instruments maximum.");
 
 /** Informations d'un groupe, à la création comme à la modification. */
 export const bandSchema = z.object({
-  name: z.string().trim().min(1, "Donnez un nom au groupe.").max(BAND_NAME_MAX_LENGTH, `${BAND_NAME_MAX_LENGTH} caractères maximum.`),
-  bio: z.string().trim().max(BAND_BIO_MAX_LENGTH, `${BAND_BIO_MAX_LENGTH} caractères maximum.`),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Donnez un nom au groupe.")
+    .max(BAND_NAME_MAX_LENGTH, `${BAND_NAME_MAX_LENGTH} caractères maximum.`),
+  bio: z
+    .string()
+    .trim()
+    .max(BAND_BIO_MAX_LENGTH, `${BAND_BIO_MAX_LENGTH} caractères maximum.`),
   genres: genresField.min(1, "Choisissez au moins un style."),
   seeking: instrumentsField,
   cityCode: cityCodeSchema,
 });
 
 export const createBandSchema = bandSchema.extend({
-  myInstruments: instrumentsField.min(1, "Indiquez ce que vous jouez dans le groupe."),
+  myInstruments: instrumentsField.min(
+    1,
+    "Indiquez ce que vous jouez dans le groupe.",
+  ),
 });
 
 /** Membre sans compte : un nom et ses instruments. */
 export const namedMemberSchema = z.object({
-  name: z.string().trim().min(1, "Indiquez son nom.").max(50, "50 caractères maximum."),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Indiquez son nom.")
+    .max(50, "50 caractères maximum."),
   instruments: instrumentsField,
 });
 
@@ -344,12 +474,48 @@ export const inviteMemberSchema = z.object({
  * les annonces « musique » sont toujours des recherches (de musiciens ou d'un groupe).
  */
 export const AD_CATEGORIES = [
-  { id: "musique", label: "Musiciens et groupes", offer: null, request: "Recherche des musiciens ou un groupe", priceUnits: [] },
-  { id: "materiel", label: "Matériel", offer: "Vend", request: "Cherche à acheter", priceUnits: ["total"] },
-  { id: "cours", label: "Cours", offer: "Donne des cours", request: "Cherche des cours", priceUnits: ["heure", "seance"] },
-  { id: "prestations", label: "Concerts et prestations", offer: "Propose ses services", request: "Cherche un ou des artistes", priceUnits: ["total", "heure"] },
-  { id: "salles", label: "Salles et studios", offer: "Propose une salle", request: "Cherche une salle", priceUnits: ["heure", "jour", "mois"] },
-  { id: "autre", label: "Autre", offer: "Propose", request: "Recherche", priceUnits: ["total"] },
+  {
+    id: "musique",
+    label: "Musiciens et groupes",
+    offer: null,
+    request: "Recherche des musiciens ou un groupe",
+    priceUnits: [],
+  },
+  {
+    id: "materiel",
+    label: "Matériel",
+    offer: "Vend",
+    request: "Cherche à acheter",
+    priceUnits: ["total"],
+  },
+  {
+    id: "cours",
+    label: "Cours",
+    offer: "Donne des cours",
+    request: "Cherche des cours",
+    priceUnits: ["heure", "seance"],
+  },
+  {
+    id: "prestations",
+    label: "Concerts et prestations",
+    offer: "Propose ses services",
+    request: "Cherche un ou des artistes",
+    priceUnits: ["total", "heure"],
+  },
+  {
+    id: "salles",
+    label: "Salles et studios",
+    offer: "Propose une salle",
+    request: "Cherche une salle",
+    priceUnits: ["heure", "jour", "mois"],
+  },
+  {
+    id: "autre",
+    label: "Autre",
+    offer: "Propose",
+    request: "Recherche",
+    priceUnits: ["total"],
+  },
 ] as const;
 
 export type AdCategory = (typeof AD_CATEGORIES)[number]["id"];
@@ -374,7 +540,10 @@ export const CONDITIONS = [
 export const AD_MAX_PRICE = 100_000;
 
 export function adCategory(id: string) {
-  return AD_CATEGORIES.find((c) => c.id === id) ?? AD_CATEGORIES[AD_CATEGORIES.length - 1];
+  return (
+    AD_CATEGORIES.find((c) => c.id === id) ??
+    AD_CATEGORIES[AD_CATEGORIES.length - 1]
+  );
 }
 
 /** « Vend », « Cherche des cours »… : ce que fait l'annonce. */
@@ -384,7 +553,8 @@ export function adDirectionLabel(category: string, direction: string): string {
 }
 
 /** Une vente doit avoir un prix ; ailleurs il est facultatif. */
-export const priceRequired = (category: string, direction: string) => category === "materiel" && direction === "offer";
+export const priceRequired = (category: string, direction: string) =>
+  category === "materiel" && direction === "offer";
 
 /** « 120 € », « 25 € de l'heure », « 1 250,50 € »… */
 export function formatPrice(cents: number, unit?: string | null): string {
@@ -408,36 +578,65 @@ export function parsePrice(input: string): number | null {
 export const adSchema = z
   .object({
     /** Vide : annonce personnelle ; sinon, identifiant du groupe au nom duquel on publie. */
-    bandId: z.union([z.literal(""), z.uuid("Groupe inconnu.")]).transform((v) => (v === "" ? null : v)),
+    bandId: z
+      .union([z.literal(""), z.uuid("Groupe inconnu.")])
+      .transform((v) => (v === "" ? null : v)),
     category: z.enum(ids(AD_CATEGORIES), "Choisissez une catégorie."),
-    direction: z.enum(["offer", "request"], "Indiquez si vous proposez ou recherchez."),
+    direction: z.enum(
+      ["offer", "request"],
+      "Indiquez si vous proposez ou recherchez.",
+    ),
     title: z
       .string()
       .trim()
       .min(5, "Le titre doit faire au moins 5 caractères.")
       .max(AD_TITLE_MAX_LENGTH, `${AD_TITLE_MAX_LENGTH} caractères maximum.`),
-    body: z.string().trim().min(1, "Décrivez votre annonce.").max(AD_BODY_MAX_LENGTH, `${AD_BODY_MAX_LENGTH} caractères maximum.`),
-    seeking: z.array(z.enum(lookingForIds, "Choix inconnu.")).max(10, "10 choix maximum."),
+    body: z
+      .string()
+      .trim()
+      .min(1, "Décrivez votre annonce.")
+      .max(AD_BODY_MAX_LENGTH, `${AD_BODY_MAX_LENGTH} caractères maximum.`),
+    seeking: z
+      .array(z.enum(lookingForIds, "Choix inconnu."))
+      .max(10, "10 choix maximum."),
     instruments: instrumentsField,
     genres: genresField,
     price: z.string().transform((v, ctx) => {
       const cents = parsePrice(v);
-      if (cents !== null && (Number.isNaN(cents) || cents > AD_MAX_PRICE * 100)) {
-        ctx.addIssue({ code: "custom", message: "Indiquez un prix en euros, par exemple 120 ou 12,50." });
+      if (
+        cents !== null &&
+        (Number.isNaN(cents) || cents > AD_MAX_PRICE * 100)
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Indiquez un prix en euros, par exemple 120 ou 12,50.",
+        });
         return z.NEVER;
       }
       return cents;
     }),
-    priceUnit: z.union([z.literal(""), z.enum(ids(PRICE_UNITS))]).transform((v) => (v === "" ? null : v)),
-    condition: z.union([z.literal(""), z.enum(ids(CONDITIONS))]).transform((v) => (v === "" ? null : v)),
+    priceUnit: z
+      .union([z.literal(""), z.enum(ids(PRICE_UNITS))])
+      .transform((v) => (v === "" ? null : v)),
+    condition: z
+      .union([z.literal(""), z.enum(ids(CONDITIONS))])
+      .transform((v) => (v === "" ? null : v)),
     cityCode: cityCodeSchema,
   })
   .superRefine((ad, ctx) => {
     if (ad.category === "musique" && ad.seeking.length === 0) {
-      ctx.addIssue({ code: "custom", path: ["seeking"], message: "Indiquez ce que vous recherchez." });
+      ctx.addIssue({
+        code: "custom",
+        path: ["seeking"],
+        message: "Indiquez ce que vous recherchez.",
+      });
     }
     if (priceRequired(ad.category, ad.direction) && ad.price === null) {
-      ctx.addIssue({ code: "custom", path: ["price"], message: "Indiquez le prix de vente." });
+      ctx.addIssue({
+        code: "custom",
+        path: ["price"],
+        message: "Indiquez le prix de vente.",
+      });
     }
   })
   .transform((ad) => {
@@ -450,7 +649,12 @@ export const adSchema = z
       direction: musique ? ("request" as const) : ad.direction,
       seeking: musique ? ad.seeking : [],
       instruments: musique ? [] : ad.instruments,
-      priceUnit: ad.price === null ? null : ad.priceUnit && units.includes(ad.priceUnit) ? ad.priceUnit : (units[0] ?? "total"),
+      priceUnit:
+        ad.price === null
+          ? null
+          : ad.priceUnit && units.includes(ad.priceUnit)
+            ? ad.priceUnit
+            : (units[0] ?? "total"),
       condition: sale ? ad.condition : null,
     };
   });
@@ -462,5 +666,8 @@ export const adResponseSchema = z.object({
     .string()
     .trim()
     .min(1, "Écrivez quelques mots pour vous présenter.")
-    .max(AD_RESPONSE_MAX_LENGTH, `${AD_RESPONSE_MAX_LENGTH} caractères maximum.`),
+    .max(
+      AD_RESPONSE_MAX_LENGTH,
+      `${AD_RESPONSE_MAX_LENGTH} caractères maximum.`,
+    ),
 });

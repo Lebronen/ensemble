@@ -1,4 +1,10 @@
-import { AD_CATEGORIES, DEFAULT_RADIUS_KM, GENRES, LOOKING_FOR_OPTIONS, RADIUS_OPTIONS } from "@app/shared";
+import {
+  AD_CATEGORIES,
+  DEFAULT_RADIUS_KM,
+  GENRES,
+  LOOKING_FOR_OPTIONS,
+  RADIUS_OPTIONS,
+} from "@app/shared";
 import { ListChecks, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { data, Form, Link, useSubmit } from "react-router";
@@ -15,23 +21,32 @@ const PAGE = 15;
 
 export const meta: Route.MetaFunction = () => [{ title: "Annonces" }];
 
-function parseRadius(value: string | null, fallback: number | null): number | null {
+function parseRadius(
+  value: string | null,
+  fallback: number | null,
+): number | null {
   if (value === "tout") return null;
   const n = Number(value);
-  return value !== null && RADIUS_OPTIONS.includes(n as (typeof RADIUS_OPTIONS)[number]) ? n : fallback;
+  return value !== null &&
+    RADIUS_OPTIONS.includes(n as (typeof RADIUS_OPTIONS)[number])
+    ? n
+    : fallback;
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { supabase, user, headers } = await requireUser(request);
   const url = new URL(request.url);
-  const sort: Sort = url.searchParams.get("tri") === "recentes" ? "recentes" : "pertinence";
+  const sort: Sort =
+    url.searchParams.get("tri") === "recentes" ? "recentes" : "pertinence";
   const instrument = url.searchParams.get("instrument") ?? "";
   const category = url.searchParams.get("categorie") ?? "";
   const genre = url.searchParams.get("style") ?? "";
 
   const { data: me, error } = await supabase
     .from("profiles")
-    .select("instruments, looking_for, in_band, genres, instrument_levels, search_radius_km")
+    .select(
+      "instruments, looking_for, in_band, genres, instrument_levels, search_radius_km",
+    )
     .eq("id", user.id)
     .single<{
       instruments: string[];
@@ -42,23 +57,46 @@ export async function loader({ request }: Route.LoaderArgs) {
       search_radius_km: number | null;
     }>();
   if (error) throw error;
-  const radius = parseRadius(url.searchParams.get("rayon"), me.search_radius_km ?? DEFAULT_RADIUS_KM);
+  const radius = parseRadius(
+    url.searchParams.get("rayon"),
+    me.search_radius_km ?? DEFAULT_RADIUS_KM,
+  );
 
   const rows = (await adFeed(supabase, radius))
     .filter((r) => !category || r.category === category)
-    .filter((r) => !instrument || r.seeking.includes(instrument) || r.instruments.includes(instrument))
+    .filter(
+      (r) =>
+        !instrument ||
+        r.seeking.includes(instrument) ||
+        r.instruments.includes(instrument),
+    )
     .filter((r) => !genre || r.genres.includes(genre));
 
   // Le classement est toujours calculé : il fournit le badge « Pour vous » et les explications.
   const ranked = rankAdsFor(
-    { id: user.id, instruments: me.instruments, lookingFor: me.looking_for, inBand: me.in_band, genres: me.genres, instrumentLevels: me.instrument_levels },
+    {
+      id: user.id,
+      instruments: me.instruments,
+      lookingFor: me.looking_for,
+      inBand: me.in_band,
+      genres: me.genres,
+      instrumentLevels: me.instrument_levels,
+    },
     rows,
   );
   const ads: AdCardData[] =
-    sort === "pertinence" ? ranked : [...ranked].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const photos = await mediaByAd(supabase, ads.map((a) => a.id));
+    sort === "pertinence"
+      ? ranked
+      : [...ranked].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const photos = await mediaByAd(
+    supabase,
+    ads.map((a) => a.id),
+  );
 
-  return data({ sort, radius, instrument, category, genre, ads, photos }, { headers });
+  return data(
+    { sort, radius, instrument, category, genre, ads, photos },
+    { headers },
+  );
 }
 
 export default function Ads({ loaderData }: Route.ComponentProps) {
@@ -74,9 +112,12 @@ export default function Ads({ loaderData }: Route.ComponentProps) {
   useEffect(() => {
     const target = sentinel.current;
     if (!target) return;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) setVisible((v) => v + PAGE);
-    }, { rootMargin: "600px" });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setVisible((v) => v + PAGE);
+      },
+      { rootMargin: "600px" },
+    );
     observer.observe(target);
     return () => observer.disconnect();
   }, []);
@@ -100,7 +141,9 @@ export default function Ads({ loaderData }: Route.ComponentProps) {
 
       <Form
         method="get"
-        onChange={(e) => submit(e.currentTarget, { replace: true, preventScrollReset: true })}
+        onChange={(e) =>
+          submit(e.currentTarget, { replace: true, preventScrollReset: true })
+        }
         className="sticky top-0 z-10 -mx-2 mt-6 flex flex-wrap gap-2 bg-surface/95 px-2 py-2 text-sm backdrop-blur"
       >
         <Select label="Tri" name="tri" defaultValue={sort}>
@@ -131,7 +174,11 @@ export default function Ads({ loaderData }: Route.ComponentProps) {
             </option>
           ))}
         </Select>
-        <Select label="Rayon" name="rayon" defaultValue={radius === null ? "tout" : String(radius)}>
+        <Select
+          label="Rayon"
+          name="rayon"
+          defaultValue={radius === null ? "tout" : String(radius)}
+        >
           {RADIUS_OPTIONS.map((r) => (
             <option key={String(r)} value={r === null ? "tout" : r}>
               {r === null ? "Toute la France" : `${r} km`}
@@ -147,7 +194,10 @@ export default function Ads({ loaderData }: Route.ComponentProps) {
 
       <div className="mt-4">
         {ads.length === 0 ? (
-          <EmptyState>Aucune annonce ne correspond. Élargissez le rayon ou retirez un filtre.</EmptyState>
+          <EmptyState>
+            Aucune annonce ne correspond. Élargissez le rayon ou retirez un
+            filtre.
+          </EmptyState>
         ) : (
           <ul className="space-y-4">
             {ads.slice(0, visible).map((ad) => (
@@ -158,8 +208,14 @@ export default function Ads({ loaderData }: Route.ComponentProps) {
           </ul>
         )}
         <div ref={sentinel} aria-hidden className="h-1" />
-        {visible < ads.length && <p className="py-6 text-center text-sm text-muted">Chargement…</p>}
-        {ads.length > 0 && visible >= ads.length && <p className="py-6 text-center text-sm text-muted">Vous avez tout vu.</p>}
+        {visible < ads.length && (
+          <p className="py-6 text-center text-sm text-muted">Chargement…</p>
+        )}
+        {ads.length > 0 && visible >= ads.length && (
+          <p className="py-6 text-center text-sm text-muted">
+            Vous avez tout vu.
+          </p>
+        )}
       </div>
     </div>
   );

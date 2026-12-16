@@ -33,9 +33,14 @@ export function CommandPalette({ items }: { items: NavItem[] }) {
       overlayClassName="fixed inset-0 bg-black/60"
       contentClassName="fixed left-1/2 top-[15%] w-[min(560px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-xl border border-line bg-panel text-ink shadow-2xl"
     >
-      <Command.Input placeholder="Où voulez-vous aller ?" className="w-full border-b border-line bg-transparent px-4 py-3 outline-none" />
+      <Command.Input
+        placeholder="Où voulez-vous aller ?"
+        className="w-full border-b border-line bg-transparent px-4 py-3 outline-none"
+      />
       <Command.List className="max-h-80 overflow-y-auto p-2">
-        <Command.Empty className="p-3 text-sm text-muted">Aucun résultat</Command.Empty>
+        <Command.Empty className="p-3 text-sm text-muted">
+          Aucun résultat
+        </Command.Empty>
         {items.map((item) => (
           <Command.Item
             key={item.label}

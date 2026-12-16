@@ -3,8 +3,14 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { type AdCardData, type AdFeedRow, toAdCard } from "./ads";
 
 /** Annonces ouvertes dans le rayon donné (null : toute la France). */
-export async function adFeed(supabase: SupabaseClient, radiusKm: number | null): Promise<AdFeedRow[]> {
-  const { data, error } = await supabase.rpc("ad_feed", { p_radius_km: radiusKm, p_limit: 300 });
+export async function adFeed(
+  supabase: SupabaseClient,
+  radiusKm: number | null,
+): Promise<AdFeedRow[]> {
+  const { data, error } = await supabase.rpc("ad_feed", {
+    p_radius_km: radiusKm,
+    p_limit: 300,
+  });
   if (error) throw error;
   return (data ?? []) as AdFeedRow[];
 }

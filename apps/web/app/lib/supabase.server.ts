@@ -1,10 +1,18 @@
-import { type CookieOptions, createServerClient, parseCookieHeader, serializeCookieHeader } from "@supabase/ssr";
+import {
+  type CookieOptions,
+  createServerClient,
+  parseCookieHeader,
+  serializeCookieHeader,
+} from "@supabase/ssr";
 import type { User } from "@supabase/supabase-js";
 import { redirect } from "react-router";
 
 function requireEnv(name: string): string {
   const value = process.env[name];
-  if (!value) throw new Error(`Variable d'environnement manquante : ${name} (voir apps/web/.env.example).`);
+  if (!value)
+    throw new Error(
+      `Variable d'environnement manquante : ${name} (voir apps/web/.env.example).`,
+    );
   return value;
 }
 
@@ -22,18 +30,32 @@ export function createSupabase(request: Request) {
     path: "/",
   };
 
-  const supabase = createServerClient(requireEnv("SUPABASE_URL"), requireEnv("SUPABASE_PUBLISHABLE_KEY"), {
-    cookieOptions: cookieDefaults,
-    cookies: {
-      getAll: () =>
-        parseCookieHeader(request.headers.get("Cookie") ?? "").map(({ name, value }) => ({ name, value: value ?? "" })),
-      setAll: (cookies: { name: string; value: string; options: CookieOptions }[]) => {
-        for (const { name, value, options } of cookies) {
-          headers.append("Set-Cookie", serializeCookieHeader(name, value, { ...options, ...cookieDefaults }));
-        }
+  const supabase = createServerClient(
+    requireEnv("SUPABASE_URL"),
+    requireEnv("SUPABASE_PUBLISHABLE_KEY"),
+    {
+      cookieOptions: cookieDefaults,
+      cookies: {
+        getAll: () =>
+          parseCookieHeader(request.headers.get("Cookie") ?? "").map(
+            ({ name, value }) => ({ name, value: value ?? "" }),
+          ),
+        setAll: (
+          cookies: { name: string; value: string; options: CookieOptions }[],
+        ) => {
+          for (const { name, value, options } of cookies) {
+            headers.append(
+              "Set-Cookie",
+              serializeCookieHeader(name, value, {
+                ...options,
+                ...cookieDefaults,
+              }),
+            );
+          }
+        },
       },
     },
-  });
+  );
 
   return { supabase, headers };
 }
@@ -42,7 +64,9 @@ export function createSupabase(request: Request) {
  * Renvoie l'utilisateur connecté. `getUser` fait vérifier la session par le serveur d'authentification
  * au lieu de faire confiance au contenu du cookie.
  */
-export async function getUser(request: Request): Promise<{ user: User | null } & ReturnType<typeof createSupabase>> {
+export async function getUser(
+  request: Request,
+): Promise<{ user: User | null } & ReturnType<typeof createSupabase>> {
   const client = createSupabase(request);
   const {
     data: { user },
@@ -55,7 +79,10 @@ export async function requireUser(request: Request) {
   const result = await getUser(request);
   if (!result.user) {
     const { pathname, search } = new URL(request.url);
-    throw redirect(`/connexion?redirectTo=${encodeURIComponent(pathname + search)}`, { headers: result.headers });
+    throw redirect(
+      `/connexion?redirectTo=${encodeURIComponent(pathname + search)}`,
+      { headers: result.headers },
+    );
   }
   return { ...result, user: result.user };
 }
