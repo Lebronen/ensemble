@@ -9,7 +9,10 @@
 #      et dev est réaligné sur main.
 #
 # Prérequis (réglages du dépôt sur GitHub) :
-#   - secret ANTHROPIC_API_KEY (Settings → Secrets and variables → Actions) ;
+#   - un des deux secrets suivants (Settings → Secrets and variables → Actions) :
+#       CLAUDE_CODE_OAUTH_TOKEN : jeton lié à un abonnement Claude (claude setup-token),
+#       ANTHROPIC_API_KEY       : clé API de la Claude Console, facturée à l'usage ;
+#     si les deux sont présents, le jeton d'abonnement est utilisé ;
 #   - « Allow GitHub Actions to create and approve pull requests » coché
 #     (Settings → Actions → General → Workflow permissions).
 
@@ -39,12 +42,17 @@ jobs:
           ref: dev
           fetch-depth: 0
 
-      - name: Vérifier la clé API Anthropic
+      - name: Vérifier l'accès à Claude
         env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          if [ -z "$ANTHROPIC_API_KEY" ]; then
-            echo "::error::Le secret ANTHROPIC_API_KEY est absent (Settings → Secrets and variables → Actions)."
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "Authentification : abonnement Claude (CLAUDE_CODE_OAUTH_TOKEN)."
+          elif [ -n "$ANTHROPIC_API_KEY" ]; then
+            echo "Authentification : clé API (ANTHROPIC_API_KEY)."
+          else
+            echo "::error::Ajoute le secret CLAUDE_CODE_OAUTH_TOKEN ou ANTHROPIC_API_KEY (Settings → Secrets and variables → Actions)."
             exit 1
           fi
 
@@ -65,7 +73,16 @@ jobs:
 
       - name: Lancer la boucle auteur / relecteur
         env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GH_TOKEN: ${{ github.token }}
           TOURS_MAX: "5"
-        run: bash .github/scripts/boucle-revue.sh
+        run: |
+          # Claude Code ne doit voir qu'un seul moyen d'authentification :
+          # le jeton d'abonnement en priorité, sinon la clé API.
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            unset ANTHROPIC_API_KEY
+          else
+            unset CLAUDE_CODE_OAUTH_TOKEN
+          fi
+          bash .github/scripts/boucle-revue.sh
