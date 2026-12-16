@@ -16,11 +16,27 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   if (!UUID.test(id)) return new Response("Introuvable", { status: 404 });
 
   type Row = { storage_path: string; mime_type: string };
-  const { data: profileMedia } = await supabase.from("profile_media").select("storage_path, mime_type").eq("id", id).maybeSingle<Row>();
+  const { data: profileMedia } = await supabase
+    .from("profile_media")
+    .select("storage_path, mime_type")
+    .eq("id", id)
+    .maybeSingle<Row>();
   const media =
     profileMedia ??
-    (await supabase.from("band_media").select("storage_path, mime_type").eq("id", id).maybeSingle<Row>()).data ??
-    (await supabase.from("ad_media").select("storage_path, mime_type").eq("id", id).maybeSingle<Row>()).data;
+    (
+      await supabase
+        .from("band_media")
+        .select("storage_path, mime_type")
+        .eq("id", id)
+        .maybeSingle<Row>()
+    ).data ??
+    (
+      await supabase
+        .from("ad_media")
+        .select("storage_path, mime_type")
+        .eq("id", id)
+        .maybeSingle<Row>()
+    ).data;
   if (!media) return new Response("Introuvable", { status: 404 });
 
   const {
@@ -40,7 +56,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       signal: request.signal,
     },
   );
-  if (!upstream.ok && upstream.status !== 206) return new Response("Introuvable", { status: upstream.status === 416 ? 416 : 404 });
+  if (!upstream.ok && upstream.status !== 206)
+    return new Response("Introuvable", {
+      status: upstream.status === 416 ? 416 : 404,
+    });
 
   const headers = new Headers({
     // Le type vient de notre base (vérifié à l'envoi), jamais du fichier lui-même.
@@ -51,11 +70,17 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     "Cross-Origin-Resource-Policy": "same-origin",
     "Accept-Ranges": "bytes",
   });
-  for (const name of ["Content-Length", "Content-Range", "ETag", "Last-Modified"]) {
+  for (const name of [
+    "Content-Length",
+    "Content-Range",
+    "ETag",
+    "Last-Modified",
+  ]) {
     const value = upstream.headers.get(name);
     if (value) headers.set(name, value);
   }
   // Conserve un éventuel renouvellement de session effectué pendant la requête.
-  for (const cookie of sessionHeaders.getSetCookie()) headers.append("Set-Cookie", cookie);
+  for (const cookie of sessionHeaders.getSetCookie())
+    headers.append("Set-Cookie", cookie);
   return new Response(upstream.body, { status: upstream.status, headers });
 }

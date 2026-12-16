@@ -34,7 +34,8 @@ export const LEGAL = {
     {
       name: "Google LLC (Gmail)",
       role: "Envoi des e-mails de confirmation, de réinitialisation du mot de passe et de notification",
-      location: "États-Unis, transfert encadré par le Data Privacy Framework UE–États-Unis",
+      location:
+        "États-Unis, transfert encadré par le Data Privacy Framework UE–États-Unis",
     },
     {
       name: "Render Services, Inc.",

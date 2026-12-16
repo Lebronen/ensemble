@@ -18,27 +18,44 @@ export type SafetyResult =
 export async function action({ request }: Route.ActionArgs) {
   assertSameOrigin(request);
   const { user, supabase, headers } = await getUser(request);
-  const fail = (error: string, status: number, errors?: Partial<Record<string, string[]>>) =>
-    data<SafetyResult>({ ok: false, error, errors }, { status, headers });
+  const fail = (
+    error: string,
+    status: number,
+    errors?: Partial<Record<string, string[]>>,
+  ) => data<SafetyResult>({ ok: false, error, errors }, { status, headers });
   if (!user) return fail("Connectez-vous pour continuer.", 401);
 
   const formData = await request.formData();
   const intent = text(formData, "intent") as SafetyIntent;
   const other = text(formData, "other");
-  if (!UUID.test(other) || other === user.id || !["end", "block", "unblock", "report"].includes(intent)) {
+  if (
+    !UUID.test(other) ||
+    other === user.id ||
+    !["end", "block", "unblock", "report"].includes(intent)
+  ) {
     return fail("Requête invalide.", 400);
   }
-  if (!withinLimits([[`safety:${user.id}`, 60, HOUR]])) return fail("Trop d'actions. Réessayez plus tard.", 429);
+  if (!withinLimits([[`safety:${user.id}`, 60, HOUR]]))
+    return fail("Trop d'actions. Réessayez plus tard.", 429);
 
   if (intent === "report") {
-    if (!withinLimits([[`report:${user.id}`, 10, HOUR]])) return fail("Vous avez envoyé beaucoup de signalements. Réessayez plus tard.", 429);
+    if (!withinLimits([[`report:${user.id}`, 10, HOUR]]))
+      return fail(
+        "Vous avez envoyé beaucoup de signalements. Réessayez plus tard.",
+        429,
+      );
     const parsed = reportSchema.safeParse({
       reason: text(formData, "reason"),
       details: text(formData, "details"),
       messageId: text(formData, "messageId") || null,
       alsoBlock: formData.get("alsoBlock") === "on",
     });
-    if (!parsed.success) return fail("Certains champs sont à corriger.", 400, z.flattenError(parsed.error).fieldErrors);
+    if (!parsed.success)
+      return fail(
+        "Certains champs sont à corriger.",
+        400,
+        z.flattenError(parsed.error).fieldErrors,
+      );
 
     const { reason, details, messageId, alsoBlock } = parsed.data;
     const { error } = await supabase.rpc("report_user", {
@@ -52,20 +69,39 @@ export async function action({ request }: Route.ActionArgs) {
       return fail("Le signalement n'a pas pu être envoyé. Réessayez.", 500);
     }
     if (alsoBlock) {
-      const { error: blockError } = await supabase.rpc("block_user", { p_other: other });
-      if (blockError) console.error("Blocage après signalement impossible :", blockError.message);
-      return data<SafetyResult>({ ok: true, intent, blocked: !blockError }, { headers });
+      const { error: blockError } = await supabase.rpc("block_user", {
+        p_other: other,
+      });
+      if (blockError)
+        console.error(
+          "Blocage après signalement impossible :",
+          blockError.message,
+        );
+      return data<SafetyResult>(
+        { ok: true, intent, blocked: !blockError },
+        { headers },
+      );
     }
-    return data<SafetyResult>({ ok: true, intent, blocked: false }, { headers });
+    return data<SafetyResult>(
+      { ok: true, intent, blocked: false },
+      { headers },
+    );
   }
 
-  const fn = { end: "end_contact", block: "block_user", unblock: "unblock_user" }[intent];
+  const fn = {
+    end: "end_contact",
+    block: "block_user",
+    unblock: "unblock_user",
+  }[intent];
   const { error } = await supabase.rpc(fn, { p_other: other });
   if (error) {
     console.error(`Action ${intent} impossible :`, error.code, error.message);
     return fail("L'action n'a pas pu aboutir. Réessayez.", 500);
   }
-  return data<SafetyResult>({ ok: true, intent, blocked: intent === "block" }, { headers });
+  return data<SafetyResult>(
+    { ok: true, intent, blocked: intent === "block" },
+    { headers },
+  );
 }
 
 export function loader() {

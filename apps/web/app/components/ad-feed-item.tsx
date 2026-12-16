@@ -1,4 +1,12 @@
-import { AD_RESPONSE_MAX_LENGTH, adCategory, adDirectionLabel, CONDITIONS, formatPrice, labelOf, optionLabel } from "@app/shared";
+import {
+  AD_RESPONSE_MAX_LENGTH,
+  adCategory,
+  adDirectionLabel,
+  CONDITIONS,
+  formatPrice,
+  labelOf,
+  optionLabel,
+} from "@app/shared";
 import { formatDistance } from "@app/shared/matching";
 import { MapPin, Send, Settings, Sparkles, Users } from "lucide-react";
 import { useState } from "react";
@@ -9,10 +17,21 @@ import type { ManagedMedia } from "./media-manager";
 import { buttonClass, Pill } from "./page";
 import { ProfileMedia } from "./profile-media";
 
-type RespondResult = { intent: string; ok: boolean; message?: string; errors?: Partial<Record<string, string[]>> };
+type RespondResult = {
+  intent: string;
+  ok: boolean;
+  message?: string;
+  errors?: Partial<Record<string, string[]>>;
+};
 
 /** Une annonce complète dans le fil : photos, texte, et réponse directement depuis le fil. */
-export function AdFeedItem({ ad, photos }: { ad: AdCardData; photos: ManagedMedia[] }) {
+export function AdFeedItem({
+  ad,
+  photos,
+}: {
+  ad: AdCardData;
+  photos: ManagedMedia[];
+}) {
   const condition = CONDITIONS.find((c) => c.id === ad.condition)?.label;
   const [expanded, setExpanded] = useState(false);
   const long = ad.body.length > 280;
@@ -21,7 +40,8 @@ export function AdFeedItem({ ad, photos }: { ad: AdCardData; photos: ManagedMedi
     <article className="rounded-xl border border-line bg-panel p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-medium tracking-wide text-accent uppercase">
-          {adCategory(ad.category).label} · {adDirectionLabel(ad.category, ad.direction)}
+          {adCategory(ad.category).label} ·{" "}
+          {adDirectionLabel(ad.category, ad.direction)}
         </p>
         <div className="flex items-center gap-2">
           {ad.forYou && (
@@ -43,7 +63,11 @@ export function AdFeedItem({ ad, photos }: { ad: AdCardData; photos: ManagedMedi
       {ad.priceCents !== null && (
         <p className="mt-1 text-lg font-semibold">
           {formatPrice(ad.priceCents, ad.priceUnit)}
-          {condition && <span className="ml-2 text-sm font-normal text-muted">{condition}</span>}
+          {condition && (
+            <span className="ml-2 text-sm font-normal text-muted">
+              {condition}
+            </span>
+          )}
         </p>
       )}
       <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
@@ -54,7 +78,8 @@ export function AdFeedItem({ ad, photos }: { ad: AdCardData; photos: ManagedMedi
         {ad.city && (
           <span className="inline-flex items-center gap-1">
             <MapPin size={14} /> {ad.city}
-            {ad.distanceKm !== null && ` · ${formatDistance(ad.distanceKm).replace("À ", "")}`}
+            {ad.distanceKm !== null &&
+              ` · ${formatDistance(ad.distanceKm).replace("À ", "")}`}
           </span>
         )}
       </p>
@@ -65,14 +90,24 @@ export function AdFeedItem({ ad, photos }: { ad: AdCardData; photos: ManagedMedi
         </div>
       )}
 
-      <p className={`mt-4 whitespace-pre-line ${long && !expanded ? "line-clamp-4" : ""}`}>{ad.body}</p>
+      <p
+        className={`mt-4 whitespace-pre-line ${long && !expanded ? "line-clamp-4" : ""}`}
+      >
+        {ad.body}
+      </p>
       {long && (
-        <button type="button" onClick={() => setExpanded((e) => !e)} className="mt-1 text-sm text-accent hover:underline">
+        <button
+          type="button"
+          onClick={() => setExpanded((e) => !e)}
+          className="mt-1 text-sm text-accent hover:underline"
+        >
           {expanded ? "Réduire" : "Lire la suite"}
         </button>
       )}
 
-      {(ad.seeking.length > 0 || ad.instruments.length > 0 || ad.genres.length > 0) && (
+      {(ad.seeking.length > 0 ||
+        ad.instruments.length > 0 ||
+        ad.genres.length > 0) && (
         <div className="mt-4 flex flex-wrap gap-1.5">
           {[...ad.seeking, ...ad.instruments].map((s) => (
             <Pill key={s} tone="accent">
@@ -98,7 +133,9 @@ export function AdFeedItem({ ad, photos }: { ad: AdCardData; photos: ManagedMedi
             <Settings size={16} /> Votre annonce : voir les réponses
           </Link>
         ) : ad.myResponse ? (
-          <Pill tone={ad.myResponse === "accepted" ? "accent" : "neutral"}>{RESPONSE_STATUS_LABELS[ad.myResponse]}</Pill>
+          <Pill tone={ad.myResponse === "accepted" ? "accent" : "neutral"}>
+            {RESPONSE_STATUS_LABELS[ad.myResponse]}
+          </Pill>
         ) : (
           <QuickResponse adId={ad.id} />
         )}
@@ -113,17 +150,26 @@ function QuickResponse({ adId }: { adId: string }) {
   const [open, setOpen] = useState(false);
   const sending = fetcher.state !== "idle";
 
-  if (fetcher.data?.ok) return <Pill tone="accent">{RESPONSE_STATUS_LABELS.pending}</Pill>;
+  if (fetcher.data?.ok)
+    return <Pill tone="accent">{RESPONSE_STATUS_LABELS.pending}</Pill>;
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className={buttonClass.primary}>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={buttonClass.primary}
+      >
         <Send size={16} /> Répondre
       </button>
     );
   }
   const error = fetcher.data?.errors?.message?.[0] ?? fetcher.data?.message;
   return (
-    <fetcher.Form method="post" action={`/annonces/${adId}`} className="space-y-2">
+    <fetcher.Form
+      method="post"
+      action={`/annonces/${adId}`}
+      className="space-y-2"
+    >
       <input type="hidden" name="intent" value="respond" />
       <label htmlFor={`reponse-${adId}`} className="text-sm font-medium">
         Votre message à l'auteur
@@ -140,14 +186,25 @@ function QuickResponse({ adId }: { adId: string }) {
       />
       {error && <p className="text-sm text-red-400">{error}</p>}
       <div className="flex gap-2">
-        <button type="submit" disabled={sending} className={buttonClass.primary}>
+        <button
+          type="submit"
+          disabled={sending}
+          className={buttonClass.primary}
+        >
           <Send size={16} /> {sending ? "Envoi…" : "Envoyer"}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className={buttonClass.secondary}>
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className={buttonClass.secondary}
+        >
           Annuler
         </button>
       </div>
-      <p className="text-xs text-muted">S'il est intéressé, l'auteur accepte votre réponse et une conversation s'ouvre.</p>
+      <p className="text-xs text-muted">
+        S'il est intéressé, l'auteur accepte votre réponse et une conversation
+        s'ouvre.
+      </p>
     </fetcher.Form>
   );
 }

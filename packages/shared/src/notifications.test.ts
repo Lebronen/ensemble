@@ -1,7 +1,13 @@
 import { expect, test } from "vitest";
-import { type DueNotification, planNotifications, renderNotificationEmail } from "./notifications";
+import {
+  type DueNotification,
+  planNotifications,
+  renderNotificationEmail,
+} from "./notifications";
 
-const row = (over: Partial<DueNotification> & { id: number }): DueNotification => ({
+const row = (
+  over: Partial<DueNotification> & { id: number },
+): DueNotification => ({
   recipient_id: "r1",
   kind: "message",
   actor_id: "a1",
@@ -20,7 +26,10 @@ const row = (over: Partial<DueNotification> & { id: number }): DueNotification =
 });
 
 test("les notifications désactivées ou venant d'une personne bloquée sont annulées", () => {
-  const plan = planNotifications([row({ id: 1, enabled: false }), row({ id: 2, blocked: true })]);
+  const plan = planNotifications([
+    row({ id: 1, enabled: false }),
+    row({ id: 2, blocked: true }),
+  ]);
   expect(plan.cancelled.join()).toBe("1,2");
   expect(plan.emails.length).toBe(0);
 });
@@ -36,10 +45,17 @@ test("un message déjà lu, ou une conversation déjà signalée, ne donne pas d
 });
 
 test("plusieurs messages de plusieurs personnes : un seul e-mail, chaque personne nommée une fois", () => {
-  const plan = planNotifications([row({ id: 1 }), row({ id: 2 }), row({ id: 3, actor_id: "a2", actor_name: "Paul" })]);
+  const plan = planNotifications([
+    row({ id: 1 }),
+    row({ id: 2 }),
+    row({ id: 3, actor_id: "a2", actor_name: "Paul" }),
+  ]);
   expect(plan.emails.length).toBe(1);
   expect(plan.emails[0]?.ids.join()).toBe("1,2,3");
-  expect(renderNotificationEmail(plan.emails[0]!, "http://192.168.1.50:5173").subject).toBe("Nouveaux messages de Mila et Paul");
+  expect(
+    renderNotificationEmail(plan.emails[0]!, "http://192.168.1.50:5173")
+      .subject,
+  ).toBe("Nouveaux messages de Mila et Paul");
 });
 
 test("chaque destinataire et chaque type ont leur propre e-mail", () => {
@@ -52,17 +68,43 @@ test("chaque destinataire et chaque type ont leur propre e-mail", () => {
 });
 
 test("l'e-mail contient le lien vers la conversation et le lien de désabonnement", () => {
-  const plan = planNotifications([row({ id: 1, kind: "ad_accepted", ref_id: "ad1", ref_title: "Cherche batteur" })]);
-  const rendered = renderNotificationEmail(plan.emails[0]!, "http://192.168.1.50:5173/");
-  expect(rendered.subject).toBe("Votre réponse à « Cherche batteur » a été acceptée");
-  expect(rendered.text.includes("http://192.168.1.50:5173/messages/a1")).toBe(true);
-  expect(rendered.unsubscribeUrl).toBe("http://192.168.1.50:5173/notifications/desabonner?jeton=tok&type=ad_accepted");
+  const plan = planNotifications([
+    row({
+      id: 1,
+      kind: "ad_accepted",
+      ref_id: "ad1",
+      ref_title: "Cherche batteur",
+    }),
+  ]);
+  const rendered = renderNotificationEmail(
+    plan.emails[0]!,
+    "http://192.168.1.50:5173/",
+  );
+  expect(rendered.subject).toBe(
+    "Votre réponse à « Cherche batteur » a été acceptée",
+  );
+  expect(rendered.text.includes("http://192.168.1.50:5173/messages/a1")).toBe(
+    true,
+  );
+  expect(rendered.unsubscribeUrl).toBe(
+    "http://192.168.1.50:5173/notifications/desabonner?jeton=tok&type=ad_accepted",
+  );
 });
 
 test("les noms et titres sont échappés dans la version HTML", () => {
-  const plan = planNotifications([row({ id: 1, kind: "ad_response", actor_name: "<script>", ref_id: "ad1", ref_title: "Vends <b>ampli</b>" })]);
+  const plan = planNotifications([
+    row({
+      id: 1,
+      kind: "ad_response",
+      actor_name: "<script>",
+      ref_id: "ad1",
+      ref_title: "Vends <b>ampli</b>",
+    }),
+  ]);
   const rendered = renderNotificationEmail(plan.emails[0]!, "http://x");
   expect(rendered.html.includes("<script>")).toBe(false);
   expect(rendered.html.includes("&lt;script&gt;")).toBe(true);
-  expect(rendered.subject).toBe("Nouvelle réponse à votre annonce « Vends <b>ampli</b> »");
+  expect(rendered.subject).toBe(
+    "Nouvelle réponse à votre annonce « Vends <b>ampli</b> »",
+  );
 });

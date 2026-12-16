@@ -11,5 +11,7 @@ export function text(formData: FormData, name: string): string {
 }
 
 export function list(formData: FormData, name: string): string[] {
-  return formData.getAll(name).filter((v): v is string => typeof v === "string");
+  return formData
+    .getAll(name)
+    .filter((v): v is string => typeof v === "string");
 }

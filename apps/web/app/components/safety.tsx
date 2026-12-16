@@ -8,7 +8,15 @@ import type { SafetyResult } from "~/routes/api-safety";
 type Person = { id: string; firstName: string };
 
 /** Fenêtre modale accessible (élément <dialog> natif : focus piégé, Échap pour fermer). */
-export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+export function Modal({
+  title,
+  onClose,
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
@@ -31,7 +39,13 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
 }
 
 /** Menu « ⋮ » d'une conversation : mettre fin au contact, bloquer, signaler. */
-export function SafetyMenu({ person, onDone }: { person: Person; onDone: (blockedOrEnded: boolean) => void }) {
+export function SafetyMenu({
+  person,
+  onDone,
+}: {
+  person: Person;
+  onDone: (blockedOrEnded: boolean) => void;
+}) {
   const [open, setOpen] = useState(false);
   const [dialog, setDialog] = useState<"end" | "block" | "report" | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -45,7 +59,8 @@ export function SafetyMenu({ person, onDone }: { person: Person; onDone: (blocke
     return () => document.removeEventListener("mousedown", close);
   }, [open]);
 
-  const item = "flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-line";
+  const item =
+    "flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-line";
 
   return (
     <div ref={menuRef} className="relative ml-auto">
@@ -60,23 +75,50 @@ export function SafetyMenu({ person, onDone }: { person: Person; onDone: (blocke
         <MoreVertical size={18} />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 z-30 mt-1 w-56 overflow-hidden rounded-lg border border-line bg-panel py-1 shadow-xl">
-          <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), setDialog("end"))}>
+        <div
+          role="menu"
+          className="absolute right-0 z-30 mt-1 w-56 overflow-hidden rounded-lg border border-line bg-panel py-1 shadow-xl"
+        >
+          <button
+            type="button"
+            role="menuitem"
+            className={item}
+            onClick={() => (setOpen(false), setDialog("end"))}
+          >
             <UserX size={16} aria-hidden /> Mettre fin au contact
           </button>
-          <button type="button" role="menuitem" className={cn(item, "text-red-300")} onClick={() => (setOpen(false), setDialog("block"))}>
+          <button
+            type="button"
+            role="menuitem"
+            className={cn(item, "text-red-300")}
+            onClick={() => (setOpen(false), setDialog("block"))}
+          >
             <Ban size={16} aria-hidden /> Bloquer {person.firstName}
           </button>
-          <button type="button" role="menuitem" className={cn(item, "text-red-300")} onClick={() => (setOpen(false), setDialog("report"))}>
+          <button
+            type="button"
+            role="menuitem"
+            className={cn(item, "text-red-300")}
+            onClick={() => (setOpen(false), setDialog("report"))}
+          >
             <Flag size={16} aria-hidden /> Signaler {person.firstName}
           </button>
         </div>
       )}
       {(dialog === "end" || dialog === "block") && (
-        <ConfirmAction intent={dialog} person={person} onClose={() => setDialog(null)} onDone={() => onDone(true)} />
+        <ConfirmAction
+          intent={dialog}
+          person={person}
+          onClose={() => setDialog(null)}
+          onDone={() => onDone(true)}
+        />
       )}
       {dialog === "report" && (
-        <ReportDialog person={person} onClose={() => setDialog(null)} onDone={(blocked) => blocked && onDone(true)} />
+        <ReportDialog
+          person={person}
+          onClose={() => setDialog(null)}
+          onDone={(blocked) => blocked && onDone(true)}
+        />
       )}
     </div>
   );
@@ -115,11 +157,23 @@ function ConfirmAction({
   return (
     <Modal title={t.title(person.firstName)} onClose={onClose}>
       <p className="text-sm text-muted">{t.body}</p>
-      {fetcher.data && !fetcher.data.ok && <p role="alert" className="mt-3 text-sm text-red-400">{fetcher.data.error}</p>}
-      <fetcher.Form method="post" action="/api/safety" className="mt-6 flex justify-end gap-2">
+      {fetcher.data && !fetcher.data.ok && (
+        <p role="alert" className="mt-3 text-sm text-red-400">
+          {fetcher.data.error}
+        </p>
+      )}
+      <fetcher.Form
+        method="post"
+        action="/api/safety"
+        className="mt-6 flex justify-end gap-2"
+      >
         <input type="hidden" name="intent" value={intent} />
         <input type="hidden" name="other" value={person.id} />
-        <button type="button" onClick={onClose} className="rounded-md px-4 py-2 text-sm text-muted hover:text-ink">
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-md px-4 py-2 text-sm text-muted hover:text-ink"
+        >
           Annuler
         </button>
         <button
@@ -158,10 +212,18 @@ export function ReportDialog({
     return (
       <Modal title="Merci pour votre signalement" onClose={onClose}>
         <p className="text-sm text-muted">
-          Notre équipe va l'examiner. {result.blocked ? `${person.firstName} est bloqué : vous ne vous verrez plus.` : ""}
+          Notre équipe va l'examiner.{" "}
+          {result.blocked
+            ? `${person.firstName} est bloqué : vous ne vous verrez plus.`
+            : ""}
         </p>
         <div className="mt-6 flex justify-end">
-          <button type="button" autoFocus onClick={onClose} className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-black">
+          <button
+            type="button"
+            autoFocus
+            onClick={onClose}
+            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-black"
+          >
             Fermer
           </button>
         </div>
@@ -170,8 +232,15 @@ export function ReportDialog({
   }
 
   return (
-    <Modal title={message ? "Signaler ce message" : `Signaler ${person.firstName}`} onClose={onClose}>
-      {message && <blockquote className="mb-4 rounded-lg bg-surface px-3 py-2 text-sm italic">« {message.body} »</blockquote>}
+    <Modal
+      title={message ? "Signaler ce message" : `Signaler ${person.firstName}`}
+      onClose={onClose}
+    >
+      {message && (
+        <blockquote className="mb-4 rounded-lg bg-surface px-3 py-2 text-sm italic">
+          « {message.body} »
+        </blockquote>
+      )}
       <fetcher.Form method="post" action="/api/safety" className="space-y-4">
         <input type="hidden" name="intent" value="report" />
         <input type="hidden" name="other" value={person.id} />
@@ -181,15 +250,25 @@ export function ReportDialog({
           <div className="space-y-1.5">
             {REPORT_REASONS.map((r) => (
               <label key={r.id} className="flex items-center gap-2 text-sm">
-                <input type="radio" name="reason" value={r.id} required className="accent-amber-500" />
+                <input
+                  type="radio"
+                  name="reason"
+                  value={r.id}
+                  required
+                  className="accent-amber-500"
+                />
                 {r.label}
               </label>
             ))}
           </div>
-          {errors?.reason && <p className="mt-1 text-sm text-red-400">{errors.reason[0]}</p>}
+          {errors?.reason && (
+            <p className="mt-1 text-sm text-red-400">{errors.reason[0]}</p>
+          )}
         </fieldset>
         <label className="block text-sm">
-          <span className="mb-1 block font-medium">Précisions (facultatif)</span>
+          <span className="mb-1 block font-medium">
+            Précisions (facultatif)
+          </span>
           <textarea
             name="details"
             rows={3}
@@ -198,12 +277,25 @@ export function ReportDialog({
           />
         </label>
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="alsoBlock" defaultChecked className="accent-amber-500" />
+          <input
+            type="checkbox"
+            name="alsoBlock"
+            defaultChecked
+            className="accent-amber-500"
+          />
           Bloquer aussi {person.firstName}
         </label>
-        {result && !result.ok && !errors && <p role="alert" className="text-sm text-red-400">{result.error}</p>}
+        {result && !result.ok && !errors && (
+          <p role="alert" className="text-sm text-red-400">
+            {result.error}
+          </p>
+        )}
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="rounded-md px-4 py-2 text-sm text-muted hover:text-ink">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-md px-4 py-2 text-sm text-muted hover:text-ink"
+          >
             Annuler
           </button>
           <button

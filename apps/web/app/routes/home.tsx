@@ -8,7 +8,9 @@ export default function Home() {
   return (
     <>
       {searchParams.get("info") === "compte-supprime" && (
-        <Alert tone="success">Votre compte et toutes vos données ont été supprimés.</Alert>
+        <Alert tone="success">
+          Votre compte et toutes vos données ont été supprimés.
+        </Alert>
       )}
       <h1 className="text-3xl font-semibold">Trouvez avec qui jouer !</h1>
     </>

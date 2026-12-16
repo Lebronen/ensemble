@@ -1,9 +1,29 @@
-import { BIO_MAX_LENGTH, LOOKING_FOR_OPTIONS, MINIMUM_AGE, signUpSchema, TERMS_VERSION } from "@app/shared";
+import {
+  BIO_MAX_LENGTH,
+  LOOKING_FOR_OPTIONS,
+  MINIMUM_AGE,
+  signUpSchema,
+  TERMS_VERSION,
+} from "@app/shared";
 import { data, Form, Link, redirect } from "react-router";
 import { z } from "zod";
 import { CityField } from "~/components/city-field";
-import { InstrumentsField, MusicalFields, readMusicalFields } from "~/components/musical-fields";
-import { Alert, AuthShell, Checkbox, ChipGroup, PasswordField, RadioGroup, SubmitButton, TextAreaField, TextField } from "~/components/form";
+import {
+  Alert,
+  AuthShell,
+  Checkbox,
+  ChipGroup,
+  PasswordField,
+  RadioGroup,
+  SubmitButton,
+  TextAreaField,
+  TextField,
+} from "~/components/form";
+import {
+  InstrumentsField,
+  MusicalFields,
+  readMusicalFields,
+} from "~/components/musical-fields";
 import { type FormResult, list, text } from "~/lib/forms";
 import { getCommune } from "~/lib/geo.server";
 import { isPasswordPwned } from "~/lib/pwned.server";
@@ -56,24 +76,48 @@ export async function action({ request }: Route.ActionArgs) {
     adult: formData.get("adult") === "on",
     acceptTerms: formData.get("acceptTerms") === "on",
   };
-  const { password: _password, passwordConfirm: _passwordConfirm, adult: _adult, acceptTerms: _terms, ...rest } = raw;
-  const values: Values = { ...rest, cityLabel: text(formData, "cityCodeLabel") };
+  const {
+    password: _password,
+    passwordConfirm: _passwordConfirm,
+    adult: _adult,
+    acceptTerms: _terms,
+    ...rest
+  } = raw;
+  const values: Values = {
+    ...rest,
+    cityLabel: text(formData, "cityCodeLabel"),
+  };
 
   const parsed = signUpSchema.safeParse(raw);
   if (!parsed.success) {
-    return data<FormResult<Values>>({ errors: z.flattenError(parsed.error).fieldErrors, values }, { status: 400 });
+    return data<FormResult<Values>>(
+      { errors: z.flattenError(parsed.error).fieldErrors, values },
+      { status: 400 },
+    );
   }
   const input = parsed.data;
 
   const ip = clientIp(request);
-  if (!withinLimits([[`signup:email:${input.email}`, 3, HOUR], [ip && `signup:ip:${ip}`, 10, HOUR]])) {
-    return data<FormResult<Values>>({ formError: "Trop de tentatives. Réessayez dans une heure.", values }, { status: 429 });
+  if (
+    !withinLimits([
+      [`signup:email:${input.email}`, 3, HOUR],
+      [ip && `signup:ip:${ip}`, 10, HOUR],
+    ])
+  ) {
+    return data<FormResult<Values>>(
+      { formError: "Trop de tentatives. Réessayez dans une heure.", values },
+      { status: 429 },
+    );
   }
 
   if (await isPasswordPwned(input.password)) {
     return data<FormResult<Values>>(
       {
-        errors: { password: ["Ce mot de passe apparaît dans des fuites de données connues. Choisissez-en un autre."] },
+        errors: {
+          password: [
+            "Ce mot de passe apparaît dans des fuites de données connues. Choisissez-en un autre.",
+          ],
+        },
         values,
       },
       { status: 400 },
@@ -83,7 +127,14 @@ export async function action({ request }: Route.ActionArgs) {
   const commune = await getCommune(input.cityCode);
   if (!commune) {
     return data<FormResult<Values>>(
-      { errors: { cityCode: ["Commune introuvable. Choisissez-la dans la liste, ou réessayez dans un instant."] }, values },
+      {
+        errors: {
+          cityCode: [
+            "Commune introuvable. Choisissez-la dans la liste, ou réessayez dans un instant.",
+          ],
+        },
+        values,
+      },
       { status: 400 },
     );
   }
@@ -126,17 +177,48 @@ export async function action({ request }: Route.ActionArgs) {
 
   if (error) {
     if (error.code === "weak_password") {
-      return data<FormResult<Values>>({ errors: { password: ["Ce mot de passe est trop faible. Choisissez-en un autre."] }, values }, { status: 400 });
+      return data<FormResult<Values>>(
+        {
+          errors: {
+            password: [
+              "Ce mot de passe est trop faible. Choisissez-en un autre.",
+            ],
+          },
+          values,
+        },
+        { status: 400 },
+      );
     }
     if (error.status === 429) {
-      return data<FormResult<Values>>({ formError: "Trop de tentatives. Réessayez dans quelques minutes.", values }, { status: 429 });
+      return data<FormResult<Values>>(
+        {
+          formError: "Trop de tentatives. Réessayez dans quelques minutes.",
+          values,
+        },
+        { status: 429 },
+      );
     }
     if (error.name === "AuthRetryableFetchError") {
-      console.error("Base Supabase injoignable : vérifiez que Docker Desktop tourne et lancez « pnpm db:start ».");
-      return data<FormResult<Values>>({ formError: "Le service est momentanément indisponible. Réessayez dans quelques instants.", values }, { status: 503 });
+      console.error(
+        "Base Supabase injoignable : vérifiez que Docker Desktop tourne et lancez « pnpm db:start ».",
+      );
+      return data<FormResult<Values>>(
+        {
+          formError:
+            "Le service est momentanément indisponible. Réessayez dans quelques instants.",
+          values,
+        },
+        { status: 503 },
+      );
     }
     console.error("Échec de l'inscription :", error.code, error.message);
-    return data<FormResult<Values>>({ formError: "L'inscription n'a pas pu aboutir. Réessayez plus tard.", values }, { status: 500 });
+    return data<FormResult<Values>>(
+      {
+        formError: "L'inscription n'a pas pu aboutir. Réessayez plus tard.",
+        values,
+      },
+      { status: 500 },
+    );
   }
 
   // Même réponse que l'adresse soit nouvelle ou déjà inscrite : on ne révèle pas qui a un compte.
@@ -146,7 +228,12 @@ export async function action({ request }: Route.ActionArgs) {
 export default function SignUp({ actionData }: Route.ComponentProps) {
   const errors = actionData?.errors ?? {};
   const values = actionData?.values ?? {};
-  const inBandDefault = values.inBand === true ? "oui" : values.inBand === false ? "non" : undefined;
+  const inBandDefault =
+    values.inBand === true
+      ? "oui"
+      : values.inBand === false
+        ? "non"
+        : undefined;
 
   return (
     <AuthShell
@@ -163,8 +250,26 @@ export default function SignUp({ actionData }: Route.ComponentProps) {
       {actionData?.formError && <Alert>{actionData.formError}</Alert>}
       <Form method="post" className="space-y-6" noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Prénom" name="firstName" autoComplete="given-name" required maxLength={50} defaultValue={values.firstName} errors={errors.firstName} hint="Affiché sur votre profil." />
-          <TextField label="Nom" name="lastName" autoComplete="family-name" required maxLength={50} defaultValue={values.lastName} errors={errors.lastName} hint="Jamais affiché publiquement." />
+          <TextField
+            label="Prénom"
+            name="firstName"
+            autoComplete="given-name"
+            required
+            maxLength={50}
+            defaultValue={values.firstName}
+            errors={errors.firstName}
+            hint="Affiché sur votre profil."
+          />
+          <TextField
+            label="Nom"
+            name="lastName"
+            autoComplete="family-name"
+            required
+            maxLength={50}
+            defaultValue={values.lastName}
+            errors={errors.lastName}
+            hint="Jamais affiché publiquement."
+          />
         </div>
         <CityField
           name="cityCode"
@@ -173,10 +278,34 @@ export default function SignUp({ actionData }: Route.ComponentProps) {
           errors={errors.cityCode}
           hint="Seule la commune est utilisée, pour vous proposer des musiciens proches."
         />
-        <TextField label="Adresse e-mail" name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={values.email} errors={errors.email} />
-        <PasswordField label="Mot de passe" name="password" autoComplete="new-password" showRules errors={errors.password} />
-        <PasswordField label="Confirmez le mot de passe" name="passwordConfirm" autoComplete="new-password" errors={errors.passwordConfirm} />
-        <InstrumentsField instruments={values.instruments} levels={values.instrumentLevels} errors={errors} />
+        <TextField
+          label="Adresse e-mail"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          maxLength={254}
+          defaultValue={values.email}
+          errors={errors.email}
+        />
+        <PasswordField
+          label="Mot de passe"
+          name="password"
+          autoComplete="new-password"
+          showRules
+          errors={errors.password}
+        />
+        <PasswordField
+          label="Confirmez le mot de passe"
+          name="passwordConfirm"
+          autoComplete="new-password"
+          errors={errors.passwordConfirm}
+        />
+        <InstrumentsField
+          instruments={values.instruments}
+          levels={values.instrumentLevels}
+          errors={errors}
+        />
         <ChipGroup
           legend="Vous recherchez"
           name="lookingFor"
@@ -205,23 +334,35 @@ export default function SignUp({ actionData }: Route.ComponentProps) {
           placeholder="Votre parcours, vos influences, ce que vous aimeriez jouer…"
         />
         <fieldset className="space-y-3 rounded-lg border border-line p-4">
-          <legend className="px-1 text-sm font-medium">Avant de créer votre compte</legend>
+          <legend className="px-1 text-sm font-medium">
+            Avant de créer votre compte
+          </legend>
           <Checkbox name="adult" errors={errors.adult}>
             J'ai {MINIMUM_AGE} ans ou plus.
           </Checkbox>
           <Checkbox name="acceptTerms" errors={errors.acceptTerms}>
             J'accepte les{" "}
-            <Link to="/conditions" target="_blank" className="text-accent underline">
+            <Link
+              to="/conditions"
+              target="_blank"
+              className="text-accent underline"
+            >
               conditions d'utilisation
             </Link>{" "}
             et j'ai lu la{" "}
-            <Link to="/confidentialite" target="_blank" className="text-accent underline">
+            <Link
+              to="/confidentialite"
+              target="_blank"
+              className="text-accent underline"
+            >
               politique de confidentialité
             </Link>
             .
           </Checkbox>
         </fieldset>
-        <SubmitButton pendingLabel="Création du compte…">Créer mon compte</SubmitButton>
+        <SubmitButton pendingLabel="Création du compte…">
+          Créer mon compte
+        </SubmitButton>
       </Form>
     </AuthShell>
   );

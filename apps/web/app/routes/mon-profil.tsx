@@ -6,13 +6,31 @@ import {
   RADIUS_OPTIONS,
 } from "@app/shared";
 import { Download, KeyRound, Trash2 } from "lucide-react";
-import { data, Form, Link, useFetcher, useNavigation, useSearchParams } from "react-router";
+import {
+  data,
+  Form,
+  Link,
+  useFetcher,
+  useNavigation,
+  useSearchParams,
+} from "react-router";
 import { z } from "zod";
 import { CityField } from "~/components/city-field";
+import {
+  Alert,
+  AuthShell,
+  ChipGroup,
+  RadioGroup,
+  TextAreaField,
+  TextField,
+} from "~/components/form";
 import { MediaManager } from "~/components/media-manager";
+import {
+  InstrumentsField,
+  MusicalFields,
+  readMusicalFields,
+} from "~/components/musical-fields";
 import { NotificationSettings } from "~/components/notification-settings";
-import { InstrumentsField, MusicalFields, readMusicalFields } from "~/components/musical-fields";
-import { Alert, AuthShell, ChipGroup, RadioGroup, TextAreaField, TextField } from "~/components/form";
 import { type FormResult, list, text } from "~/lib/forms";
 import { getCommune, toPoint } from "~/lib/geo.server";
 import { mediaByProfile } from "~/lib/media.server";
@@ -41,33 +59,45 @@ type Profile = {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { supabase, user, headers } = await requireUser(request);
-  const [profileResult, privateResult, blocksResult, media] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("first_name, instruments, looking_for, in_band, bio, city, city_code, search_radius_km, genres, instrument_levels, goals, repertoire, availability")
-      .eq("id", user.id)
-      .single<Profile>(),
-    supabase
-      .from("private_profiles")
-      .select("last_name, notify_messages, notify_ads, notify_bands")
-      .eq("id", user.id)
-      .single<{
-        last_name: string;
-        notify_messages?: boolean;
-        notify_ads?: boolean;
-        notify_bands?: boolean;
-      }>(),
-    supabase
-      .from("blocks")
-      .select("blocked_id, created_at, blocked:profiles!blocks_blocked_id_fkey(first_name)")
-      .order("created_at", { ascending: false }),
-    mediaByProfile(supabase, [user.id]),
-  ]);
+  const [profileResult, privateResult, blocksResult, media] = await Promise.all(
+    [
+      supabase
+        .from("profiles")
+        .select(
+          "first_name, instruments, looking_for, in_band, bio, city, city_code, search_radius_km, genres, instrument_levels, goals, repertoire, availability",
+        )
+        .eq("id", user.id)
+        .single<Profile>(),
+      supabase
+        .from("private_profiles")
+        .select("last_name, notify_messages, notify_ads, notify_bands")
+        .eq("id", user.id)
+        .single<{
+          last_name: string;
+          notify_messages?: boolean;
+          notify_ads?: boolean;
+          notify_bands?: boolean;
+        }>(),
+      supabase
+        .from("blocks")
+        .select(
+          "blocked_id, created_at, blocked:profiles!blocks_blocked_id_fkey(first_name)",
+        )
+        .order("created_at", { ascending: false }),
+      mediaByProfile(supabase, [user.id]),
+    ],
+  );
   if (profileResult.error) throw profileResult.error;
 
-  const blocked = ((blocksResult.data ?? []) as unknown as Array<{ blocked_id: string; blocked: { first_name: string } | null }>).map(
-    (b) => ({ id: b.blocked_id, firstName: b.blocked?.first_name ?? "Membre" }),
-  );
+  const blocked = (
+    (blocksResult.data ?? []) as unknown as Array<{
+      blocked_id: string;
+      blocked: { first_name: string } | null;
+    }>
+  ).map((b) => ({
+    id: b.blocked_id,
+    firstName: b.blocked?.first_name ?? "Membre",
+  }));
 
   return data(
     {
@@ -106,24 +136,45 @@ export async function action({ request }: Route.ActionArgs) {
   });
   if (!parsed.success) {
     return data<Result>(
-      { errors: z.flattenError(parsed.error).fieldErrors, formError: "Certains champs sont à corriger." },
+      {
+        errors: z.flattenError(parsed.error).fieldErrors,
+        formError: "Certains champs sont à corriger.",
+      },
       { status: 400, headers },
     );
   }
   if (!withinLimits([[`profile:${user.id}`, 20, 10 * MINUTE]])) {
-    return data<Result>({ formError: "Trop de modifications. Réessayez dans quelques minutes." }, { status: 429, headers });
+    return data<Result>(
+      { formError: "Trop de modifications. Réessayez dans quelques minutes." },
+      { status: 429, headers },
+    );
   }
   const input = parsed.data;
 
   // On ne relit la commune (et ses coordonnées) que si elle a changé.
-  const { data: current } = await supabase.from("profiles").select("city_code").eq("id", user.id).single<{ city_code: string | null }>();
+  const { data: current } = await supabase
+    .from("profiles")
+    .select("city_code")
+    .eq("id", user.id)
+    .single<{ city_code: string | null }>();
   let cityUpdate = {};
   if (input.cityCode !== current?.city_code) {
     const commune = await getCommune(input.cityCode);
     if (!commune) {
-      return data<Result>({ errors: { cityCode: ["Commune introuvable. Réessayez dans un instant."] } }, { status: 400, headers });
+      return data<Result>(
+        {
+          errors: {
+            cityCode: ["Commune introuvable. Réessayez dans un instant."],
+          },
+        },
+        { status: 400, headers },
+      );
     }
-    cityUpdate = { city: commune.name, city_code: commune.code, location: toPoint(commune) };
+    cityUpdate = {
+      city: commune.name,
+      city_code: commune.code,
+      location: toPoint(commune),
+    };
   }
 
   const [profileUpdate, privateUpdate] = await Promise.all([
@@ -144,43 +195,91 @@ export async function action({ request }: Route.ActionArgs) {
         ...cityUpdate,
       })
       .eq("id", user.id),
-    supabase.from("private_profiles").update({ last_name: input.lastName }).eq("id", user.id),
+    supabase
+      .from("private_profiles")
+      .update({ last_name: input.lastName })
+      .eq("id", user.id),
   ]);
   const error = profileUpdate.error ?? privateUpdate.error;
   if (error) {
-    console.error("Mise à jour du profil impossible :", error.code, error.message);
-    return data<Result>({ formError: "Le profil n'a pas pu être enregistré. Réessayez." }, { status: 500, headers });
+    console.error(
+      "Mise à jour du profil impossible :",
+      error.code,
+      error.message,
+    );
+    return data<Result>(
+      { formError: "Le profil n'a pas pu être enregistré. Réessayez." },
+      { status: 500, headers },
+    );
   }
   return data<Result>({ saved: true }, { headers });
 }
 
 const notices: Record<string, string> = {
-  "mot-de-passe": "Votre mot de passe a été modifié. Vos autres appareils ont été déconnectés.",
+  "mot-de-passe":
+    "Votre mot de passe a été modifié. Vos autres appareils ont été déconnectés.",
 };
 
-export default function MyProfile({ loaderData, actionData }: Route.ComponentProps) {
-  const { profile, lastName, email, blocked, media, notifications } = loaderData;
+export default function MyProfile({
+  loaderData,
+  actionData,
+}: Route.ComponentProps) {
+  const { profile, lastName, email, blocked, media, notifications } =
+    loaderData;
   const errors = actionData?.errors ?? {};
   const [searchParams] = useSearchParams();
   const notice = notices[searchParams.get("info") ?? ""];
   const saving = useNavigation().state === "submitting";
-  const radius = profile.search_radius_km === null ? "tout" : String(profile.search_radius_km);
+  const radius =
+    profile.search_radius_km === null
+      ? "tout"
+      : String(profile.search_radius_km);
 
   return (
     <AuthShell title={`Bonjour ${profile.first_name}`}>
       {notice && !actionData && <Alert tone="success">{notice}</Alert>}
-      {actionData?.saved && <Alert tone="success">Vos modifications sont enregistrées.</Alert>}
+      {actionData?.saved && (
+        <Alert tone="success">Vos modifications sont enregistrées.</Alert>
+      )}
       {actionData?.formError && <Alert>{actionData.formError}</Alert>}
-      {!profile.city && !actionData && <Alert>Indiquez votre ville pour qu'on vous propose des musiciens près de chez vous.</Alert>}
+      {!profile.city && !actionData && (
+        <Alert>
+          Indiquez votre ville pour qu'on vous propose des musiciens près de
+          chez vous.
+        </Alert>
+      )}
       {profile.genres.length === 0 && !actionData && (
-        <Alert>Complétez votre pratique musicale (styles, niveau, objectifs) pour recevoir des suggestions plus justes.</Alert>
+        <Alert>
+          Complétez votre pratique musicale (styles, niveau, objectifs) pour
+          recevoir des suggestions plus justes.
+        </Alert>
       )}
 
       <Form method="post" className="space-y-10" noValidate>
-        <Section title="Mon profil" description="Seuls le prénom et la commune sont visibles par les autres membres, pas le nom.">
+        <Section
+          title="Mon profil"
+          description="Seuls le prénom et la commune sont visibles par les autres membres, pas le nom."
+        >
           <div className="grid gap-4 sm:grid-cols-2">
-            <TextField label="Prénom" name="firstName" autoComplete="given-name" required maxLength={50} defaultValue={profile.first_name} errors={errors.firstName} />
-            <TextField label="Nom" name="lastName" autoComplete="family-name" required maxLength={50} defaultValue={lastName} errors={errors.lastName} hint="Jamais affiché publiquement." />
+            <TextField
+              label="Prénom"
+              name="firstName"
+              autoComplete="given-name"
+              required
+              maxLength={50}
+              defaultValue={profile.first_name}
+              errors={errors.firstName}
+            />
+            <TextField
+              label="Nom"
+              name="lastName"
+              autoComplete="family-name"
+              required
+              maxLength={50}
+              defaultValue={lastName}
+              errors={errors.lastName}
+              hint="Jamais affiché publiquement."
+            />
           </div>
           <CityField
             name="cityCode"
@@ -189,7 +288,11 @@ export default function MyProfile({ loaderData, actionData }: Route.ComponentPro
             errors={errors.cityCode}
             hint="Seule la commune est utilisée, jamais votre adresse."
           />
-          <InstrumentsField instruments={profile.instruments} levels={profile.instrument_levels} errors={errors} />
+          <InstrumentsField
+            instruments={profile.instruments}
+            levels={profile.instrument_levels}
+            errors={errors}
+          />
           <RadioGroup
             legend="Faites-vous déjà partie d'un groupe ?"
             name="inBand"
@@ -200,14 +303,26 @@ export default function MyProfile({ loaderData, actionData }: Route.ComponentPro
             defaultValue={profile.in_band ? "oui" : "non"}
             errors={errors.inBand}
           />
-          <TextAreaField label="Votre bio" name="bio" maxLength={BIO_MAX_LENGTH} defaultValue={profile.bio} errors={errors.bio} />
+          <TextAreaField
+            label="Votre bio"
+            name="bio"
+            maxLength={BIO_MAX_LENGTH}
+            defaultValue={profile.bio}
+            errors={errors.bio}
+          />
         </Section>
 
-        <Section title="Ma pratique musicale" description="Utilisée pour vous proposer des musiciens qui vous ressemblent.">
+        <Section
+          title="Ma pratique musicale"
+          description="Utilisée pour vous proposer des musiciens qui vous ressemblent."
+        >
           <MusicalFields values={profile} errors={errors} />
         </Section>
 
-        <Section title="Ma recherche" description="Visible sur votre profil ; le rayon sert de filtre par défaut aux annonces.">
+        <Section
+          title="Ma recherche"
+          description="Visible sur votre profil ; le rayon sert de filtre par défaut aux annonces."
+        >
           <ChipGroup
             legend="Vous recherchez"
             name="lookingFor"
@@ -217,7 +332,10 @@ export default function MyProfile({ loaderData, actionData }: Route.ComponentPro
             hint="Un groupe à rejoindre, ou des musiciens qui jouent de ces instruments."
           />
           <div>
-            <label htmlFor="searchRadius" className="mb-1 block text-sm font-medium">
+            <label
+              htmlFor="searchRadius"
+              className="mb-1 block text-sm font-medium"
+            >
               Rayon de recherche par défaut
             </label>
             <select
@@ -228,11 +346,17 @@ export default function MyProfile({ loaderData, actionData }: Route.ComponentPro
             >
               {RADIUS_OPTIONS.map((r) => (
                 <option key={String(r)} value={r === null ? "tout" : String(r)}>
-                  {r === null ? "Toute la France" : `${r} km autour de chez moi`}
+                  {r === null
+                    ? "Toute la France"
+                    : `${r} km autour de chez moi`}
                 </option>
               ))}
             </select>
-            {errors.searchRadius && <p className="mt-1 text-sm text-red-400">{errors.searchRadius[0]}</p>}
+            {errors.searchRadius && (
+              <p className="mt-1 text-sm text-red-400">
+                {errors.searchRadius[0]}
+              </p>
+            )}
           </div>
         </Section>
 
@@ -256,7 +380,11 @@ export default function MyProfile({ loaderData, actionData }: Route.ComponentPro
       </Section>
 
       <div id="notifications" className="scroll-mt-6">
-        <Section title="Notifications par e-mail" className="mt-10" description={`Envoyées à ${email}. Chaque e-mail contient aussi un lien pour se désabonner.`}>
+        <Section
+          title="Notifications par e-mail"
+          className="mt-10"
+          description={`Envoyées à ${email}. Chaque e-mail contient aussi un lien pour se désabonner.`}
+        >
           <NotificationSettings values={notifications} />
         </Section>
       </div>
@@ -266,27 +394,47 @@ export default function MyProfile({ loaderData, actionData }: Route.ComponentPro
           <p className="text-sm text-muted">Adresse e-mail (privée)</p>
           <p className="mt-1">{email}</p>
         </div>
-        <Link to="/reinitialiser-mot-de-passe" className="inline-flex items-center gap-2 text-sm text-accent hover:underline">
+        <Link
+          to="/reinitialiser-mot-de-passe"
+          className="inline-flex items-center gap-2 text-sm text-accent hover:underline"
+        >
           <KeyRound size={16} aria-hidden />
           Changer mon mot de passe
         </Link>
       </Section>
 
-      <Section title="Mes données" className="mt-10" description="Vos droits RGPD, sans avoir à nous écrire.">
-        <a href="/api/mes-donnees" className="inline-flex items-center gap-2 text-sm text-accent hover:underline">
+      <Section
+        title="Mes données"
+        className="mt-10"
+        description="Vos droits RGPD, sans avoir à nous écrire."
+      >
+        <a
+          href="/api/mes-donnees"
+          className="inline-flex items-center gap-2 text-sm text-accent hover:underline"
+        >
           <Download size={16} aria-hidden />
           Télécharger mes données (JSON)
         </a>
-        <Link to="/confidentialite" className="block text-sm text-muted hover:text-ink hover:underline">
+        <Link
+          to="/confidentialite"
+          className="block text-sm text-muted hover:text-ink hover:underline"
+        >
           Comment vos données sont utilisées
         </Link>
-        <Link to="/supprimer-mon-compte" className="inline-flex items-center gap-2 text-sm text-red-300 hover:underline">
+        <Link
+          to="/supprimer-mon-compte"
+          className="inline-flex items-center gap-2 text-sm text-red-300 hover:underline"
+        >
           <Trash2 size={16} aria-hidden />
           Supprimer mon compte
         </Link>
       </Section>
 
-      <Section title="Personnes bloquées" className="mt-10" description="Elles ne voient plus votre profil et ne peuvent plus vous écrire.">
+      <Section
+        title="Personnes bloquées"
+        className="mt-10"
+        description="Elles ne voient plus votre profil et ne peuvent plus vous écrire."
+      >
         {blocked.length === 0 ? (
           <p className="text-sm text-muted">Vous n'avez bloqué personne.</p>
         ) : (
@@ -330,7 +478,11 @@ function BlockedRow({ id, firstName }: { id: string; firstName: string }) {
       <fetcher.Form method="post" action="/api/safety">
         <input type="hidden" name="intent" value="unblock" />
         <input type="hidden" name="other" value={id} />
-        <button type="submit" disabled={pending} className="text-sm text-accent hover:underline disabled:opacity-60">
+        <button
+          type="submit"
+          disabled={pending}
+          className="text-sm text-accent hover:underline disabled:opacity-60"
+        >
           {pending ? "…" : "Débloquer"}
         </button>
       </fetcher.Form>

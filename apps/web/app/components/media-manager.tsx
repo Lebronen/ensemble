@@ -1,4 +1,10 @@
-import { formatBytes, MEDIA_ACCEPT, MEDIA_LIMITS, type MediaKind, VOICE_MAX_SECONDS } from "@app/shared/media";
+import {
+  formatBytes,
+  MEDIA_ACCEPT,
+  MEDIA_LIMITS,
+  type MediaKind,
+  VOICE_MAX_SECONDS,
+} from "@app/shared/media";
 import { Mic, Plus, Square, Star, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useRevalidator } from "react-router";
@@ -8,14 +14,25 @@ import type { MediaResponse } from "~/routes/api-media";
 export type ManagedMedia = { id: string; kind: MediaKind; mime: string };
 
 /** Envoi avec barre de progression (fetch ne sait pas suivre la progression d'un envoi). */
-function send(form: FormData, onProgress?: (ratio: number) => void): Promise<MediaResponse> {
+function send(
+  form: FormData,
+  onProgress?: (ratio: number) => void,
+): Promise<MediaResponse> {
   return new Promise((resolve) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", "/api/media");
     xhr.responseType = "json";
-    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
-    xhr.onload = () => resolve((xhr.response as MediaResponse | null) ?? { ok: false, error: "Réponse inattendue du serveur." });
-    xhr.onerror = () => resolve({ ok: false, error: "Connexion impossible. Réessayez." });
+    xhr.upload.onprogress = (e) =>
+      e.lengthComputable && onProgress?.(e.loaded / e.total);
+    xhr.onload = () =>
+      resolve(
+        (xhr.response as MediaResponse | null) ?? {
+          ok: false,
+          error: "Réponse inattendue du serveur.",
+        },
+      );
+    xhr.onerror = () =>
+      resolve({ ok: false, error: "Connexion impossible. Réessayez." });
     xhr.send(form);
   });
 }
@@ -36,13 +53,26 @@ export function MediaManager({
   return (
     <div className="space-y-8">
       {kinds.map((kind) => (
-        <MediaSection key={kind} kind={kind} items={media.filter((m) => m.kind === kind)} owner={owner} />
+        <MediaSection
+          key={kind}
+          kind={kind}
+          items={media.filter((m) => m.kind === kind)}
+          owner={owner}
+        />
       ))}
     </div>
   );
 }
 
-function MediaSection({ kind, items, owner }: { kind: MediaKind; items: ManagedMedia[]; owner?: MediaOwnerRef }) {
+function MediaSection({
+  kind,
+  items,
+  owner,
+}: {
+  kind: MediaKind;
+  items: ManagedMedia[];
+  owner?: MediaOwnerRef;
+}) {
   const setOwner = (form: FormData) => {
     if (!owner) return;
     form.set("ownerType", owner.type);
@@ -58,7 +88,9 @@ function MediaSection({ kind, items, owner }: { kind: MediaKind; items: ManagedM
   async function upload(file: Blob, name = "fichier") {
     setError(null);
     if (file.size > limits.maxBytes) {
-      setError(`Fichier trop lourd : ${formatBytes(file.size)} (${formatBytes(limits.maxBytes)} maximum).`);
+      setError(
+        `Fichier trop lourd : ${formatBytes(file.size)} (${formatBytes(limits.maxBytes)} maximum).`,
+      );
       return;
     }
     const form = new FormData();
@@ -90,11 +122,16 @@ function MediaSection({ kind, items, owner }: { kind: MediaKind; items: ManagedM
         <h3 id={`media-${kind}`} className="font-medium">
           {limits.plural}{" "}
           <span className="text-sm font-normal text-muted">
-            ({items.length} / {limits.max}, {formatBytes(limits.maxBytes)} max. chacun)
+            ({items.length} / {limits.max}, {formatBytes(limits.maxBytes)} max.
+            chacun)
           </span>
         </h3>
         <div className="flex gap-2">
-          {kind === "audio" && !full && progress === null && <VoiceRecorder onDone={(blob, ext) => upload(blob, `vocal.${ext}`)} />}
+          {kind === "audio" && !full && progress === null && (
+            <VoiceRecorder
+              onDone={(blob, ext) => upload(blob, `vocal.${ext}`)}
+            />
+          )}
           <button
             type="button"
             disabled={full || progress !== null}
@@ -120,10 +157,15 @@ function MediaSection({ kind, items, owner }: { kind: MediaKind; items: ManagedM
       {progress !== null && (
         <div className="mt-3" role="status">
           <div className="h-2 overflow-hidden rounded-full bg-line">
-            <div className="h-full bg-accent transition-[width]" style={{ width: `${Math.round(progress * 100)}%` }} />
+            <div
+              className="h-full bg-accent transition-[width]"
+              style={{ width: `${Math.round(progress * 100)}%` }}
+            />
           </div>
           <p className="mt-1 text-xs text-muted">
-            {progress < 1 ? `Envoi… ${Math.round(progress * 100)} %` : "Traitement…"}
+            {progress < 1
+              ? `Envoi… ${Math.round(progress * 100)} %`
+              : "Traitement…"}
           </p>
         </div>
       )}
@@ -140,21 +182,38 @@ function MediaSection({ kind, items, owner }: { kind: MediaKind; items: ManagedM
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-line py-6 text-sm text-muted hover:border-accent hover:text-ink"
         >
           <Plus size={16} aria-hidden />
-          {kind === "photo" ? "Ajoutez une photo de vous" : kind === "audio" ? "Ajoutez un extrait ou enregistrez un vocal" : "Ajoutez une vidéo de vous en train de jouer"}
+          {kind === "photo"
+            ? "Ajoutez une photo de vous"
+            : kind === "audio"
+              ? "Ajoutez un extrait ou enregistrez un vocal"
+              : "Ajoutez une vidéo de vous en train de jouer"}
         </button>
       ) : (
-        <ul className={cn("mt-3 grid gap-3", kind === "photo" ? "grid-cols-2 sm:grid-cols-3" : "sm:grid-cols-2")}>
+        <ul
+          className={cn(
+            "mt-3 grid gap-3",
+            kind === "photo" ? "grid-cols-2 sm:grid-cols-3" : "sm:grid-cols-2",
+          )}
+        >
           {items.map((m, i) => (
-            <li key={m.id} className="overflow-hidden rounded-lg border border-line bg-panel">
+            <li
+              key={m.id}
+              className="overflow-hidden rounded-lg border border-line bg-panel"
+            >
               <MediaPreview media={m} />
               <div className="flex items-center justify-between gap-2 px-2 py-1.5 text-xs">
                 {kind === "photo" &&
                   (i === 0 ? (
                     <span className="flex items-center gap-1 text-amber-200">
-                      <Star size={12} className="fill-current" aria-hidden /> Principale
+                      <Star size={12} className="fill-current" aria-hidden />{" "}
+                      Principale
                     </span>
                   ) : (
-                    <button type="button" onClick={() => act("main", m.id)} className="text-muted hover:text-ink">
+                    <button
+                      type="button"
+                      onClick={() => act("main", m.id)}
+                      className="text-muted hover:text-ink"
+                    >
                       Mettre en principale
                     </button>
                   ))}
@@ -175,15 +234,49 @@ function MediaSection({ kind, items, owner }: { kind: MediaKind; items: ManagedM
   );
 }
 
-export function MediaPreview({ media, className }: { media: ManagedMedia; className?: string }) {
+export function MediaPreview({
+  media,
+  className,
+}: {
+  media: ManagedMedia;
+  className?: string;
+}) {
   const src = `/media/${media.id}`;
-  if (media.kind === "photo") return <img src={src} alt="" loading="lazy" className={cn("aspect-square w-full object-cover", className)} />;
-  if (media.kind === "audio") return <audio src={src} controls preload="none" className={cn("w-full p-2", className)} />;
-  return <video src={src} controls preload="metadata" playsInline className={cn("aspect-video w-full bg-black", className)} />;
+  if (media.kind === "photo")
+    return (
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        className={cn("aspect-square w-full object-cover", className)}
+      />
+    );
+  if (media.kind === "audio")
+    return (
+      <audio
+        src={src}
+        controls
+        preload="none"
+        className={cn("w-full p-2", className)}
+      />
+    );
+  return (
+    <video
+      src={src}
+      controls
+      preload="metadata"
+      playsInline
+      className={cn("aspect-video w-full bg-black", className)}
+    />
+  );
 }
 
 /** Enregistrement d'un vocal avec le micro, directement depuis le navigateur. */
-function VoiceRecorder({ onDone }: { onDone: (blob: Blob, ext: string) => void }) {
+function VoiceRecorder({
+  onDone,
+}: {
+  onDone: (blob: Blob, ext: string) => void;
+}) {
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -199,22 +292,36 @@ function VoiceRecorder({ onDone }: { onDone: (blob: Blob, ext: string) => void }
     if (recording && seconds >= VOICE_MAX_SECONDS) recorder.current?.stop();
   }, [recording, seconds]);
 
-  useEffect(() => () => recorder.current?.stream.getTracks().forEach((t) => t.stop()), []);
+  useEffect(
+    () => () => recorder.current?.stream.getTracks().forEach((t) => t.stop()),
+    [],
+  );
 
   async function start() {
     setError(null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       // Opus dans WebM (Chrome, Firefox, Edge), sinon MP4/AAC (Safari).
-      const mimeType = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((t) => MediaRecorder.isTypeSupported(t));
-      const rec = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      const mimeType = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/mp4",
+      ].find((t) => MediaRecorder.isTypeSupported(t));
+      const rec = new MediaRecorder(
+        stream,
+        mimeType ? { mimeType } : undefined,
+      );
       const chunks: Blob[] = [];
       rec.ondataavailable = (e) => e.data.size > 0 && chunks.push(e.data);
       rec.onstop = () => {
         stream.getTracks().forEach((t) => t.stop());
         setRecording(false);
         const type = rec.mimeType || "audio/webm";
-        if (chunks.length) onDone(new Blob(chunks, { type }), type.includes("mp4") ? "m4a" : "webm");
+        if (chunks.length)
+          onDone(
+            new Blob(chunks, { type }),
+            type.includes("mp4") ? "m4a" : "webm",
+          );
       };
       recorder.current = rec;
       rec.start();
@@ -235,7 +342,8 @@ function VoiceRecorder({ onDone }: { onDone: (blob: Blob, ext: string) => void }
           onClick={() => recorder.current?.stop()}
           className="flex items-center gap-1.5 rounded-md bg-red-500 px-3 py-1.5 text-sm font-medium text-white"
         >
-          <Square size={12} className="fill-current" aria-hidden /> Arrêter ({time} / 2:00)
+          <Square size={12} className="fill-current" aria-hidden /> Arrêter (
+          {time} / 2:00)
         </button>
       ) : (
         <button

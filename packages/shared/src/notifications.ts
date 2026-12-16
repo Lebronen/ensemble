@@ -3,12 +3,24 @@
  * les e-mails. Fonctions pures, testées ; l'envoi lui-même est fait par le serveur du site.
  */
 
-export type NotificationKind = "message" | "ad_response" | "ad_accepted" | "band_invite";
+export type NotificationKind =
+  | "message"
+  | "ad_response"
+  | "ad_accepted"
+  | "band_invite";
 
 /** Réglages proposés dans « Mon profil » ; chaque type de notification dépend de l'un d'eux. */
 export const NOTIFICATION_SETTINGS = [
-  { id: "notify_messages", label: "J'ai un message non lu", hint: "Si le message n'est pas lu au bout de 15 minutes, un e-mail par conversation." },
-  { id: "notify_ads", label: "Annonces", hint: "Une réponse à mon annonce, ou ma réponse à une annonce est acceptée." },
+  {
+    id: "notify_messages",
+    label: "J'ai un message non lu",
+    hint: "Si le message n'est pas lu au bout de 15 minutes, un e-mail par conversation.",
+  },
+  {
+    id: "notify_ads",
+    label: "Annonces",
+    hint: "Une réponse à mon annonce, ou ma réponse à une annonce est acceptée.",
+  },
   { id: "notify_bands", label: "On m'invite dans un groupe" },
 ] as const;
 
@@ -33,7 +45,12 @@ export type DueNotification = {
   blocked: boolean;
 };
 
-export type EmailItem = { actorId: string | null; actorName: string; refId: string | null; refTitle: string | null };
+export type EmailItem = {
+  actorId: string | null;
+  actorName: string;
+  refId: string | null;
+  refTitle: string | null;
+};
 
 export type PlannedEmail = {
   recipientId: string;
@@ -84,9 +101,16 @@ export function planNotifications(rows: DueNotification[]): NotificationPlan {
     }
     email.ids.push(row.id);
     // Une seule ligne par personne et par annonce ou groupe (plusieurs messages de Mila = « Mila »).
-    const duplicate = email.items.some((i) => i.actorId === row.actor_id && i.refId === row.ref_id);
+    const duplicate = email.items.some(
+      (i) => i.actorId === row.actor_id && i.refId === row.ref_id,
+    );
     if (!duplicate) {
-      email.items.push({ actorId: row.actor_id, actorName: row.actor_name ?? "Un membre", refId: row.ref_id, refTitle: row.ref_title });
+      email.items.push({
+        actorId: row.actor_id,
+        actorName: row.actor_name ?? "Un membre",
+        refId: row.ref_id,
+        refTitle: row.ref_title,
+      });
     }
   }
 
@@ -97,7 +121,12 @@ export function planNotifications(rows: DueNotification[]): NotificationPlan {
 // Rédaction
 // ---------------------------------------------------------------------------------------------
 
-export type RenderedEmail = { subject: string; text: string; html: string; unsubscribeUrl: string };
+export type RenderedEmail = {
+  subject: string;
+  text: string;
+  html: string;
+  unsubscribeUrl: string;
+};
 
 function listFr(items: string[]): string {
   if (items.length <= 1) return items.join("");
@@ -105,7 +134,13 @@ function listFr(items: string[]): string {
 }
 
 const escapeHtml = (value: string) =>
-  value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
+  value.replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ] as string,
+  );
 
 /** Prénoms distincts, les trois premiers nommés : « Mila, Paul et 2 autres ». */
 function names(items: EmailItem[]): string {
@@ -117,21 +152,35 @@ function names(items: EmailItem[]): string {
 const quote = (title: string | null) => `« ${title ?? "votre annonce"} »`;
 
 /** Sujet, texte et lien d'action de chaque type d'e-mail. */
-function content(email: PlannedEmail): { subject: string; lines: string[]; cta: string; path: string } {
+function content(email: PlannedEmail): {
+  subject: string;
+  lines: string[];
+  cta: string;
+  path: string;
+} {
   const items = email.items;
   const one = items.length === 1 ? items[0] : undefined;
   switch (email.kind) {
     case "message":
       return {
-        subject: one ? `Nouveau message de ${one.actorName}` : `Nouveaux messages de ${names(items)}`,
-        lines: [one ? `${one.actorName} vous a écrit sur Ensemble.` : `${names(items)} vous ont écrit sur Ensemble.`],
+        subject: one
+          ? `Nouveau message de ${one.actorName}`
+          : `Nouveaux messages de ${names(items)}`,
+        lines: [
+          one
+            ? `${one.actorName} vous a écrit sur Ensemble.`
+            : `${names(items)} vous ont écrit sur Ensemble.`,
+        ],
         cta: "Lire",
         path: one?.actorId ? `/messages/${one.actorId}` : "/messages",
       };
     case "ad_response": {
       const ads = [...new Set(items.map((i) => i.refId))];
       return {
-        subject: items.length === 1 ? `Nouvelle réponse à votre annonce ${quote(items[0]?.refTitle ?? null)}` : `${items.length} nouvelles réponses à vos annonces`,
+        subject:
+          items.length === 1
+            ? `Nouvelle réponse à votre annonce ${quote(items[0]?.refTitle ?? null)}`
+            : `${items.length} nouvelles réponses à vos annonces`,
         lines: [
           items.length === 1
             ? `${items[0]?.actorName} a répondu à votre annonce ${quote(items[0]?.refTitle ?? null)}.`
@@ -139,14 +188,21 @@ function content(email: PlannedEmail): { subject: string; lines: string[]; cta: 
           "Acceptez une réponse pour ouvrir la conversation.",
         ],
         cta: "Voir les réponses",
-        path: ads.length === 1 && ads[0] ? `/annonces/${ads[0]}` : "/annonces/mes-annonces",
+        path:
+          ads.length === 1 && ads[0]
+            ? `/annonces/${ads[0]}`
+            : "/annonces/mes-annonces",
       };
     }
     case "ad_accepted":
       return {
-        subject: one ? `Votre réponse à ${quote(one.refTitle)} a été acceptée` : "Vos réponses à des annonces ont été acceptées",
+        subject: one
+          ? `Votre réponse à ${quote(one.refTitle)} a été acceptée`
+          : "Vos réponses à des annonces ont été acceptées",
         lines: [
-          one ? `${one.actorName} a accepté votre réponse à l'annonce ${quote(one.refTitle)}.` : `${names(items)} ont accepté vos réponses à leurs annonces.`,
+          one
+            ? `${one.actorName} a accepté votre réponse à l'annonce ${quote(one.refTitle)}.`
+            : `${names(items)} ont accepté vos réponses à leurs annonces.`,
           "La conversation est ouverte.",
         ],
         cta: one ? `Écrire à ${one.actorName}` : "Voir mes messages",
@@ -154,9 +210,13 @@ function content(email: PlannedEmail): { subject: string; lines: string[]; cta: 
       };
     case "band_invite":
       return {
-        subject: one ? `Invitation à rejoindre ${one.refTitle ?? "un groupe"}` : "Des groupes vous invitent",
+        subject: one
+          ? `Invitation à rejoindre ${one.refTitle ?? "un groupe"}`
+          : "Des groupes vous invitent",
         lines: [
-          one ? `${one.actorName} vous invite à rejoindre le groupe ${one.refTitle ?? ""} sur Ensemble.` : `Vous êtes invité à rejoindre ${listFr(items.map((i) => i.refTitle ?? "un groupe"))}.`,
+          one
+            ? `${one.actorName} vous invite à rejoindre le groupe ${one.refTitle ?? ""} sur Ensemble.`
+            : `Vous êtes invité à rejoindre ${listFr(items.map((i) => i.refTitle ?? "un groupe"))}.`,
         ],
         cta: "Voir l'invitation",
         path: one?.refId ? `/groupes/${one.refId}` : "/groupes",
@@ -172,7 +232,10 @@ const REASONS: Record<NotificationKind, string> = {
 };
 
 /** E-mail complet (texte brut et HTML simple), avec les liens vers le site et le lien de désabonnement. */
-export function renderNotificationEmail(email: PlannedEmail, baseUrl: string): RenderedEmail {
+export function renderNotificationEmail(
+  email: PlannedEmail,
+  baseUrl: string,
+): RenderedEmail {
   const base = baseUrl.replace(/\/$/, "");
   const { subject, lines, cta, path } = content(email);
   const link = `${base}${path}`;

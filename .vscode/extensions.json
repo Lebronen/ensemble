@@ -1,1 +1,7 @@
-{ "recommendations": ["biomejs.biome", "bradlc.vscode-tailwindcss", "ms-playwright.playwright"] }
+{
+  "recommendations": [
+    "biomejs.biome",
+    "bradlc.vscode-tailwindcss",
+    "ms-playwright.playwright"
+  ]
+}

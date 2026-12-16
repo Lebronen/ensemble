@@ -73,14 +73,14 @@ Ces réglages sont dans `supabase/config.toml` pour la base locale ; en ligne, o
 2. **New > Blueprint**, choisissez le dépôt : Render lit `render.yaml` et prépare le service `ensemble` (offre gratuite, région Francfort).
 3. Renseignez les valeurs demandées :
 
-   | Variable | Valeur |
-   |---|---|
-   | `PUBLIC_URL` | `https://ensemble.onrender.com` |
-   | `APP_ORIGIN` | la même adresse |
-   | `SUPABASE_URL` | `https://<identifiant>.supabase.co` |
-   | `SUPABASE_PUBLISHABLE_KEY` | la Publishable key |
-   | `SUPABASE_SECRET_KEY` | la Secret key |
-   | `SMTP_USER`, `SMTP_PASS` | les identifiants Gmail |
+   | Variable                   | Valeur                              |
+   | -------------------------- | ----------------------------------- |
+   | `PUBLIC_URL`               | `https://ensemble.onrender.com`     |
+   | `APP_ORIGIN`               | la même adresse                     |
+   | `SUPABASE_URL`             | `https://<identifiant>.supabase.co` |
+   | `SUPABASE_PUBLISHABLE_KEY` | la Publishable key                  |
+   | `SUPABASE_SECRET_KEY`      | la Secret key                       |
+   | `SMTP_USER`, `SMTP_PASS`   | les identifiants Gmail              |
 
    `CRON_SECRET` est généré automatiquement.
 4. Lancez le déploiement (quelques minutes). Vérifiez ensuite `https://ensemble.onrender.com/api/sante`, qui doit afficher `ok`.

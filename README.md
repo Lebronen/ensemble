@@ -56,14 +56,14 @@ La commune est cherchée via l'API publique geo.api.gouv.fr ; seule sa position 
 
 ## Commandes
 
-| Commande | Rôle |
-|---|---|
-| `pnpm dev` | Site en développement |
-| `pnpm build` / `pnpm start` | Build et serveur de production |
-| `pnpm typecheck` | Vérification des types |
-| `pnpm test` | Tests unitaires |
-| `pnpm e2e` | Tests de navigateur (une fois : `pnpm --filter @app/web exec playwright install chromium`) |
-| `pnpm check` / `pnpm format` | Lint et formatage |
+| Commande                     | Rôle                                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------------------ |
+| `pnpm dev`                   | Site en développement                                                                      |
+| `pnpm build` / `pnpm start`  | Build et serveur de production                                                             |
+| `pnpm typecheck`             | Vérification des types                                                                     |
+| `pnpm test`                  | Tests unitaires                                                                            |
+| `pnpm e2e`                   | Tests de navigateur (une fois : `pnpm --filter @app/web exec playwright install chromium`) |
+| `pnpm check` / `pnpm format` | Lint et formatage                                                                          |
 
 Pour ajouter un composant : `cd apps/web`, puis `pnpm dlx shadcn@latest add button`.
 

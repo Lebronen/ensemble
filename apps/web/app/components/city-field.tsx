@@ -42,8 +42,13 @@ export function CityField({
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const response = await fetch(`/api/communes?q=${encodeURIComponent(text)}`, { signal: controller.signal });
-        const data = response.ok ? ((await response.json()) as Suggestion[]) : [];
+        const response = await fetch(
+          `/api/communes?q=${encodeURIComponent(text)}`,
+          { signal: controller.signal },
+        );
+        const data = response.ok
+          ? ((await response.json()) as Suggestion[])
+          : [];
         setSuggestions(data);
         setActive(0);
         setOpen(true);
@@ -110,7 +115,11 @@ export function CityField({
       <input type="hidden" name={name} value={code} />
       <input type="hidden" name={`${name}Label`} value={code ? text : ""} />
       {showList && (
-        <ul id={listId} role="listbox" className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-md border border-line bg-panel py-1 shadow-xl">
+        <ul
+          id={listId}
+          role="listbox"
+          className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-md border border-line bg-panel py-1 shadow-xl"
+        >
           {suggestions.map((s, i) => (
             <li
               key={s.code}
@@ -121,7 +130,10 @@ export function CityField({
                 e.preventDefault();
                 choose(s);
               }}
-              className={cn("cursor-pointer px-3 py-2 text-sm", i === active && "bg-line")}
+              className={cn(
+                "cursor-pointer px-3 py-2 text-sm",
+                i === active && "bg-line",
+              )}
             >
               {s.label}
             </li>
@@ -129,7 +141,9 @@ export function CityField({
         </ul>
       )}
       {hint && <p className="mt-1 text-sm text-muted">{hint}</p>}
-      {errors?.length ? <p className="mt-1 text-sm text-red-400">{errors[0]}</p> : null}
+      {errors?.length ? (
+        <p className="mt-1 text-sm text-red-400">{errors[0]}</p>
+      ) : null}
     </div>
   );
 }

@@ -22,14 +22,20 @@ export default function Welcome({ loaderData }: Route.ComponentProps) {
     >
       <MediaManager media={loaderData.media} />
       <div className="mt-10 flex flex-wrap items-center gap-4">
-        <Link to="/annonces" className="rounded-md bg-accent px-4 py-2.5 font-medium text-black hover:brightness-110">
+        <Link
+          to="/annonces"
+          className="rounded-md bg-accent px-4 py-2.5 font-medium text-black hover:brightness-110"
+        >
           Voir les annonces
         </Link>
         <Link to="/annonces" className="text-sm text-muted hover:text-ink">
           Passer cette étape
         </Link>
       </div>
-      <p className="mt-4 text-xs text-muted">Vous pourrez ajouter ou supprimer vos médias à tout moment depuis « Mon profil ».</p>
+      <p className="mt-4 text-xs text-muted">
+        Vous pourrez ajouter ou supprimer vos médias à tout moment depuis « Mon
+        profil ».
+      </p>
     </AuthShell>
   );
 }

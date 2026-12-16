@@ -7,7 +7,13 @@ export const MEDIA_BUCKET = "profile-media";
 
 // Les photos sont filtrées par signature avant d'arriver ici ; on interdit en plus à sharp
 // les décodeurs les plus exposés (SVG, PDF, HEIF), qui n'ont rien à faire avec nos formats.
-sharp.block({ operation: ["VipsForeignLoadSvg", "VipsForeignLoadPdf", "VipsForeignLoadHeif"] });
+sharp.block({
+  operation: [
+    "VipsForeignLoadSvg",
+    "VipsForeignLoadPdf",
+    "VipsForeignLoadHeif",
+  ],
+});
 
 export type MediaRow = {
   id: string;
@@ -19,7 +25,9 @@ export type MediaRow = {
   created_at: string;
 };
 
-export type UploadResult = { ok: true; id: string } | { ok: false; error: string };
+export type UploadResult =
+  | { ok: true; id: string }
+  | { ok: false; error: string };
 
 /** À qui appartient un média : un profil (le membre connecté) ou un groupe qu'il administre. */
 export type MediaOwner = { type: "profile" | "band" | "ad"; id: string };
@@ -30,7 +38,11 @@ function target(owner: MediaOwner) {
     case "profile":
       return { table: "profile_media", column: "profile_id", folder: owner.id };
     case "band":
-      return { table: "band_media", column: "band_id", folder: `bands/${owner.id}` };
+      return {
+        table: "band_media",
+        column: "band_id",
+        folder: `bands/${owner.id}`,
+      };
     case "ad":
       return { table: "ad_media", column: "ad_id", folder: `ads/${owner.id}` };
   }
@@ -44,19 +56,36 @@ function target(owner: MediaOwner) {
 async function processPhoto(input: Buffer): Promise<Buffer> {
   return sharp(input, { limitInputPixels: 50_000_000, animated: false })
     .autoOrient()
-    .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
+    .resize({
+      width: 1600,
+      height: 1600,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
     .webp({ quality: 82 })
     .toBuffer();
 }
 
-export async function uploadMedia(supabase: SupabaseClient, owner: MediaOwner, kind: MediaKind, file: File): Promise<UploadResult> {
+export async function uploadMedia(
+  supabase: SupabaseClient,
+  owner: MediaOwner,
+  kind: MediaKind,
+  file: File,
+): Promise<UploadResult> {
   // Les annonces n'ont que des photos.
-  if (owner.type === "ad" && kind !== "photo") return { ok: false, error: "Seules les photos sont acceptées sur une annonce." };
+  if (owner.type === "ad" && kind !== "photo")
+    return {
+      ok: false,
+      error: "Seules les photos sont acceptées sur une annonce.",
+    };
   const limits = MEDIA_LIMITS[kind];
   const { table, column, folder } = target(owner);
   if (file.size === 0) return { ok: false, error: "Le fichier est vide." };
   if (file.size > limits.maxBytes) {
-    return { ok: false, error: `Fichier trop lourd (${Math.round(limits.maxBytes / 1024 / 1024)} Mo maximum pour une ${limits.label}).` };
+    return {
+      ok: false,
+      error: `Fichier trop lourd (${Math.round(limits.maxBytes / 1024 / 1024)} Mo maximum pour une ${limits.label}).`,
+    };
   }
 
   const { count } = await supabase
@@ -65,14 +94,24 @@ export async function uploadMedia(supabase: SupabaseClient, owner: MediaOwner, k
     .eq(column, owner.id)
     .eq("kind", kind);
   if ((count ?? 0) >= limits.max) {
-    return { ok: false, error: `Vous avez atteint la limite de ${limits.max} pour ce type de média. Supprimez-en un d'abord.` };
+    return {
+      ok: false,
+      error: `Vous avez atteint la limite de ${limits.max} pour ce type de média. Supprimez-en un d'abord.`,
+    };
   }
 
   const original = Buffer.from(await file.arrayBuffer());
   const detected = detectMedia(kind, original.subarray(0, 64));
   if (!detected) {
-    const expected = { photo: "JPEG, PNG, WebP ou GIF", audio: "MP3, M4A, WAV, OGG, FLAC ou WebM", video: "MP4, MOV ou WebM" }[kind];
-    return { ok: false, error: `Format non reconnu. Formats acceptés : ${expected}.` };
+    const expected = {
+      photo: "JPEG, PNG, WebP ou GIF",
+      audio: "MP3, M4A, WAV, OGG, FLAC ou WebM",
+      video: "MP4, MOV ou WebM",
+    }[kind];
+    return {
+      ok: false,
+      error: `Format non reconnu. Formats acceptés : ${expected}.`,
+    };
   }
 
   let body: Buffer = original;
@@ -85,16 +124,21 @@ export async function uploadMedia(supabase: SupabaseClient, owner: MediaOwner, k
       ext = "webp";
     } catch (error) {
       console.warn("Photo illisible :", error);
-      return { ok: false, error: "Cette image n'a pas pu être lue. Essayez un autre fichier." };
+      return {
+        ok: false,
+        error: "Cette image n'a pas pu être lue. Essayez un autre fichier.",
+      };
     }
   }
 
   const id = randomUUID();
   const path = `${folder}/${id}.${ext}`;
-  const { error: uploadError } = await supabase.storage.from(MEDIA_BUCKET).upload(path, body, {
-    contentType: mime,
-    upsert: false,
-  });
+  const { error: uploadError } = await supabase.storage
+    .from(MEDIA_BUCKET)
+    .upload(path, body, {
+      contentType: mime,
+      upsert: false,
+    });
   if (uploadError) {
     console.error("Envoi vers le stockage impossible :", uploadError.message);
     return { ok: false, error: "L'envoi a échoué. Réessayez." };
@@ -111,7 +155,11 @@ export async function uploadMedia(supabase: SupabaseClient, owner: MediaOwner, k
 
   const { error: insertError } = await supabase.from(table).insert({
     id,
-    ...(owner.type === "band" ? { band_id: owner.id } : owner.type === "ad" ? { ad_id: owner.id } : {}),
+    ...(owner.type === "band"
+      ? { band_id: owner.id }
+      : owner.type === "ad"
+        ? { ad_id: owner.id }
+        : {}),
     kind,
     storage_path: path,
     mime_type: mime,
@@ -122,13 +170,26 @@ export async function uploadMedia(supabase: SupabaseClient, owner: MediaOwner, k
     // Pas de fichier orphelin : on retire ce qui vient d'être envoyé.
     await supabase.storage.from(MEDIA_BUCKET).remove([path]);
     const limit = insertError.code === "23514";
-    if (!limit) console.error("Enregistrement du média impossible :", insertError.message);
-    return { ok: false, error: limit ? "Limite atteinte pour ce type de média." : "L'envoi a échoué. Réessayez." };
+    if (!limit)
+      console.error(
+        "Enregistrement du média impossible :",
+        insertError.message,
+      );
+    return {
+      ok: false,
+      error: limit
+        ? "Limite atteinte pour ce type de média."
+        : "L'envoi a échoué. Réessayez.",
+    };
   }
   return { ok: true, id };
 }
 
-export async function deleteMedia(supabase: SupabaseClient, owner: MediaOwner, id: string): Promise<boolean> {
+export async function deleteMedia(
+  supabase: SupabaseClient,
+  owner: MediaOwner,
+  id: string,
+): Promise<boolean> {
   const { table, column } = target(owner);
   const { data: row } = await supabase
     .from(table)
@@ -137,14 +198,22 @@ export async function deleteMedia(supabase: SupabaseClient, owner: MediaOwner, i
     .eq(column, owner.id)
     .maybeSingle<{ storage_path: string }>();
   if (!row) return false;
-  const { error } = await supabase.from(table).delete().eq("id", id).eq(column, owner.id);
+  const { error } = await supabase
+    .from(table)
+    .delete()
+    .eq("id", id)
+    .eq(column, owner.id);
   if (error) return false;
   await supabase.storage.from(MEDIA_BUCKET).remove([row.storage_path]);
   return true;
 }
 
 /** Fait d'une photo la photo principale (affichée en premier). */
-export async function makeMainPhoto(supabase: SupabaseClient, owner: MediaOwner, id: string): Promise<boolean> {
+export async function makeMainPhoto(
+  supabase: SupabaseClient,
+  owner: MediaOwner,
+  id: string,
+): Promise<boolean> {
   const { table, column } = target(owner);
   const { data: first } = await supabase
     .from(table)
@@ -164,14 +233,27 @@ export async function makeMainPhoto(supabase: SupabaseClient, owner: MediaOwner,
 }
 
 /** Supprime tous les fichiers d'un membre (avant la suppression de son compte). */
-export async function deleteAllMediaFiles(supabase: SupabaseClient, userId: string) {
-  const { data: files } = await supabase.storage.from(MEDIA_BUCKET).list(userId, { limit: 100 });
-  if (files?.length) await supabase.storage.from(MEDIA_BUCKET).remove(files.map((f) => `${userId}/${f.name}`));
+export async function deleteAllMediaFiles(
+  supabase: SupabaseClient,
+  userId: string,
+) {
+  const { data: files } = await supabase.storage
+    .from(MEDIA_BUCKET)
+    .list(userId, { limit: 100 });
+  if (files?.length)
+    await supabase.storage
+      .from(MEDIA_BUCKET)
+      .remove(files.map((f) => `${userId}/${f.name}`));
 }
 
 async function emptyFolder(supabase: SupabaseClient, folder: string) {
-  const { data: files } = await supabase.storage.from(MEDIA_BUCKET).list(folder, { limit: 100 });
-  if (files?.length) await supabase.storage.from(MEDIA_BUCKET).remove(files.map((f) => `${folder}/${f.name}`));
+  const { data: files } = await supabase.storage
+    .from(MEDIA_BUCKET)
+    .list(folder, { limit: 100 });
+  if (files?.length)
+    await supabase.storage
+      .from(MEDIA_BUCKET)
+      .remove(files.map((f) => `${folder}/${f.name}`));
 }
 
 /** Supprime les photos d'annonces (avant leur suppression : la base n'efface pas les fichiers d'elle-même). */
@@ -180,18 +262,40 @@ export async function deleteAdFiles(supabase: SupabaseClient, adIds: string[]) {
 }
 
 /** Supprime les fichiers d'un groupe et de ses annonces (avant sa suppression). */
-export async function deleteAllBandFiles(supabase: SupabaseClient, bandId: string) {
+export async function deleteAllBandFiles(
+  supabase: SupabaseClient,
+  bandId: string,
+) {
   await emptyFolder(supabase, `bands/${bandId}`);
-  const { data: ads } = await supabase.from("ads").select("id").eq("band_id", bandId);
-  await deleteAdFiles(supabase, ((ads ?? []) as Array<{ id: string }>).map((a) => a.id));
+  const { data: ads } = await supabase
+    .from("ads")
+    .select("id")
+    .eq("band_id", bandId);
+  await deleteAdFiles(
+    supabase,
+    ((ads ?? []) as Array<{ id: string }>).map((a) => a.id),
+  );
 }
 
 /** Photos de plusieurs annonces, regroupées par annonce (dans l'ordre d'affichage). */
-export async function mediaByAd(supabase: SupabaseClient, adIds: string[]): Promise<Record<string, MediaItem[]>> {
+export async function mediaByAd(
+  supabase: SupabaseClient,
+  adIds: string[],
+): Promise<Record<string, MediaItem[]>> {
   if (adIds.length === 0) return {};
-  const { data } = await supabase.from("ad_media").select("id, ad_id, kind, mime_type").in("ad_id", adIds).order("position").order("created_at");
+  const { data } = await supabase
+    .from("ad_media")
+    .select("id, ad_id, kind, mime_type")
+    .in("ad_id", adIds)
+    .order("position")
+    .order("created_at");
   const byAd: Record<string, MediaItem[]> = {};
-  for (const m of (data ?? []) as Array<{ id: string; ad_id: string; kind: MediaKind; mime_type: string }>) {
+  for (const m of (data ?? []) as Array<{
+    id: string;
+    ad_id: string;
+    kind: MediaKind;
+    mime_type: string;
+  }>) {
     (byAd[m.ad_id] ??= []).push({ id: m.id, kind: m.kind, mime: m.mime_type });
   }
   return byAd;
@@ -200,7 +304,10 @@ export async function mediaByAd(supabase: SupabaseClient, adIds: string[]): Prom
 export type MediaItem = { id: string; kind: MediaKind; mime: string };
 
 /** Médias de plusieurs groupes, regroupés par groupe (photo principale en premier). */
-export async function mediaByBand(supabase: SupabaseClient, bandIds: string[]): Promise<Record<string, MediaItem[]>> {
+export async function mediaByBand(
+  supabase: SupabaseClient,
+  bandIds: string[],
+): Promise<Record<string, MediaItem[]>> {
   if (bandIds.length === 0) return {};
   const { data } = await supabase
     .from("band_media")
@@ -210,14 +317,26 @@ export async function mediaByBand(supabase: SupabaseClient, bandIds: string[]): 
     .order("position")
     .order("created_at");
   const byBand: Record<string, MediaItem[]> = {};
-  for (const m of (data ?? []) as Array<{ id: string; band_id: string; kind: MediaKind; mime_type: string }>) {
-    (byBand[m.band_id] ??= []).push({ id: m.id, kind: m.kind, mime: m.mime_type });
+  for (const m of (data ?? []) as Array<{
+    id: string;
+    band_id: string;
+    kind: MediaKind;
+    mime_type: string;
+  }>) {
+    (byBand[m.band_id] ??= []).push({
+      id: m.id,
+      kind: m.kind,
+      mime: m.mime_type,
+    });
   }
   return byBand;
 }
 
 /** Médias de plusieurs profils, regroupés par profil et triés (photo principale en premier). */
-export async function mediaByProfile(supabase: SupabaseClient, profileIds: string[]): Promise<Record<string, MediaItem[]>> {
+export async function mediaByProfile(
+  supabase: SupabaseClient,
+  profileIds: string[],
+): Promise<Record<string, MediaItem[]>> {
   if (profileIds.length === 0) return {};
   const { data } = await supabase
     .from("profile_media")
@@ -228,13 +347,20 @@ export async function mediaByProfile(supabase: SupabaseClient, profileIds: strin
     .order("created_at");
   const byProfile: Record<string, MediaItem[]> = {};
   for (const m of (data ?? []) as MediaRow[]) {
-    (byProfile[m.profile_id] ??= []).push({ id: m.id, kind: m.kind, mime: m.mime_type });
+    (byProfile[m.profile_id] ??= []).push({
+      id: m.id,
+      kind: m.kind,
+      mime: m.mime_type,
+    });
   }
   return byProfile;
 }
 
 /** Identifiant de la photo principale de chaque profil (pour les avatars). */
-export async function mainPhotos(supabase: SupabaseClient, profileIds: string[]): Promise<Record<string, string>> {
+export async function mainPhotos(
+  supabase: SupabaseClient,
+  profileIds: string[],
+): Promise<Record<string, string>> {
   const all = await mediaByProfile(supabase, profileIds);
   const result: Record<string, string> = {};
   for (const [id, items] of Object.entries(all)) {
