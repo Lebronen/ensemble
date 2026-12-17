@@ -118,11 +118,10 @@ export default function Privacy() {
         </li>
       </ul>
       <p>
-        Le site interroge aussi deux services sans leur transmettre de donnée
-        vous identifiant : l'API publique des communes de l'État
-        (geo.api.gouv.fr), pour l'autocomplétion des villes, et Have I Been
-        Pwned, à qui seuls les 5 premiers caractères de l'empreinte de votre
-        nouveau mot de passe sont envoyés pour vérifier qu'il n'a pas fuité.
+        Le site interroge aussi un service sans lui transmettre de donnée vous
+        identifiant : Have I Been Pwned, à qui seuls les 5 premiers caractères
+        de l'empreinte de votre nouveau mot de passe sont envoyés pour vérifier
+        qu'il n'a pas fuité.
       </p>
 
       <h2>5. Transferts hors de l'Union européenne</h2>

@@ -11,3 +11,6 @@ playwright-report/
 
 # Requêtes enregistrées par Supabase Studio en local
 supabase/snippets/
+
+# Fichier source des communes (data.gouv.fr) : seul apps/web/app/data/communes.tsv est committé
+communes-france-*.csv*
