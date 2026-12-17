@@ -58,6 +58,13 @@ export async function loader({ request }: Route.LoaderArgs) {
   return data(null, { headers });
 }
 
+/** Limite par heure ; la variable n'est prise en compte que hors production. */
+function signupLimit(name: string, strict: number): number {
+  if (process.env.NODE_ENV === "production") return strict;
+  const value = Number(process.env[name]);
+  return Number.isInteger(value) && value > 0 ? value : strict;
+}
+
 export async function action({ request }: Route.ActionArgs) {
   assertSameOrigin(request);
   const formData = await request.formData();
@@ -97,11 +104,16 @@ export async function action({ request }: Route.ActionArgs) {
   }
   const input = parsed.data;
 
+  // Valeurs strictes par défaut ; seuls les environnements de test peuvent les assouplir.
   const ip = clientIp(request);
   if (
     !withinLimits([
-      [`signup:email:${input.email}`, 3, HOUR],
-      [ip && `signup:ip:${ip}`, 10, HOUR],
+      [
+        `signup:email:${input.email}`,
+        signupLimit("SIGNUP_LIMIT_PER_EMAIL", 3),
+        HOUR,
+      ],
+      [ip && `signup:ip:${ip}`, signupLimit("SIGNUP_LIMIT_PER_IP", 10), HOUR],
     ])
   ) {
     return data<FormResult<Values>>(
