@@ -27,7 +27,6 @@ import {
 import { type FormResult, list, text } from "~/lib/forms";
 import { getCommune } from "~/lib/geo.server";
 import { isPasswordPwned } from "~/lib/pwned.server";
-import { clientIp, HOUR, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin, publicUrl } from "~/lib/security.server";
 import { createSupabase, getUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/inscription";
@@ -97,19 +96,8 @@ export async function action({ request }: Route.ActionArgs) {
   }
   const input = parsed.data;
 
-  const ip = clientIp(request);
-  if (
-    !withinLimits([
-      [`signup:email:${input.email}`, 3, HOUR],
-      [ip && `signup:ip:${ip}`, 10, HOUR],
-    ])
-  ) {
-    return data<FormResult<Values>>(
-      { formError: "Trop de tentatives. Réessayez dans une heure.", values },
-      { status: 429 },
-    );
-  }
-
+  // Limite d'inscriptions par e-mail et par IP retirée pour la phase de test ;
+  // les limites propres à Supabase Auth s'appliquent toujours.
   if (await isPasswordPwned(input.password)) {
     return data<FormResult<Values>>(
       {
