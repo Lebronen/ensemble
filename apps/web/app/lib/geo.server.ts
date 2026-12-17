@@ -1,11 +1,14 @@
 /**
- * Communes françaises via l'API Découpage administratif (geo.api.gouv.fr), service public gratuit.
+ * Communes françaises, cherchées dans une liste intégrée au projet (app/data/communes.tsv),
+ * générée depuis le jeu « Communes et villes de France » de data.gouv.fr (Licence Ouverte 2.0)
+ * par scripts/generer-communes.mjs. Aucun service extérieur n'est appelé : la recherche est
+ * instantanée et ne dépend pas de la disponibilité d'une API.
  * La position retenue est le centre de la commune : on ne stocke jamais l'adresse précise des membres.
  */
-const API = "https://geo.api.gouv.fr";
+import communesTsv from "~/data/communes.tsv?raw";
+
 const CODE_PATTERN = /^[0-9][0-9AB][0-9]{3}$/;
-const TIMEOUT_MS = 4000;
-const RETRY_DELAY_MS = 600;
+const LIMIT = 8;
 
 export type CommuneSuggestion = { code: string; label: string };
 export type Commune = {
@@ -15,66 +18,63 @@ export type Commune = {
   latitude: number;
 };
 
-type ApiCommune = {
-  nom: string;
-  code: string;
-  codesPostaux?: string[];
-  departement?: { code: string; nom: string };
-  centre?: { type: "Point"; coordinates: [number, number] };
+type Entry = Commune & {
+  department: string;
+  population: number;
+  postcodes: string[];
+  /** Nom normalisé pour la recherche (sans accents, minuscules, mots séparés par une espace). */
+  key: string;
 };
 
+/** Minuscules, sans accents ni ponctuation, « st » et « ste » développés : « St-Étienne » → « saint etienne ». */
+function normalize(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/œ/g, "oe")
+    .replace(/æ/g, "ae")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(" ")
+    .map((word) => (word === "st" ? "saint" : word === "ste" ? "sainte" : word))
+    .join(" ");
+}
+
+function load(): { list: Entry[]; byCode: Map<string, Entry> } {
+  const list: Entry[] = [];
+  for (const line of communesTsv.split("\n").slice(1)) {
+    if (!line) continue;
+    const [code, name, department, population, latitude, longitude, postcodes] =
+      line.split("\t");
+    list.push({
+      code,
+      name,
+      department,
+      population: Number(population),
+      latitude: Number(latitude),
+      longitude: Number(longitude),
+      postcodes: postcodes ? postcodes.split(" ") : [],
+      key: normalize(name),
+    });
+  }
+  return { list, byCode: new Map(list.map((c) => [c.code, c])) };
+}
+
+const communes = load();
+
+function toSuggestion(c: Entry): CommuneSuggestion {
+  return { code: c.code, label: `${c.name} (${c.department})` };
+}
+
 /**
- * Communes déjà renvoyées par l'API, avec leur centre. À l'envoi d'un formulaire, la commune choisie
- * dans la liste est relue ici sans nouvel appel : l'API limite le nombre de requêtes par adresse IP,
- * et sur un hébergement mutualisé cette adresse est partagée avec d'autres sites.
- * Les données viennent toujours du serveur, jamais du navigateur.
+ * Rang de pertinence d'un nom pour la recherche, ou null s'il ne correspond pas. À rang égal, la
+ * commune la plus peuplée passe devant : « aix » donne Aix-en-Provence avant le village d'Aix.
  */
-const CACHE_MAX = 5000;
-const cache = new Map<string, Commune>();
-
-function remember(c: ApiCommune) {
-  const coordinates = c.centre?.coordinates;
-  if (!coordinates) return;
-  cache.delete(c.code);
-  cache.set(c.code, {
-    code: c.code,
-    name: c.nom,
-    longitude: coordinates[0],
-    latitude: coordinates[1],
-  });
-  if (cache.size > CACHE_MAX) {
-    const oldest = cache.keys().next().value;
-    if (oldest !== undefined) cache.delete(oldest);
-  }
-}
-
-/** Erreurs passagères qui valent une seconde tentative : trop de requêtes, panne du service, délai dépassé. */
-function isRetryable(status: number) {
-  return status === 429 || status >= 500;
-}
-
-async function get<T>(path: string): Promise<T | null> {
-  for (let attempt = 1; attempt <= 2; attempt++) {
-    try {
-      const response = await fetch(`${API}${path}`, {
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-      if (response.ok) return (await response.json()) as T;
-      // 404 : code inconnu, réponse normale.
-      if (response.status === 404) return null;
-      console.warn(
-        `API des communes : réponse ${response.status} (tentative ${attempt}/2) pour ${path}`,
-      );
-      if (!isRetryable(response.status)) return null;
-    } catch (error) {
-      console.warn(
-        `API des communes indisponible (tentative ${attempt}/2) :`,
-        error,
-      );
-    }
-    if (attempt < 2)
-      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
-  }
+function rank(key: string, query: string): number | null {
+  if (key.startsWith(query)) return 0;
+  if (` ${key}`.includes(` ${query}`)) return 1;
+  if (key.includes(query)) return 2;
   return null;
 }
 
@@ -83,30 +83,47 @@ export async function searchCommunes(
 ): Promise<CommuneSuggestion[]> {
   const q = query.trim();
   if (q.length < 2 || q.length > 60) return [];
-  const byPostcode = /^\d{5}$/.test(q);
-  const params = new URLSearchParams({
-    fields: "nom,code,codesPostaux,departement,centre",
-    boost: "population",
-    limit: "8",
-  });
-  params.set(byPostcode ? "codePostal" : "nom", q);
-  const communes = (await get<ApiCommune[]>(`/communes?${params}`)) ?? [];
-  for (const c of communes) remember(c);
-  return communes.map((c) => ({
-    code: c.code,
-    label: c.departement ? `${c.nom} (${c.departement.code})` : c.nom,
-  }));
+
+  // Code postal, complet ou début (ex. « 78700 », « 787 ») : les communes les plus peuplées d'abord.
+  if (/^\d{2,5}$/.test(q)) {
+    return communes.list
+      .filter((c) => c.postcodes.some((p) => p.startsWith(q)))
+      .sort(
+        (a, b) =>
+          Number(b.postcodes.includes(q)) - Number(a.postcodes.includes(q)) ||
+          b.population - a.population,
+      )
+      .slice(0, LIMIT)
+      .map(toSuggestion);
+  }
+
+  const normalized = normalize(q);
+  if (normalized.length < 2) return [];
+  const matches: { commune: Entry; rank: number }[] = [];
+  for (const commune of communes.list) {
+    const r = rank(commune.key, normalized);
+    if (r !== null) matches.push({ commune, rank: r });
+  }
+  return matches
+    .sort(
+      (a, b) => a.rank - b.rank || b.commune.population - a.commune.population,
+    )
+    .slice(0, LIMIT)
+    .map((m) => toSuggestion(m.commune));
 }
 
 /** Relit la commune côté serveur : on ne fait jamais confiance aux coordonnées envoyées par le navigateur. */
 export async function getCommune(code: string): Promise<Commune | null> {
   if (!CODE_PATTERN.test(code)) return null;
-  const cached = cache.get(code);
-  if (cached) return cached;
-  const c = await get<ApiCommune>(`/communes/${code}?fields=nom,code,centre`);
-  if (!c?.centre?.coordinates) return null;
-  remember(c);
-  return cache.get(c.code) ?? null;
+  const c = communes.byCode.get(code);
+  return c
+    ? {
+        code: c.code,
+        name: c.name,
+        longitude: c.longitude,
+        latitude: c.latitude,
+      }
+    : null;
 }
 
 /** Format accepté par PostGIS pour la colonne `location`. */

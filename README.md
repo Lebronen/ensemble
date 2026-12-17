@@ -52,7 +52,7 @@ Pour faire tester le site sans nom de domaine (Render et Supabase gratuits) : vo
 
 Toute la mise en relation passe par les annonces : musiciens et groupes, matériel, cours, concerts et prestations, salles et studios. Le fil des annonces se parcourt en continu, les plus pertinentes pour chacun en premier. On répond à une annonce par un court message ; si l'auteur l'accepte, une conversation s'ouvre.
 
-La commune est cherchée via l'API publique geo.api.gouv.fr ; seule sa position centrale est stockée.
+La commune est cherchée dans une liste intégrée au projet (`apps/web/app/data/communes.tsv`), construite à partir de la liste officielle des communes (paquet `@etalab/decoupage-administratif`, celle de geo.api.gouv.fr) et des coordonnées du jeu « Communes et villes de France » de data.gouv.fr (Licence Ouverte 2.0) ; seule sa position centrale est stockée. Pour mettre la liste à jour (une fois par an) : télécharger l'édition de l'année du jeu data.gouv.fr au format csv.gz, la placer à la racine du projet, mettre à jour `ETALAB_VERSION` dans `scripts/generer-communes.mjs`, lancer `pnpm communes:generer communes-france-AAAA.csv.gz` et committer le fichier généré.
 
 ## Commandes
 
