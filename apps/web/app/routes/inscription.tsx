@@ -27,6 +27,7 @@ import {
 import { type FormResult, list, text } from "~/lib/forms";
 import { getCommune } from "~/lib/geo.server";
 import { isPasswordPwned } from "~/lib/pwned.server";
+import { clientIp, HOUR, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin, publicUrl } from "~/lib/security.server";
 import { createSupabase, getUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/inscription";
@@ -55,6 +56,13 @@ export async function loader({ request }: Route.LoaderArgs) {
   const { user, headers } = await getUser(request);
   if (user) throw redirect("/", { headers });
   return data(null, { headers });
+}
+
+/** Limite par heure ; la variable n'est prise en compte que hors production. */
+function signupLimit(name: string, strict: number): number {
+  if (process.env.NODE_ENV === "production") return strict;
+  const value = Number(process.env[name]);
+  return Number.isInteger(value) && value > 0 ? value : strict;
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -96,8 +104,24 @@ export async function action({ request }: Route.ActionArgs) {
   }
   const input = parsed.data;
 
-  // Limite d'inscriptions par e-mail et par IP retirée pour la phase de test ;
-  // les limites propres à Supabase Auth s'appliquent toujours.
+  // Valeurs strictes par défaut ; seuls les environnements de test peuvent les assouplir.
+  const ip = clientIp(request);
+  if (
+    !withinLimits([
+      [
+        `signup:email:${input.email}`,
+        signupLimit("SIGNUP_LIMIT_PER_EMAIL", 3),
+        HOUR,
+      ],
+      [ip && `signup:ip:${ip}`, signupLimit("SIGNUP_LIMIT_PER_IP", 10), HOUR],
+    ])
+  ) {
+    return data<FormResult<Values>>(
+      { formError: "Trop de tentatives. Réessayez dans une heure.", values },
+      { status: 429 },
+    );
+  }
+
   if (await isPasswordPwned(input.password)) {
     return data<FormResult<Values>>(
       {
