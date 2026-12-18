@@ -36,16 +36,16 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 
 ## 2. Principes et décisions
 
-| Sujet | Décision |
-|---|---|
-| Mise en relation | **Tout passe par les annonces.** La recherche de profils façon appli de rencontre (découverte, likes, matchs) a été abandonnée : ce n'était qu'un cas particulier des annonces. |
-| Contact | On répond à une annonce par un court message ; l'auteur accepte ou décline. Une réponse acceptée ouvre une conversation. Pas de message possible sans ce contact. |
-| Classement | Toutes les annonces sont classées par pertinence pour chacun, quelle que soit leur catégorie, et présentées dans un fil continu. Les réponses reçues sur une annonce sont classées de la même façon. |
-| Confidentialité de l'algorithme | Le détail du classement n'est jamais décrit dans la documentation. |
-| Vie privée | Seul le prénom est affiché publiquement ; le nom est stocké à part, lisible par son seul propriétaire. Seule la position centrale de la commune est enregistrée. |
-| Âge | Inscription réservée aux 18 ans et plus. |
-| Sécurité | Les moyens les plus modernes et les plus sûrs (voir section 4). |
-| Langue | Interface et documentation en français. |
+| Sujet                           | Décision                                                                                                                                                                                             |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mise en relation                | **Tout passe par les annonces.** La recherche de profils façon appli de rencontre (découverte, likes, matchs) a été abandonnée : ce n'était qu'un cas particulier des annonces.                      |
+| Contact                         | On répond à une annonce par un court message ; l'auteur accepte ou décline. Une réponse acceptée ouvre une conversation. Pas de message possible sans ce contact.                                    |
+| Classement                      | Toutes les annonces sont classées par pertinence pour chacun, quelle que soit leur catégorie, et présentées dans un fil continu. Les réponses reçues sur une annonce sont classées de la même façon. |
+| Confidentialité de l'algorithme | Le détail du classement n'est jamais décrit dans la documentation.                                                                                                                                   |
+| Vie privée                      | Seul le prénom est affiché publiquement ; le nom est stocké à part, lisible par son seul propriétaire. Seule la position centrale de la commune est enregistrée.                                     |
+| Âge                             | Inscription réservée aux 18 ans et plus.                                                                                                                                                             |
+| Sécurité                        | Les moyens les plus modernes et les plus sûrs (voir section 4).                                                                                                                                      |
+| Langue                          | Interface et documentation en français.                                                                                                                                                              |
 
 ---
 
@@ -120,14 +120,14 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 
 ## 4. Architecture technique
 
-| Domaine | Choix |
-|---|---|
-| Langage | TypeScript partout |
-| Site | React Router v7 (rendu serveur), Vite, Tailwind CSS v4, lucide-react, cmdk |
-| Règles partagées | `packages/shared` : validation Zod, listes (instruments, styles, niveaux, catégories…), classement, notifications ; tests Vitest |
-| Base, comptes, fichiers | Supabase : PostgreSQL avec PostGIS, authentification, stockage ; règles d'accès RLS et fonctions sécurisées |
-| Monorepo | pnpm (`apps/web`, `packages/shared`), Biome pour le lint et le format |
-| Plus tard | Tauri pour le logiciel PC ; mobile à choisir |
+| Domaine                 | Choix                                                                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Langage                 | TypeScript partout                                                                                                               |
+| Site                    | React Router v7 (rendu serveur), Vite, Tailwind CSS v4, lucide-react, cmdk                                                       |
+| Règles partagées        | `packages/shared` : validation Zod, listes (instruments, styles, niveaux, catégories…), classement, notifications ; tests Vitest |
+| Base, comptes, fichiers | Supabase : PostgreSQL avec PostGIS, authentification, stockage ; règles d'accès RLS et fonctions sécurisées                      |
+| Monorepo                | pnpm (`apps/web`, `packages/shared`), Biome pour le lint et le format                                                            |
+| Plus tard               | Tauri pour le logiciel PC ; mobile à choisir                                                                                     |
 
 ### Sécurité
 
@@ -156,11 +156,11 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 
 ## 5. Environnements
 
-| | Où | Notes |
-|---|---|---|
-| Développement | PC, `Documents\reseau-musiciens` | Supabase local dans Docker (`pnpm db:start`), site sur http://localhost:5173. `Documents\ensemble` est une ancienne copie. |
-| Test en ligne | https://ensemble-capj.onrender.com | Render (offre gratuite, Francfort) + Supabase en ligne (Europe) + cron-job.org toutes les 5 minutes. Guide : `docs/deploiement.md`. |
-| Dépôt | GitHub `Lebronen/ensemble` (privé souhaité) | Branches `main` et `dev`. |
+|               | Où                                          | Notes                                                                                                                               |
+| ------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Développement | PC, `Documents\reseau-musiciens`            | Supabase local dans Docker (`pnpm db:start`), site sur http://localhost:5173. `Documents\ensemble` est une ancienne copie.          |
+| Test en ligne | https://ensemble-capj.onrender.com          | Render (offre gratuite, Francfort) + Supabase en ligne (Europe) + cron-job.org toutes les 5 minutes. Guide : `docs/deploiement.md`. |
+| Dépôt         | GitHub `Lebronen/ensemble` (privé souhaité) | Branches `main` et `dev`.                                                                                                           |
 
 ---
 
@@ -229,13 +229,13 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 
 ## 9. Historique des grandes étapes
 
-| Date | Étape |
-|---|---|
-| Nov. 2026 | Création du projet, comptes et sécurité |
-| 10–12 déc. 2026 | Découverte de profils (likes, matchs), messagerie, sécurité, RGPD, médias |
-| 14 déc. 2026 | Profil musical (styles, niveau par instrument, objectifs, répertoire, disponibilités) |
-| 15 déc. 2026 | Groupes, annonces en catégories, notifications par e-mail, préparation de l'hébergement |
-| 15 déc. 2026 | Abandon de la découverte de profils : tout passe par les annonces, en fil classé |
-| 16 déc. 2026 | Site de test en ligne sur Render ; branche `dev` et boucle de revue automatique |
-| 17 déc. 2026 | Liste des communes intégrée au projet ; limite d'inscriptions levée pour les tests |
-| 18 déc. 2026 | Vraie page d'accueil et tutoriel de première connexion |
+| Date            | Étape                                                                                   |
+| --------------- | --------------------------------------------------------------------------------------- |
+| Nov. 2026       | Création du projet, comptes et sécurité                                                 |
+| 10–12 déc. 2026 | Découverte de profils (likes, matchs), messagerie, sécurité, RGPD, médias               |
+| 14 déc. 2026    | Profil musical (styles, niveau par instrument, objectifs, répertoire, disponibilités)   |
+| 15 déc. 2026    | Groupes, annonces en catégories, notifications par e-mail, préparation de l'hébergement |
+| 15 déc. 2026    | Abandon de la découverte de profils : tout passe par les annonces, en fil classé        |
+| 16 déc. 2026    | Site de test en ligne sur Render ; branche `dev` et boucle de revue automatique         |
+| 17 déc. 2026    | Liste des communes intégrée au projet ; limite d'inscriptions levée pour les tests      |
+| 18 déc. 2026    | Vraie page d'accueil et tutoriel de première connexion                                  |
