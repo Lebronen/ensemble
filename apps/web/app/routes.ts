@@ -51,6 +51,7 @@ export default [
   route("api/mes-donnees", "routes/api-mes-donnees.ts"),
   route("api/media", "routes/api-media.ts"),
   route("api/notifications", "routes/api-notifications.ts"),
+  route("api/tutoriel", "routes/api-tutoriel.ts"),
   route("api/cron/notifications", "routes/api-cron-notifications.ts"),
   route("api/sante", "routes/api-sante.ts"),
   route("media/:id", "routes/media.ts"),

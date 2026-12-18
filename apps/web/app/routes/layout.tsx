@@ -89,6 +89,7 @@ export default function Layout({ loaderData }: Route.ComponentProps) {
               to={to ?? "/"}
               end={to === "/"}
               aria-label={label}
+              data-tutoriel={to}
               className={linkClass}
             >
               <Icon size={18} className="shrink-0" />
@@ -101,6 +102,7 @@ export default function Layout({ loaderData }: Route.ComponentProps) {
               <>
                 <NavLink
                   to="/messages"
+                  data-tutoriel="/messages"
                   aria-label={
                     account.unread > 0
                       ? `Messages, ${account.unread} non lus`
@@ -121,6 +123,7 @@ export default function Layout({ loaderData }: Route.ComponentProps) {
                 <NavLink
                   to="/mon-profil"
                   aria-label="Mon profil"
+                  data-tutoriel="/mon-profil"
                   className={linkClass}
                 >
                   <User size={18} className="shrink-0" />
@@ -152,7 +155,10 @@ export default function Layout({ loaderData }: Route.ComponentProps) {
                 </NavLink>
               ))
             )}
-            <p className="hidden px-3 py-2 text-xs text-muted md:block">
+            <p
+              data-tutoriel="palette"
+              className="hidden px-3 py-2 text-xs text-muted md:block"
+            >
               Ctrl + K pour tout atteindre
             </p>
           </div>
