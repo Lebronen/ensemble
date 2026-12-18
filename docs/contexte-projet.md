@@ -60,7 +60,7 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 - « Mon profil » : modification de tout le profil, rayon de recherche par défaut, photos (6), vocaux (3, avec
   enregistrement direct au micro) et vidéos (2, 20 Mo), réglages des notifications, personnes bloquées, export de
   ses données, suppression du compte.
-- Page de bienvenue après la confirmation, pour ajouter ses médias.
+- Page de bienvenue après la confirmation, pour ajouter ses médias, puis l'accueil.
 
 ### Annonces
 
@@ -101,6 +101,15 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
   les acceptent de nouveau quand elle change.
 - Export des données (JSON), suppression immédiate du compte et de ses fichiers.
 - Registre des traitements : `docs/rgpd/registre-des-traitements.md`.
+
+### Accueil
+
+- Page d'accueil avec une phrase d'accroche et une courte description du site. Visiteurs : boutons
+  d'inscription et de connexion. Membres : accès direct au fil d'annonces, à la publication, à « Mes annonces
+  et réponses », aux messages, aux groupes et au profil.
+- **Tutoriel de première connexion** : de petits encadrés présentent chaque fonctionnalité en mettant en avant
+  l'élément concerné ; étape suivante, précédente, ou tout passer (bouton ou Échap). Proposé une seule fois
+  (`private_profiles.tutorial_done_at`, inclus dans l'export RGPD).
 
 ### Navigation
 
@@ -229,3 +238,4 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 | 15 déc. 2026 | Abandon de la découverte de profils : tout passe par les annonces, en fil classé |
 | 16 déc. 2026 | Site de test en ligne sur Render ; branche `dev` et boucle de revue automatique |
 | 17 déc. 2026 | Liste des communes intégrée au projet ; limite d'inscriptions levée pour les tests |
+| 18 déc. 2026 | Vraie page d'accueil et tutoriel de première connexion |
