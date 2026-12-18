@@ -69,7 +69,8 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 - **Contenu :** titre, texte, instruments ou ce qui est recherché, styles, commune, prix (obligatoire pour une
   vente, avec une unité pour les cours et les salles), état du matériel, jusqu'à 6 photos.
 - Publication en son nom ou au nom d'un groupe que l'on administre ; en ligne 60 jours, puis republiable ;
-  fermeture et suppression.
+  modification (sauf le groupe ; les réponses restent, mention « modifiée le », date de fin inchangée),
+  fermeture et suppression ; signalement d'une annonce par les autres membres.
 - **Fil d'annonces** : défilement continu, photos et texte complets, réponse directement depuis le fil, badge
   « Pour vous » sur les plus pertinentes, filtres (tri, catégorie, instrument, style, rayon).
 - Page d'une annonce : détail ; pour l'auteur, les réponses classées avec les raisons, acceptation ou refus.
@@ -95,11 +96,27 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 - Tout est activé par défaut et réglable dans « Mon profil » ; lien de désabonnement sans connexion dans chaque
   e-mail (et en-tête List-Unsubscribe).
 
+### Modération
+
+- Signalement d'un profil, d'un message ou d'une annonce ; chaque signalement envoie un e-mail aux modérateurs
+  (adresses de la variable `MODERATEURS`).
+- Page « Modération » (`/moderation`, visible des seuls modérateurs) : signalements à traiter ou tous, détail avec
+  le contenu signalé et le nombre de signalements visant la personne. Actions : classer (traité ou sans suite,
+  avec une note), supprimer le contenu, avertir par e-mail, suspendre 1, 7 ou 30 jours ou définitivement, lever
+  la suspension. Chaque action est notée dans le journal du signalement.
+- Suspension : profil et annonces masqués, conversations fermées, connexion refusée (page « Compte suspendu ») ;
+  tout réapparaît à la fin d'une suspension temporaire.
+
 ### RGPD et pages légales
 
 - Mentions légales, CGU, politique de confidentialité ; version des conditions (`TERMS_VERSION`) : les membres
   les acceptent de nouveau quand elle change.
 - Export des données (JSON), suppression immédiate du compte et de ses fichiers.
+- Maintenance automatique (au plus toutes les 6 heures) : avertissement après 23 mois sans visite connectée,
+  suppression du compte 30 jours plus tard, suppression des comptes jamais confirmés après 30 jours et des
+  signalements 1 an après leur traitement.
+- Limite d'inscriptions (3 par e-mail, 10 par IP et par heure), désactivable pour les tests
+  (`SIGNUP_RATE_LIMIT=off`).
 - Registre des traitements : `docs/rgpd/registre-des-traitements.md`.
 
 ### Accueil
@@ -187,11 +204,12 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 - [ ] Remplacer Gmail par un service d'envoi européen (ex. Brevo) depuis un nom de domaine, avec un accord de
   traitement des données.
 - [ ] Accepter les accords de traitement (DPA) de Supabase et de l'hébergeur.
-- [ ] Supprimer automatiquement les comptes inactifs depuis 2 ans (avec un e-mail un mois avant) et les
+- [x] Supprimer automatiquement les comptes inactifs depuis 2 ans (avec un e-mail un mois avant) et les
   signalements 1 an après leur traitement, comme promis dans la politique de confidentialité.
-- [ ] Interface de modération pour traiter les signalements, et alerte de l'équipe à chaque signalement.
+- [x] Interface de modération pour traiter les signalements, et alerte de l'équipe à chaque signalement.
+- [ ] Renseigner `MODERATEURS` sur Render.
 - [ ] Faire relire les textes légaux (juriste ou modèles de la CNIL).
-- [ ] Rétablir la limite d'inscriptions par heure, retirée pendant les tests.
+- [x] Rétablir la limite d'inscriptions par heure, retirée pendant les tests (désactivable par réglage).
 - [ ] Acheter un nom de domaine.
 
 ### Qualité
@@ -199,7 +217,7 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 - [ ] Tests de navigateur des parcours clés (inscription, connexion, publier une annonce, répondre, accepter,
   écrire, bloquer). Le seul test existant (`apps/web/e2e/accueil.spec.ts`) vise encore l'ancienne page
   « Trouver des musiciens » et doit être réécrit.
-- [ ] Pouvoir modifier une annonce (aujourd'hui : fermer, republier ou supprimer seulement).
+- [x] Pouvoir modifier une annonce.
 
 ---
 
@@ -239,3 +257,4 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 | 16 déc. 2026 | Site de test en ligne sur Render ; branche `dev` et boucle de revue automatique |
 | 17 déc. 2026 | Liste des communes intégrée au projet ; limite d'inscriptions levée pour les tests |
 | 18 déc. 2026 | Vraie page d'accueil et tutoriel de première connexion |
+| 18 déc. 2026 | Modération, conservation automatique des données, modification des annonces, limite d'inscriptions rétablie |

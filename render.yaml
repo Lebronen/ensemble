@@ -36,6 +36,9 @@ services:
         sync: false
       - key: SMTP_PASS
         sync: false
+      # Adresses e-mail des modérateurs, séparées par des virgules.
+      - key: MODERATEURS
+        sync: false
       # Secret de la tâche planifiée qui appelle /api/cron/notifications (généré par Render).
       - key: CRON_SECRET
         generateValue: true

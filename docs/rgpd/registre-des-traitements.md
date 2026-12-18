@@ -5,7 +5,7 @@ Les champs entre crochets sont à compléter une fois la structure éditrice cr�
 
 - **Responsable du traitement :** [nom de la structure], [adresse], [représentant légal]
 - **Contact RGPD :** [adresse e-mail dédiée]
-- **Dernière mise à jour :** 11 décembre 2026
+- **Dernière mise à jour :** 18 décembre 2026
 
 ## 1. Gestion des comptes membres
 
@@ -14,10 +14,10 @@ Les champs entre crochets sont à compléter une fois la structure éditrice cr�
 | Finalité             | Création et gestion des comptes, authentification, réinitialisation du mot de passe                                                                                             |
 | Base légale          | Exécution du contrat (CGU), art. 6.1.b                                                                                                                                          |
 | Personnes concernées | Membres majeurs (18 ans et plus)                                                                                                                                                |
-| Données              | E-mail, empreinte du mot de passe (bcrypt), prénom, nom, déclaration de majorité, version et date d'acceptation des CGU                                                         |
+| Données              | E-mail, empreinte du mot de passe (bcrypt), prénom, nom, déclaration de majorité, version et date d'acceptation des CGU, date de dernière visite connectée (une fois par jour au plus) |
 | Destinataires        | Équipe de l'éditeur ; sous-traitants : Supabase (base, authentification et fichiers, région Europe), Render (hébergement du site, région Francfort), Google (envoi des e-mails) |
 | Transferts hors UE   | Google LLC (États-Unis), Data Privacy Framework                                                                                                                                 |
-| Durée                | Durée du compte ; suppression après 2 ans d'inactivité, avec avertissement un mois avant                                                                                        |
+| Durée                | Durée du compte ; suppression automatique (compte et fichiers) après 2 ans sans visite connectée, avec avertissement par e-mail un mois avant ; comptes jamais confirmés : 30 jours après l'inscription |
 | Sécurité             | HTTPS, cookies de session httpOnly, empreinte bcrypt, refus des mots de passe fuités, limitation des tentatives, RLS                                                            |
 
 ## 2. Profils
@@ -69,11 +69,11 @@ Les champs entre crochets sont à compléter une fois la structure éditrice cr�
 
 | Rubrique      | Contenu                                                                                                               |
 | ------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Finalité      | Blocages, signalements, prévention des abus et de la fraude                                                           |
+| Finalité      | Blocages, signalements (profils, messages, annonces), traitement par l'équipe de modération (classement, suppression du contenu, avertissement, suspension), prévention des abus et de la fraude |
 | Base légale   | Intérêt légitime (protection des membres et du service), art. 6.1.f                                                   |
-| Données       | Blocages ; signalements (motif, précisions, copie du message signalé) ; adresses IP pour la limitation des tentatives |
-| Destinataires | Équipe de modération ; autorités sur réquisition                                                                      |
-| Durée         | Blocages : durée du compte. Signalements : 1 an après traitement. Compteurs de tentatives : 1 heure en mémoire        |
+| Données       | Blocages ; signalements (motif, précisions, copie du message ou titre de l'annonce signalés, auteur, décision, note et nom du modérateur) ; durée et motif d'une suspension ; e-mail de la personne signalée (visible des modérateurs pour l'avertir) ; adresses IP pour la limitation des tentatives |
+| Destinataires | Équipe de modération (adresses listées dans la configuration du serveur, alertée par e-mail à chaque signalement) ; autorités sur réquisition |
+| Durée         | Blocages : durée du compte. Signalements : supprimés automatiquement 1 an après traitement. Suspension : jusqu'à son terme (définitive : durée du compte). Compteurs de tentatives : 1 heure en mémoire |
 
 ## 5. Données de connexion
 

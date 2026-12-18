@@ -8,7 +8,7 @@ export default function Terms() {
   return (
     <LegalPage
       title="Conditions générales d'utilisation"
-      updated="11 décembre 2026"
+      updated="18 décembre 2026"
     >
       <h2>1. Objet</h2>
       <p>
@@ -56,11 +56,18 @@ export default function Terms() {
 
       <h2>4. Modération</h2>
       <p>
-        Chaque membre peut bloquer ou signaler un profil ou un message.
-        L'éditeur examine les signalements et peut, selon la gravité, supprimer
-        un contenu, suspendre ou supprimer un compte, et le cas échéant saisir
-        les autorités. Il n'a toutefois pas d'obligation générale de surveiller
-        les contenus.
+        Chaque membre peut bloquer ou signaler un profil, un message ou une
+        annonce. L'équipe de modération de l'éditeur examine chaque signalement
+        et peut, selon la gravité : classer le signalement sans suite, supprimer
+        le contenu en cause, adresser un avertissement par e-mail, suspendre le
+        compte pour une durée limitée (1, 7 ou 30 jours) ou définitivement, et
+        le cas échéant saisir les autorités. Pendant une suspension, le profil
+        et les annonces de la personne sont masqués et ses conversations sont
+        fermées ; tout réapparaît à la fin d'une suspension temporaire. La
+        personne est informée par e-mail de la mesure et de son motif, et peut
+        la contester en écrivant à l'adresse indiquée dans les mentions
+        légales. L'éditeur n'a pas d'obligation générale de surveiller les
+        contenus.
       </p>
 
       <h2>5. Rencontres</h2>

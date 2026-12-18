@@ -19,10 +19,12 @@ Ces points restent à traiter ; ils dépendent de la structure éditrice et de l
 
 ## Fonctionnalités promises par la politique de confidentialité
 
-- [ ] Suppression des comptes inactifs depuis 2 ans, avec un e-mail d'avertissement un mois avant
-  (tâche planifiée, par exemple avec pg_cron dans Supabase).
-- [ ] Suppression des signalements 1 an après leur traitement.
-- [ ] Alerte de l'équipe à chaque nouveau signalement, et traitement des demandes RGPD sous un mois.
+- [x] Suppression des comptes inactifs depuis 2 ans, avec un e-mail d'avertissement un mois avant
+  (maintenance lancée par la tâche planifiée, `apps/web/app/lib/maintenance.server.ts`).
+- [x] Suppression des signalements 1 an après leur traitement.
+- [x] Alerte de l'équipe à chaque nouveau signalement (e-mail aux adresses de `MODERATEURS`) et interface de
+  modération (`/moderation`).
+- [ ] Renseigner `MODERATEURS` sur Render, et traiter les demandes RGPD sous un mois.
 
 ## Relecture
 
