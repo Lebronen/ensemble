@@ -3,8 +3,10 @@ import {
   AD_RESPONSE_MAX_LENGTH,
   adCategory,
   adDirectionLabel,
+  adReportSchema,
   adResponseSchema,
   CONDITIONS,
+  REPORT_REASONS,
   formatPrice,
   labelOf,
   optionLabel,
@@ -13,7 +15,9 @@ import { formatDistance, rankResponders } from "@app/shared/matching";
 import {
   ArrowLeft,
   Check,
+  Flag,
   Lock,
+  Pencil,
   MapPin,
   MessageCircle,
   RotateCcw,
@@ -39,6 +43,7 @@ import { rpcError, UUID } from "~/lib/bands.server";
 import { formatDay, shortDate } from "~/lib/dates";
 import { text } from "~/lib/forms";
 import { deleteAdFiles, mainPhotos, mediaByAd } from "~/lib/media.server";
+import { alertModerators } from "~/lib/moderation.server";
 import { HOUR, MINUTE, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
@@ -69,6 +74,7 @@ type DetailRow = {
   price_cents: number | null;
   price_unit: string | null;
   condition: string | null;
+  edited_at?: string | null;
 };
 
 type ResponseRow = {
@@ -88,7 +94,14 @@ type ResponseRow = {
   decided_by_me: boolean;
 };
 
-type Intent = "respond" | "accept" | "decline" | "close" | "reopen" | "delete";
+type Intent =
+  | "respond"
+  | "accept"
+  | "decline"
+  | "close"
+  | "reopen"
+  | "delete"
+  | "report";
 type Result = {
   intent: Intent;
   ok: boolean;
@@ -161,7 +174,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       ad,
       responses,
       photos: media[ad.id] ?? [],
-      published: new URL(request.url).searchParams.get("info") === "publiee",
+      info: new URL(request.url).searchParams.get("info"),
     },
     { headers },
   );
@@ -186,6 +199,40 @@ export async function action({ request, params }: Route.ActionArgs) {
     );
 
   switch (intent) {
+    case "report": {
+      const parsed = adReportSchema.safeParse({
+        reason: text(formData, "reason"),
+        details: text(formData, "details"),
+      });
+      if (!parsed.success)
+        return reply(
+          { ok: false, errors: z.flattenError(parsed.error).fieldErrors },
+          400,
+        );
+      if (!withinLimits([[`report:${user.id}`, 10, HOUR]]))
+        return reply(
+          {
+            ok: false,
+            message:
+              "Vous avez envoyé beaucoup de signalements. Réessayez plus tard.",
+          },
+          429,
+        );
+      const { error } = await supabase.rpc("report_ad", {
+        p_ad: adId,
+        p_reason: parsed.data.reason,
+        p_details: parsed.data.details,
+      });
+      if (error) return reply({ ok: false, message: rpcError(error) }, 400);
+      void alertModerators(
+        `Un membre a signalé une annonce (motif : ${REPORT_REASONS.find((x) => x.id === parsed.data.reason)?.label ?? parsed.data.reason}).`,
+      );
+      return reply({
+        ok: true,
+        message:
+          "Merci, l'annonce est signalée à l'équipe de modération, qui va l'examiner.",
+      });
+    }
     case "respond": {
       const parsed = adResponseSchema.safeParse({
         message: text(formData, "message"),
@@ -269,7 +316,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 }
 
 export default function Ad({ loaderData, actionData }: Route.ComponentProps) {
-  const { ad, responses, photos, published } = loaderData;
+  const { ad, responses, photos, info } = loaderData;
   const condition = CONDITIONS.find((c) => c.id === ad.condition)?.label;
   const busy = useNavigation().state === "submitting";
   const statusLabel = {
@@ -307,17 +354,25 @@ export default function Ad({ loaderData, actionData }: Route.ComponentProps) {
                   ` · ${formatDistance(ad.distance_km).replace("À ", "")}`}
               </span>
             )}
-            <span>le {formatDay(ad.created_at)}</span>
+            <span>
+              le {formatDay(ad.created_at)}
+              {ad.edited_at && `, modifiée le ${formatDay(ad.edited_at)}`}
+            </span>
           </span>
         }
       />
 
-      {published && !actionData && (
+      {info === "publiee" && !actionData && (
         <div className="mt-6">
           <Alert tone="success">
             Votre annonce est en ligne. Vous pouvez y ajouter des photos plus
             bas.
           </Alert>
+        </div>
+      )}
+      {info === "modifiee" && !actionData && (
+        <div className="mt-6">
+          <Alert tone="success">Vos modifications sont enregistrées.</Alert>
         </div>
       )}
       {actionData?.message && actionData.intent !== "respond" && (
@@ -372,11 +427,17 @@ export default function Ad({ loaderData, actionData }: Route.ComponentProps) {
       {ad.is_mine ? (
         <Manage ad={ad} responses={responses} photos={photos} busy={busy} />
       ) : (
-        <Respond
-          ad={ad}
-          result={actionData?.intent === "respond" ? actionData : undefined}
-          busy={busy}
-        />
+        <>
+          <Respond
+            ad={ad}
+            result={actionData?.intent === "respond" ? actionData : undefined}
+            busy={busy}
+          />
+          <ReportAd
+            result={actionData?.intent === "report" ? actionData : undefined}
+            busy={busy}
+          />
+        </>
       )}
     </div>
   );
@@ -460,6 +521,9 @@ function Manage({
   return (
     <>
       <div className="mt-8 flex flex-wrap gap-2">
+        <Link to={`/annonces/${ad.id}/modifier`} className={buttonClass.secondary}>
+          <Pencil size={16} /> Modifier
+        </Link>
         <Form method="post">
           {ad.status === "open" ? (
             <button
@@ -618,5 +682,49 @@ function Manage({
         )}
       </Section>
     </>
+  );
+}
+
+/** Signaler l'annonce à l'équipe de modération (motif et précisions facultatives). */
+function ReportAd({ result, busy }: { result?: Result; busy: boolean }) {
+  if (result?.ok) return null;
+  return (
+    <details className="mt-10 text-sm" open={Boolean(result)}>
+      <summary className="inline-flex cursor-pointer items-center gap-1.5 text-muted hover:text-ink">
+        <Flag size={14} /> Signaler cette annonce
+      </summary>
+      <Form method="post" className="mt-3 max-w-lg space-y-3" noValidate>
+        <input type="hidden" name="intent" value="report" />
+        <fieldset>
+          <legend className="mb-2 font-medium">Motif</legend>
+          <div className="space-y-1.5">
+            {REPORT_REASONS.map((reason) => (
+              <label key={reason.id} className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="reason"
+                  value={reason.id}
+                  className="accent-amber-500"
+                />
+                {reason.label}
+              </label>
+            ))}
+          </div>
+          {result?.errors?.reason && (
+            <p className="mt-1 text-red-400">{result.errors.reason[0]}</p>
+          )}
+        </fieldset>
+        <TextAreaField
+          label="Précisions (facultatif)"
+          name="details"
+          maxLength={1000}
+          errors={result?.errors?.details}
+        />
+        {result?.message && <p className="text-red-400">{result.message}</p>}
+        <button type="submit" disabled={busy} className={buttonClass.danger}>
+          <Flag size={16} /> Envoyer le signalement
+        </button>
+      </Form>
+    </details>
   );
 }

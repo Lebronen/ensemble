@@ -1,11 +1,7 @@
 import { data, Form, Link, redirect } from "react-router";
 import { Alert, AuthShell } from "~/components/form";
 import { text } from "~/lib/forms";
-import {
-  deleteAdFiles,
-  deleteAllBandFiles,
-  deleteAllMediaFiles,
-} from "~/lib/media.server";
+import { deleteAccountFiles } from "~/lib/account-files.server";
 import { HOUR, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
@@ -39,31 +35,8 @@ export async function action({ request }: Route.ActionArgs) {
     );
   }
 
-  // Les fichiers (photos, vocaux, vidéos) ne sont pas supprimés en cascade par la base : on les efface d'abord.
-  await deleteAllMediaFiles(supabase, user.id);
-  const { data: myAds } = await supabase
-    .from("ads")
-    .select("id")
-    .eq("author_id", user.id);
-  await deleteAdFiles(
-    supabase,
-    ((myAds ?? []) as Array<{ id: string }>).map((a) => a.id),
-  );
-  // Un groupe dont on est le dernier membre inscrit disparaît avec le compte : on efface aussi ses fichiers.
-  const { data: memberships } = await supabase
-    .from("band_members")
-    .select("band_id")
-    .eq("profile_id", user.id)
-    .eq("status", "active");
-  for (const { band_id } of (memberships ?? []) as Array<{ band_id: string }>) {
-    const { count } = await supabase
-      .from("band_members")
-      .select("id", { count: "exact", head: true })
-      .eq("band_id", band_id)
-      .eq("status", "active")
-      .not("profile_id", "is", null);
-    if (count === 1) await deleteAllBandFiles(supabase, band_id);
-  }
+  // Les fichiers ne sont pas supprimés en cascade par la base : on les efface d'abord.
+  await deleteAccountFiles(supabase, user.id);
   const { error } = await supabase.rpc("delete_my_account");
   if (error) {
     console.error(

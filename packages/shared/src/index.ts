@@ -300,7 +300,7 @@ function checkInstrumentLevels(
 }
 
 /** Version des CGU et de la politique de confidentialité. À changer à chaque modification des textes. */
-export const TERMS_VERSION = "2026-12-15";
+export const TERMS_VERSION = "2026-12-18";
 export const MINIMUM_AGE = 18;
 
 export const signUpSchema = z
@@ -670,4 +670,58 @@ export const adResponseSchema = z.object({
       AD_RESPONSE_MAX_LENGTH,
       `${AD_RESPONSE_MAX_LENGTH} caractères maximum.`,
     ),
+});
+
+// ============================================================================================
+// Signalement d'une annonce et modération
+// ============================================================================================
+
+export const adReportSchema = z.object({
+  reason: z.enum(
+    REPORT_REASONS.map((r) => r.id) as [ReportReason, ...ReportReason[]],
+    "Choisissez un motif.",
+  ),
+  details: z
+    .string()
+    .trim()
+    .max(
+      REPORT_DETAILS_MAX_LENGTH,
+      `${REPORT_DETAILS_MAX_LENGTH} caractères maximum.`,
+    ),
+});
+
+export const MODERATION_NOTE_MAX_LENGTH = 2000;
+
+/** Classement d'un signalement par un modérateur. */
+export const reportDecisionSchema = z.object({
+  status: z.enum(["traite", "rejete"], "Choisissez une décision."),
+  note: z
+    .string()
+    .trim()
+    .max(
+      MODERATION_NOTE_MAX_LENGTH,
+      `${MODERATION_NOTE_MAX_LENGTH} caractères maximum.`,
+    ),
+});
+
+/** Avertissement envoyé par e-mail à la personne signalée. */
+export const moderationWarningSchema = z.object({
+  message: z
+    .string()
+    .trim()
+    .min(10, "Rédigez l'avertissement (10 caractères au moins).")
+    .max(
+      MODERATION_NOTE_MAX_LENGTH,
+      `${MODERATION_NOTE_MAX_LENGTH} caractères maximum.`,
+    ),
+});
+
+/** Suspension d'un compte : durée en jours, ou définitive. */
+export const suspensionSchema = z.object({
+  duration: z.enum(["1", "7", "30", "definitive"], "Choisissez une durée."),
+  reason: z
+    .string()
+    .trim()
+    .min(10, "Indiquez le motif (10 caractères au moins), il sera envoyé à la personne.")
+    .max(1000, "1000 caractères maximum."),
 });

@@ -6,6 +6,7 @@ import {
   type LucideIcon,
   Megaphone,
   MessageCircle,
+  ShieldAlert,
   Store,
   User,
   UserPlus,
@@ -27,10 +28,13 @@ export const navItems: NavItem[] = [
   { to: "/lieux", label: "Conservatoires et magasins", icon: Store },
 ];
 
-export function accountItems(signedIn: boolean): NavItem[] {
+export function accountItems(signedIn: boolean, moderator = false): NavItem[] {
   return signedIn
     ? [
         { to: "/messages", label: "Messages", icon: MessageCircle },
+        ...(moderator
+          ? [{ to: "/moderation", label: "Modération", icon: ShieldAlert }]
+          : []),
         { to: "/mon-profil", label: "Mon profil", icon: User },
         { post: "/deconnexion", label: "Se déconnecter", icon: LogOut },
       ]
