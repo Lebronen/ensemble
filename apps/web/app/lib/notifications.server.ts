@@ -4,13 +4,15 @@ import {
   planNotifications,
   renderNotificationEmail,
 } from "@app/shared/notifications";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Transporter } from "nodemailer";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { adminClient } from "./admin.server";
+import { sendEmail, siteUrl } from "./mail.server";
+import { runMaintenance } from "./maintenance.server";
 
 /**
  * Envoi des notifications par e-mail.
  *
- * La base met les événements en file d'attente (like, match, message, annonce, invitation). Toutes les
+ * La base met les événements en file d'attente (message, annonce, invitation). Toutes les
  * minutes, le serveur relit les notifications dues, applique les choix de chaque membre et les règles de
  * regroupement (planNotifications), envoie les e-mails par SMTP et enregistre le résultat.
  *
@@ -20,8 +22,8 @@ import type { Transporter } from "nodemailer";
  *
  * Variables d'environnement (apps/web/.env) :
  * - SUPABASE_SECRET_KEY : clé secrète (« service_role ») ; sans elle, les notifications sont désactivées ;
- * - SMTP_USER, SMTP_PASS (et SMTP_HOST, SMTP_PORT, MAIL_FROM si besoin) : sans elles, les e-mails sont
- *   seulement affichés dans le terminal ;
+ * - SMTP_USER, SMTP_PASS (voir mail.server.ts) : sans elles, les e-mails sont seulement affichés dans
+ *   le terminal ;
  * - PUBLIC_URL : adresse du site utilisée dans les liens des e-mails.
  */
 
@@ -39,22 +41,12 @@ const globals = globalThis as typeof globalThis & { [STATE]?: WorkerState };
 
 function state(): WorkerState {
   if (!globals[STATE]) {
-    const url = process.env.SUPABASE_URL;
-    const key = process.env.SUPABASE_SECRET_KEY;
-    if (!url || !key)
+    const admin = adminClient();
+    if (!admin)
       console.warn(
         "[notifications] SUPABASE_SECRET_KEY absente : les e-mails de notification sont désactivés.",
       );
-    globals[STATE] = {
-      admin:
-        url && key
-          ? createClient(url, key, {
-              auth: { persistSession: false, autoRefreshToken: false },
-            })
-          : null,
-      started: false,
-      running: false,
-    };
+    globals[STATE] = { admin, started: false, running: false };
   }
   return globals[STATE];
 }
@@ -64,7 +56,11 @@ export function startNotificationWorker() {
   const current = state();
   if (current.started || !current.admin) return;
   current.started = true;
-  setInterval(() => void runNotifications(), INTERVAL_MS).unref?.();
+  // Les tâches de conservation des données se limitent d'elles-mêmes à un passage toutes les 6 heures.
+  setInterval(
+    () => void runNotifications().then(() => runMaintenance()),
+    INTERVAL_MS,
+  ).unref?.();
   setTimeout(() => void runNotifications(), 5_000).unref?.();
 }
 
@@ -85,40 +81,6 @@ export async function runNotifications(): Promise<RunResult> {
   } finally {
     current.running = false;
   }
-}
-
-let transporter: Transporter | null | undefined;
-
-/** Connexion SMTP (Gmail par défaut). null : pas d'identifiants, les e-mails sont affichés dans le terminal. */
-async function getTransporter(): Promise<Transporter | null> {
-  if (transporter !== undefined) return transporter;
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS;
-  if (!user || !pass) {
-    console.warn(
-      "[notifications] SMTP_USER / SMTP_PASS absents de apps/web/.env : les e-mails sont affichés ici au lieu d'être envoyés.",
-    );
-    transporter = null;
-    return null;
-  }
-  try {
-    const nodemailer = await import("nodemailer");
-    const port = Number(process.env.SMTP_PORT ?? 587);
-    transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST ?? "smtp.gmail.com",
-      port,
-      secure: port === 465,
-      requireTLS: port !== 465,
-      auth: { user, pass },
-    });
-  } catch (error) {
-    console.error(
-      "[notifications] Module nodemailer introuvable (lancez « pnpm install ») :",
-      error,
-    );
-    transporter = null;
-  }
-  return transporter;
 }
 
 async function tick(admin: SupabaseClient): Promise<RunResult> {
@@ -150,14 +112,7 @@ async function deliver(
   admin: SupabaseClient,
   plan: NotificationPlan,
 ): Promise<number> {
-  const smtp = await getTransporter();
-  const baseUrl =
-    process.env.PUBLIC_URL ?? process.env.APP_ORIGIN ?? "http://localhost:5173";
-  const from =
-    process.env.MAIL_FROM ??
-    (process.env.SMTP_USER
-      ? `Ensemble <${process.env.SMTP_USER}>`
-      : "Ensemble <notifications@localhost>");
+  const baseUrl = siteUrl();
   const sent: number[] = [];
   const failed: number[] = [];
   let emailsSent = 0;
@@ -165,24 +120,17 @@ async function deliver(
   for (const email of plan.emails) {
     const rendered = renderNotificationEmail(email, baseUrl);
     try {
-      if (smtp) {
-        await smtp.sendMail({
-          from,
-          to: email.to,
-          subject: rendered.subject,
-          text: rendered.text,
-          html: rendered.html,
-          // Désabonnement en un clic depuis la messagerie (Gmail, Outlook…).
-          headers: {
-            "List-Unsubscribe": `<${rendered.unsubscribeUrl}>`,
-            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-          },
-        });
-      } else {
-        console.info(
-          `[notifications] (non envoyé) À ${email.to} : ${rendered.subject}\n${rendered.text}\n`,
-        );
-      }
+      await sendEmail({
+        to: email.to,
+        subject: rendered.subject,
+        text: rendered.text,
+        html: rendered.html,
+        // Désabonnement en un clic depuis la messagerie (Gmail, Outlook…).
+        headers: {
+          "List-Unsubscribe": `<${rendered.unsubscribeUrl}>`,
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
+      });
       sent.push(...email.ids);
       emailsSent += 1;
     } catch (error) {

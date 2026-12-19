@@ -58,7 +58,12 @@ export async function loader({ request }: Route.LoaderArgs) {
   return data(null, { headers });
 }
 
-/** Limite par heure ; la variable n'est prise en compte que hors production. */
+/**
+ * Limite d'inscriptions par heure. SIGNUP_RATE_LIMIT=off la coupe complètement (phase de test, y compris
+ * sur le site en ligne) ; hors production, SIGNUP_LIMIT_PER_EMAIL et SIGNUP_LIMIT_PER_IP l'assouplissent.
+ */
+const signupLimitDisabled = () => process.env.SIGNUP_RATE_LIMIT === "off";
+
 function signupLimit(name: string, strict: number): number {
   if (process.env.NODE_ENV === "production") return strict;
   const value = Number(process.env[name]);
@@ -107,6 +112,7 @@ export async function action({ request }: Route.ActionArgs) {
   // Valeurs strictes par défaut ; seuls les environnements de test peuvent les assouplir.
   const ip = clientIp(request);
   if (
+    !signupLimitDisabled() &&
     !withinLimits([
       [
         `signup:email:${input.email}`,

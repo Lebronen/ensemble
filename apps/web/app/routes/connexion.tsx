@@ -59,10 +59,12 @@ export async function action({ request }: Route.ActionArgs) {
     const formError =
       error.code === "email_not_confirmed"
         ? "Confirmez d'abord votre adresse avec le lien reçu par e-mail."
-        : error.status === 429
-          ? "Trop de tentatives. Réessayez dans quelques minutes."
-          : // Message identique que l'adresse existe ou non.
-            "Adresse e-mail ou mot de passe incorrect.";
+        : error.code === "user_banned"
+          ? "Votre compte est suspendu par l'équipe de modération. Le motif vous a été envoyé par e-mail."
+          : error.status === 429
+            ? "Trop de tentatives. Réessayez dans quelques minutes."
+            : // Message identique que l'adresse existe ou non.
+              "Adresse e-mail ou mot de passe incorrect.";
     return data<FormResult<Values>>({ formError, values }, { status: 400 });
   }
 

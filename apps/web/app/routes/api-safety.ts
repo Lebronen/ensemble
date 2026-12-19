@@ -1,7 +1,8 @@
-import { reportSchema } from "@app/shared";
+import { REPORT_REASONS, reportSchema } from "@app/shared";
 import { data } from "react-router";
 import { z } from "zod";
 import { text } from "~/lib/forms";
+import { alertModerators } from "~/lib/moderation.server";
 import { HOUR, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { getUser } from "~/lib/supabase.server";
@@ -68,6 +69,10 @@ export async function action({ request }: Route.ActionArgs) {
       console.error("Signalement impossible :", error.code, error.message);
       return fail("Le signalement n'a pas pu être envoyé. Réessayez.", 500);
     }
+    // L'équipe est prévenue sans faire attendre la personne qui signale.
+    void alertModerators(
+      `Un membre a signalé ${messageId ? "un message" : "un profil"} (motif : ${REPORT_REASONS.find((r) => r.id === reason)?.label ?? reason}).`,
+    );
     if (alsoBlock) {
       const { error: blockError } = await supabase.rpc("block_user", {
         p_other: other,

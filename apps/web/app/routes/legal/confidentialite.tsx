@@ -7,7 +7,7 @@ export const meta = () => [{ title: "Politique de confidentialité" }];
 export default function Privacy() {
   const contact = LEGAL.privacyEmail;
   return (
-    <LegalPage title="Politique de confidentialité" updated="11 décembre 2026">
+    <LegalPage title="Politique de confidentialité" updated="18 décembre 2026">
       <p>
         Cette page explique quelles données {LEGAL.siteName} collecte, pourquoi,
         combien de temps elles sont gardées et comment exercer vos droits,
@@ -43,7 +43,14 @@ export default function Privacy() {
           <strong>Activité :</strong> annonces publiées (avec leurs photos et
           leur prix éventuel), réponses envoyées et reçues, groupes dont vous
           êtes membre, messages échangés, personnes bloquées, signalements
-          envoyés, choix de notifications par e-mail.
+          envoyés, choix de notifications par e-mail, date de votre dernière
+          visite connectée (une fois par jour au plus, pour appliquer la
+          suppression des comptes inactifs).
+        </li>
+        <li>
+          <strong>Modération :</strong> si un de vos contenus est signalé, le
+          signalement (motif, précisions, auteur), les décisions prises et leurs
+          notes, et le cas échéant la durée et le motif d'une suspension.
         </li>
         <li>
           <strong>Données techniques :</strong> cookies de session (voir la
@@ -106,6 +113,13 @@ export default function Privacy() {
           signalé.
         </li>
         <li>
+          <strong>L'équipe de modération</strong>, quand vous êtes visé par un
+          signalement, voit le contenu signalé, votre prénom, votre adresse
+          e-mail (pour vous avertir ou vous informer d'une mesure) et le nombre
+          de signalements vous visant. L'auteur d'un signalement n'est jamais
+          communiqué à la personne signalée.
+        </li>
+        <li>
           <strong>Nos sous-traitants</strong>, liés par contrat et uniquement
           pour faire fonctionner le service :
           <ul>
@@ -140,13 +154,16 @@ export default function Privacy() {
           supprimez votre compte.
         </li>
         <li>
-          <strong>Comptes inactifs :</strong> supprimés après 2 ans sans
-          connexion, après un e-mail d'avertissement un mois avant.
+          <strong>Comptes inactifs :</strong> supprimés, avec leurs fichiers,
+          après 2 ans sans aucune visite connectée, après un e-mail
+          d'avertissement un mois avant. Il suffit de se connecter pour
+          conserver son compte. Un compte dont l'adresse e-mail n'a jamais été
+          confirmée est supprimé 30 jours après l'inscription.
         </li>
         <li>
-          <strong>Signalements :</strong> 1 an après leur traitement. Un
-          signalement visant un compte supprimé est conservé sans lien avec ce
-          compte.
+          <strong>Signalements :</strong> supprimés automatiquement 1 an après
+          leur traitement (classement ou sans suite). Un signalement visant un
+          compte supprimé est conservé sans lien avec ce compte.
         </li>
         <li>
           <strong>Journaux techniques et données de connexion :</strong> 1 an au

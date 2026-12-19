@@ -1,8 +1,9 @@
 import { TERMS_VERSION } from "@app/shared";
-import { LogOut, MessageCircle, User } from "lucide-react";
+import { LogOut, MessageCircle, ShieldAlert, User } from "lucide-react";
 import { data, Form, NavLink, Outlet, redirect } from "react-router";
 import { CommandPalette } from "~/components/command-palette";
 import { LegalLinks } from "~/components/legal";
+import { isModerator } from "~/lib/moderation.server";
 import { accountItems, navItems } from "~/lib/navigation";
 import { getUser } from "~/lib/supabase.server";
 import { cn } from "~/lib/utils";
@@ -12,24 +13,45 @@ export async function loader({ request }: Route.LoaderArgs) {
   const { user, supabase, headers } = await getUser(request);
   if (!user) return data({ account: null }, { headers });
 
-  const [{ data: profile }, { count: unread }, { data: consent }] =
-    await Promise.all([
-      supabase
-        .from("profiles")
-        .select("first_name")
-        .eq("id", user.id)
-        .maybeSingle<{ first_name: string }>(),
-      supabase
-        .from("messages")
-        .select("id", { count: "exact", head: true })
-        .eq("recipient_id", user.id)
-        .is("read_at", null),
-      supabase
-        .from("private_profiles")
-        .select("terms_version")
-        .eq("id", user.id)
-        .maybeSingle<{ terms_version: string | null }>(),
-    ]);
+  const [
+    { data: profile },
+    { count: unread },
+    { data: consent },
+    { data: suspension },
+  ] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("first_name")
+      .eq("id", user.id)
+      .maybeSingle<{ first_name: string }>(),
+    supabase
+      .from("messages")
+      .select("id", { count: "exact", head: true })
+      .eq("recipient_id", user.id)
+      .is("read_at", null),
+    supabase
+      .from("private_profiles")
+      .select("terms_version")
+      .eq("id", user.id)
+      .maybeSingle<{ terms_version: string | null }>(),
+    // Lu à part : si la colonne n'existe pas encore (migration pas appliquée), le reste fonctionne.
+    supabase
+      .from("private_profiles")
+      .select("suspended_until")
+      .eq("id", user.id)
+      .maybeSingle<{ suspended_until: string | null }>(),
+    // Date de dernière activité (au plus une écriture par jour), pour les comptes inactifs.
+    supabase.rpc("touch_last_seen"),
+  ]);
+
+  // Compte suspendu : la session est fermée et la personne voit pourquoi.
+  const until = suspension?.suspended_until;
+  if (until && new Date(until).getTime() > Date.now()) {
+    await supabase.auth.signOut({ scope: "local" });
+    throw redirect(`/compte-suspendu?jusqu=${encodeURIComponent(until)}`, {
+      headers,
+    });
+  }
 
   // Conditions pas encore acceptées dans leur version actuelle : on les présente avant tout le reste.
   const { pathname, search } = new URL(request.url);
@@ -49,6 +71,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       account: {
         firstName: profile?.first_name ?? "Mon compte",
         unread: unread ?? 0,
+        moderator: isModerator(user),
       },
     },
     { headers },
@@ -64,6 +87,7 @@ const TERMS_EXEMPT_PATHS = new Set([
   "/supprimer-mon-compte",
   "/deconnexion",
   "/notifications/desabonner",
+  "/compte-suspendu",
 ]);
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -120,6 +144,16 @@ export default function Layout({ loaderData }: Route.ComponentProps) {
                   </span>
                   <span className="hidden md:inline">Messages</span>
                 </NavLink>
+                {account.moderator && (
+                  <NavLink
+                    to="/moderation"
+                    aria-label="Modération"
+                    className={linkClass}
+                  >
+                    <ShieldAlert size={18} className="shrink-0" />
+                    <span className="hidden md:inline">Modération</span>
+                  </NavLink>
+                )}
                 <NavLink
                   to="/mon-profil"
                   aria-label="Mon profil"
@@ -173,7 +207,10 @@ export default function Layout({ loaderData }: Route.ComponentProps) {
         </main>
       </div>
       <CommandPalette
-        items={[...navItems, ...accountItems(account !== null)]}
+        items={[
+          ...navItems,
+          ...accountItems(account !== null, account?.moderator ?? false),
+        ]}
       />
     </div>
   );

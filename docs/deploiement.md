@@ -81,6 +81,7 @@ Ces réglages sont dans `supabase/config.toml` pour la base locale ; en ligne, o
    | `SUPABASE_PUBLISHABLE_KEY` | la Publishable key                  |
    | `SUPABASE_SECRET_KEY`      | la Secret key                       |
    | `SMTP_USER`, `SMTP_PASS`   | les identifiants Gmail              |
+   | `MODERATEURS`              | vos adresses de modération          |
 
    `CRON_SECRET` est généré automatiquement.
 4. Lancez le déploiement (quelques minutes). Vérifiez ensuite `https://ensemble.onrender.com/api/sante`, qui doit afficher `ok`.
@@ -93,9 +94,9 @@ Ces réglages sont dans `supabase/config.toml` pour la base locale ; en ligne, o
    - URL : `https://ensemble.onrender.com/api/cron/notifications`
    - Execution schedule : toutes les **5 minutes**
    - Onglet **Advanced** > Headers : ajoutez `Authorization` avec la valeur `Bearer <CRON_SECRET>` (le mot « Bearer », une espace, puis le secret).
-3. Lancez un essai (« Test run ») : la réponse doit être `{"ok":true,"sent":0}`.
+3. Lancez un essai (« Test run ») : la réponse doit commencer par `{"ok":true,"sent":0`.
 
-Pourquoi toutes les 5 minutes : sans visite pendant 15 minutes, Render endort le site gratuit (une minute de réveil ensuite) ; sans activité pendant 7 jours, Supabase met la base en pause. La tâche évite les deux, et envoie les e-mails en attente. Un seul service allumé en permanence tient dans les 750 heures gratuites par mois de Render.
+Pourquoi toutes les 5 minutes : sans visite pendant 15 minutes, Render endort le site gratuit (une minute de réveil ensuite) ; sans activité pendant 7 jours, Supabase met la base en pause. La tâche évite les deux, envoie les e-mails en attente et lance la maintenance (comptes inactifs, signalements anciens) au plus toutes les 6 heures. Un seul service allumé en permanence tient dans les 750 heures gratuites par mois de Render.
 
 ## 5. Vérifier
 
