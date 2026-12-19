@@ -19,30 +19,30 @@ export async function loader({ request }: Route.LoaderArgs) {
     { data: consent },
     { data: suspension },
   ] = await Promise.all([
-      supabase
-        .from("profiles")
-        .select("first_name")
-        .eq("id", user.id)
-        .maybeSingle<{ first_name: string }>(),
-      supabase
-        .from("messages")
-        .select("id", { count: "exact", head: true })
-        .eq("recipient_id", user.id)
-        .is("read_at", null),
-      supabase
-        .from("private_profiles")
-        .select("terms_version")
-        .eq("id", user.id)
-        .maybeSingle<{ terms_version: string | null }>(),
-      // Lu à part : si la colonne n'existe pas encore (migration pas appliquée), le reste fonctionne.
-      supabase
-        .from("private_profiles")
-        .select("suspended_until")
-        .eq("id", user.id)
-        .maybeSingle<{ suspended_until: string | null }>(),
-      // Date de dernière activité (au plus une écriture par jour), pour les comptes inactifs.
-      supabase.rpc("touch_last_seen"),
-    ]);
+    supabase
+      .from("profiles")
+      .select("first_name")
+      .eq("id", user.id)
+      .maybeSingle<{ first_name: string }>(),
+    supabase
+      .from("messages")
+      .select("id", { count: "exact", head: true })
+      .eq("recipient_id", user.id)
+      .is("read_at", null),
+    supabase
+      .from("private_profiles")
+      .select("terms_version")
+      .eq("id", user.id)
+      .maybeSingle<{ terms_version: string | null }>(),
+    // Lu à part : si la colonne n'existe pas encore (migration pas appliquée), le reste fonctionne.
+    supabase
+      .from("private_profiles")
+      .select("suspended_until")
+      .eq("id", user.id)
+      .maybeSingle<{ suspended_until: string | null }>(),
+    // Date de dernière activité (au plus une écriture par jour), pour les comptes inactifs.
+    supabase.rpc("touch_last_seen"),
+  ]);
 
   // Compte suspendu : la session est fermée et la personne voit pourquoi.
   const until = suspension?.suspended_until;

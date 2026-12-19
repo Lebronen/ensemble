@@ -51,9 +51,7 @@ type AdRow = {
   city_code: string | null;
 };
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Modifier l'annonce" },
-];
+export const meta: Route.MetaFunction = () => [{ title: "Modifier l'annonce" }];
 
 /**
  * Annonce gérée par le membre connecté (la base ne renvoie que ses annonces et celles des groupes
@@ -171,14 +169,20 @@ export async function action({ request, params }: Route.ActionArgs) {
     .eq("id", ad.id);
   if (error) {
     return data<FormResult<Values>>(
-      { formError: rpcError(error, "La modification a échoué. Réessayez."), values },
+      {
+        formError: rpcError(error, "La modification a échoué. Réessayez."),
+        values,
+      },
       { status: 400, headers },
     );
   }
   return redirect(`/annonces/${ad.id}?info=modifiee`, { headers });
 }
 
-export default function EditAd({ loaderData, actionData }: Route.ComponentProps) {
+export default function EditAd({
+  loaderData,
+  actionData,
+}: Route.ComponentProps) {
   const { id } = loaderData;
   const values: Partial<Values> = actionData?.values ?? loaderData.values;
   const errors = actionData?.errors ?? {};
@@ -195,7 +199,11 @@ export default function EditAd({ loaderData, actionData }: Route.ComponentProps)
       </Link>
       {actionData?.formError && <Alert>{actionData.formError}</Alert>}
       <Form method="post" className="space-y-6" noValidate>
-        <AdFields values={values} defaultGenres={values.genres ?? []} errors={errors} />
+        <AdFields
+          values={values}
+          defaultGenres={values.genres ?? []}
+          errors={errors}
+        />
         <TextField
           label="Titre"
           name="title"

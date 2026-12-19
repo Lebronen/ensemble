@@ -9,21 +9,27 @@ import { ArrowLeft, Ban, Check, Mail, Trash2, Undo2, X } from "lucide-react";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { z } from "zod";
 import { Alert, TextAreaField } from "~/components/form";
-import { buttonClass, PageHeader, Pill, Section, Select } from "~/components/page";
+import {
+  buttonClass,
+  PageHeader,
+  Pill,
+  Section,
+  Select,
+} from "~/components/page";
 import { formatDay } from "~/lib/dates";
 import { text } from "~/lib/forms";
 import { sendEmail, simpleEmail, siteUrl } from "~/lib/mail.server";
 import { deleteAdFiles } from "~/lib/media.server";
-import {
-  appendModeratorNote,
-  moderationReports,
-} from "~/lib/moderation-reports.server";
 import {
   PERMANENT_UNTIL,
   REPORT_STATUS_LABELS,
   requireModerator,
   SUSPENSION_OPTIONS,
 } from "~/lib/moderation.server";
+import {
+  appendModeratorNote,
+  moderationReports,
+} from "~/lib/moderation-reports.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import type { Route } from "./+types/moderation-signalement";
 
@@ -76,7 +82,12 @@ export async function action({ request, params }: Route.ActionArgs) {
           400,
         );
       if (parsed.data.note)
-        await appendModeratorNote(admin, report.id, moderator, parsed.data.note);
+        await appendModeratorNote(
+          admin,
+          report.id,
+          moderator,
+          parsed.data.note,
+        );
       const { error } = await admin
         .from("reports")
         .update({
@@ -95,14 +106,27 @@ export async function action({ request, params }: Route.ActionArgs) {
           .delete()
           .eq("id", report.message_id);
         if (error) return reply({ ok: false, message: error.message }, 500);
-        await appendModeratorNote(admin, report.id, moderator, "Message supprimé.");
+        await appendModeratorNote(
+          admin,
+          report.id,
+          moderator,
+          "Message supprimé.",
+        );
         return reply({ ok: true, message: "Le message est supprimé." });
       }
       if (report.ad_id && report.ad_exists) {
         await deleteAdFiles(admin, [report.ad_id]);
-        const { error } = await admin.from("ads").delete().eq("id", report.ad_id);
+        const { error } = await admin
+          .from("ads")
+          .delete()
+          .eq("id", report.ad_id);
         if (error) return reply({ ok: false, message: error.message }, 500);
-        await appendModeratorNote(admin, report.id, moderator, "Annonce supprimée.");
+        await appendModeratorNote(
+          admin,
+          report.id,
+          moderator,
+          "Annonce supprimée.",
+        );
         return reply({ ok: true, message: "L'annonce est supprimée." });
       }
       return reply({ ok: false, message: "Aucun contenu à supprimer." }, 400);
@@ -129,12 +153,18 @@ export async function action({ request, params }: Route.ActionArgs) {
               parsed.data.message,
               "En cas de nouveau manquement aux conditions d'utilisation, votre compte pourra être suspendu.",
             ],
-            action: { label: "Relire les conditions", url: `${siteUrl()}/conditions` },
+            action: {
+              label: "Relire les conditions",
+              url: `${siteUrl()}/conditions`,
+            },
           }),
         );
       } catch (error) {
         console.error("[modération] Avertissement non envoyé :", error);
-        return reply({ ok: false, message: "L'e-mail n'a pas pu être envoyé." }, 500);
+        return reply(
+          { ok: false, message: "L'e-mail n'a pas pu être envoyé." },
+          500,
+        );
       }
       await appendModeratorNote(
         admin,
@@ -166,7 +196,10 @@ export async function action({ request, params }: Route.ActionArgs) {
           : new Date(Date.now() + days * 86_400_000).toISOString();
       const { error } = await admin
         .from("private_profiles")
-        .update({ suspended_until: until, suspension_reason: parsed.data.reason })
+        .update({
+          suspended_until: until,
+          suspension_reason: parsed.data.reason,
+        })
         .eq("id", report.reported_id);
       if (error) return reply({ ok: false, message: error.message }, 500);
       // Bloque aussi la connexion auprès de Supabase (environ 100 ans pour une suspension définitive).
@@ -195,7 +228,10 @@ export async function action({ request, params }: Route.ActionArgs) {
           }),
         );
       } catch (mailError) {
-        console.error("[modération] E-mail de suspension non envoyé :", mailError);
+        console.error(
+          "[modération] E-mail de suspension non envoyé :",
+          mailError,
+        );
       }
       await appendModeratorNote(
         admin,
@@ -216,7 +252,12 @@ export async function action({ request, params }: Route.ActionArgs) {
       await admin.auth.admin.updateUserById(report.reported_id, {
         ban_duration: "none",
       });
-      await appendModeratorNote(admin, report.id, moderator, "Suspension levée.");
+      await appendModeratorNote(
+        admin,
+        report.id,
+        moderator,
+        "Suspension levée.",
+      );
       return reply({ ok: true, message: "La suspension est levée." });
     }
     default:
@@ -224,7 +265,10 @@ export async function action({ request, params }: Route.ActionArgs) {
   }
 }
 
-export default function ReportPage({ loaderData, actionData }: Route.ComponentProps) {
+export default function ReportPage({
+  loaderData,
+  actionData,
+}: Route.ComponentProps) {
   const { report } = loaderData;
   const busy = useNavigation().state === "submitting";
   const errorsFor = (intent: Intent) =>
@@ -279,7 +323,8 @@ export default function ReportPage({ loaderData, actionData }: Route.ComponentPr
             {suspended && (
               <span className="ml-2">
                 <Pill tone="accent">
-                  Suspendu jusqu'au {formatDay(report.reported_suspended_until ?? "")}
+                  Suspendu jusqu'au{" "}
+                  {formatDay(report.reported_suspended_until ?? "")}
                 </Pill>
               </span>
             )}
@@ -362,7 +407,11 @@ export default function ReportPage({ loaderData, actionData }: Route.ComponentPr
               errors={errorsFor("warn").message}
               placeholder="Ce qui pose problème et ce qui est attendu."
             />
-            <button type="submit" disabled={busy} className={buttonClass.secondary}>
+            <button
+              type="submit"
+              disabled={busy}
+              className={buttonClass.secondary}
+            >
               <Mail size={16} /> Envoyer l'avertissement
             </button>
           </Form>
@@ -376,7 +425,12 @@ export default function ReportPage({ loaderData, actionData }: Route.ComponentPr
         >
           {suspended ? (
             <Form method="post">
-              <button name="intent" value="lift" disabled={busy} className={buttonClass.secondary}>
+              <button
+                name="intent"
+                value="lift"
+                disabled={busy}
+                className={buttonClass.secondary}
+              >
                 <Undo2 size={16} /> Lever la suspension
               </button>
             </Form>
@@ -396,7 +450,11 @@ export default function ReportPage({ loaderData, actionData }: Route.ComponentPr
                 maxLength={1000}
                 errors={errorsFor("suspend").reason}
               />
-              <button type="submit" disabled={busy} className={buttonClass.danger}>
+              <button
+                type="submit"
+                disabled={busy}
+                className={buttonClass.danger}
+              >
                 <Ban size={16} /> Suspendre
               </button>
             </Form>
@@ -415,10 +473,20 @@ export default function ReportPage({ loaderData, actionData }: Route.ComponentPr
               errors={errorsFor("decide").note}
             />
             <div className="flex flex-wrap gap-2">
-              <button name="status" value="traite" disabled={busy} className={buttonClass.primary}>
+              <button
+                name="status"
+                value="traite"
+                disabled={busy}
+                className={buttonClass.primary}
+              >
                 <Check size={16} /> Traité
               </button>
-              <button name="status" value="rejete" disabled={busy} className={buttonClass.secondary}>
+              <button
+                name="status"
+                value="rejete"
+                disabled={busy}
+                className={buttonClass.secondary}
+              >
                 <X size={16} /> Sans suite
               </button>
             </div>

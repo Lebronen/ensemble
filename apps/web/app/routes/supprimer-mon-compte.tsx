@@ -1,7 +1,7 @@
 import { data, Form, Link, redirect } from "react-router";
 import { Alert, AuthShell } from "~/components/form";
-import { text } from "~/lib/forms";
 import { deleteAccountFiles } from "~/lib/account-files.server";
+import { text } from "~/lib/forms";
 import { HOUR, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";

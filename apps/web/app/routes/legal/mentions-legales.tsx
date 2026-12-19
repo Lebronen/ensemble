@@ -53,10 +53,10 @@ export default function LegalNotice() {
 
       <h2>Signaler un contenu illicite</h2>
       <p>
-        Chaque profil, chaque message et chaque annonce peut être signalé directement depuis le
-        site. Vous pouvez aussi écrire à <V>{p.email}</V> en précisant le
-        contenu concerné, son emplacement et les raisons pour lesquelles il vous
-        semble illicite.
+        Chaque profil, chaque message et chaque annonce peut être signalé
+        directement depuis le site. Vous pouvez aussi écrire à <V>{p.email}</V>{" "}
+        en précisant le contenu concerné, son emplacement et les raisons pour
+        lesquelles il vous semble illicite.
       </p>
 
       <h2>Propriété intellectuelle</h2>

@@ -62,9 +62,9 @@ export async function action({ request }: Route.ActionArgs) {
         : error.code === "user_banned"
           ? "Votre compte est suspendu par l'équipe de modération. Le motif vous a été envoyé par e-mail."
           : error.status === 429
-          ? "Trop de tentatives. Réessayez dans quelques minutes."
-          : // Message identique que l'adresse existe ou non.
-            "Adresse e-mail ou mot de passe incorrect.";
+            ? "Trop de tentatives. Réessayez dans quelques minutes."
+            : // Message identique que l'adresse existe ou non.
+              "Adresse e-mail ou mot de passe incorrect.";
     return data<FormResult<Values>>({ formError, values }, { status: 400 });
   }
 

@@ -65,9 +65,8 @@ export default function Terms() {
         et les annonces de la personne sont masqués et ses conversations sont
         fermées ; tout réapparaît à la fin d'une suspension temporaire. La
         personne est informée par e-mail de la mesure et de son motif, et peut
-        la contester en écrivant à l'adresse indiquée dans les mentions
-        légales. L'éditeur n'a pas d'obligation générale de surveiller les
-        contenus.
+        la contester en écrivant à l'adresse indiquée dans les mentions légales.
+        L'éditeur n'a pas d'obligation générale de surveiller les contenus.
       </p>
 
       <h2>5. Rencontres</h2>

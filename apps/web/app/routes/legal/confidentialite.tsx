@@ -49,8 +49,8 @@ export default function Privacy() {
         </li>
         <li>
           <strong>Modération :</strong> si un de vos contenus est signalé, le
-          signalement (motif, précisions, auteur), les décisions prises et
-          leurs notes, et le cas échéant la durée et le motif d'une suspension.
+          signalement (motif, précisions, auteur), les décisions prises et leurs
+          notes, et le cas échéant la durée et le motif d'une suspension.
         </li>
         <li>
           <strong>Données techniques :</strong> cookies de session (voir la
@@ -161,10 +161,9 @@ export default function Privacy() {
           confirmée est supprimé 30 jours après l'inscription.
         </li>
         <li>
-          <strong>Signalements :</strong> supprimés automatiquement 1 an
-          après leur traitement (classement ou sans suite). Un
-          signalement visant un compte supprimé est conservé sans lien avec ce
-          compte.
+          <strong>Signalements :</strong> supprimés automatiquement 1 an après
+          leur traitement (classement ou sans suite). Un signalement visant un
+          compte supprimé est conservé sans lien avec ce compte.
         </li>
         <li>
           <strong>Journaux techniques et données de connexion :</strong> 1 an au

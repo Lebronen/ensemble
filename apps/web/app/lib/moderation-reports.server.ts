@@ -54,5 +54,8 @@ export async function appendModeratorNote(
     .filter(Boolean)
     .join("\n")
     .slice(-2000);
-  await admin.from("reports").update({ moderator_note: note }).eq("id", reportId);
+  await admin
+    .from("reports")
+    .update({ moderator_note: note })
+    .eq("id", reportId);
 }

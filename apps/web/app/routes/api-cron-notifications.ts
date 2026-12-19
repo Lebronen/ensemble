@@ -33,8 +33,11 @@ export async function loader({ request }: Route.LoaderArgs) {
     return Response.json({ ok: false }, { status: 401 });
   const result = await runNotifications();
   const maintenance = await runMaintenance();
-  return Response.json({ ...result, maintenance }, {
-    status: result.ok || result.skipped === "busy" ? 200 : 500,
-    headers: { "Cache-Control": "no-store" },
-  });
+  return Response.json(
+    { ...result, maintenance },
+    {
+      status: result.ok || result.skipped === "busy" ? 200 : 500,
+      headers: { "Cache-Control": "no-store" },
+    },
+  );
 }

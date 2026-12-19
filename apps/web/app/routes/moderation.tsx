@@ -2,11 +2,11 @@ import { REPORT_REASONS } from "@app/shared";
 import { data, Link, useSearchParams } from "react-router";
 import { EmptyState, PageHeader, Pill } from "~/components/page";
 import { shortDate } from "~/lib/dates";
-import { moderationReports } from "~/lib/moderation-reports.server";
 import {
   REPORT_STATUS_LABELS,
   requireModerator,
 } from "~/lib/moderation.server";
+import { moderationReports } from "~/lib/moderation-reports.server";
 import { cn } from "~/lib/utils";
 import type { Route } from "./+types/moderation";
 
@@ -84,7 +84,11 @@ export default function Moderation({ loaderData }: Route.ComponentProps) {
                         r.reason}
                     </p>
                     <p className="truncate text-sm text-muted">
-                      {r.ad_id ? `Annonce « ${r.ad_title ?? ""} »` : r.message_id ? "Message" : "Profil"}
+                      {r.ad_id
+                        ? `Annonce « ${r.ad_title ?? ""} »`
+                        : r.message_id
+                          ? "Message"
+                          : "Profil"}
                       {" · "}visant {r.reported_name ?? "un compte supprimé"}
                       {r.reports_against > 1
                         ? ` (${r.reports_against} signalements)`

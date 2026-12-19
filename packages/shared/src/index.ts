@@ -722,6 +722,9 @@ export const suspensionSchema = z.object({
   reason: z
     .string()
     .trim()
-    .min(10, "Indiquez le motif (10 caractères au moins), il sera envoyé à la personne.")
+    .min(
+      10,
+      "Indiquez le motif (10 caractères au moins), il sera envoyé à la personne.",
+    )
     .max(1000, "1000 caractères maximum."),
 });

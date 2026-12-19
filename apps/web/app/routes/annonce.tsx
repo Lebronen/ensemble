@@ -6,10 +6,10 @@ import {
   adReportSchema,
   adResponseSchema,
   CONDITIONS,
-  REPORT_REASONS,
   formatPrice,
   labelOf,
   optionLabel,
+  REPORT_REASONS,
 } from "@app/shared";
 import { formatDistance, rankResponders } from "@app/shared/matching";
 import {
@@ -17,9 +17,9 @@ import {
   Check,
   Flag,
   Lock,
-  Pencil,
   MapPin,
   MessageCircle,
+  Pencil,
   RotateCcw,
   Send,
   Trash2,
@@ -521,7 +521,10 @@ function Manage({
   return (
     <>
       <div className="mt-8 flex flex-wrap gap-2">
-        <Link to={`/annonces/${ad.id}/modifier`} className={buttonClass.secondary}>
+        <Link
+          to={`/annonces/${ad.id}/modifier`}
+          className={buttonClass.secondary}
+        >
           <Pencil size={16} /> Modifier
         </Link>
         <Form method="post">

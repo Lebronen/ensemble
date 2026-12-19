@@ -6,8 +6,8 @@ import {
 } from "@app/shared/notifications";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { adminClient } from "./admin.server";
-import { runMaintenance } from "./maintenance.server";
 import { sendEmail, siteUrl } from "./mail.server";
+import { runMaintenance } from "./maintenance.server";
 
 /**
  * Envoi des notifications par e-mail.
