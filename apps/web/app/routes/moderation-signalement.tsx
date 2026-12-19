@@ -381,6 +381,7 @@ export default function ReportPage({
             }}
           >
             <button
+              type="submit"
               name="intent"
               value="delete-content"
               disabled={busy}
@@ -426,6 +427,7 @@ export default function ReportPage({
           {suspended ? (
             <Form method="post">
               <button
+                type="submit"
                 name="intent"
                 value="lift"
                 disabled={busy}
@@ -474,6 +476,7 @@ export default function ReportPage({
             />
             <div className="flex flex-wrap gap-2">
               <button
+                type="submit"
                 name="status"
                 value="traite"
                 disabled={busy}
@@ -482,6 +485,7 @@ export default function ReportPage({
                 <Check size={16} /> Traité
               </button>
               <button
+                type="submit"
                 name="status"
                 value="rejete"
                 disabled={busy}

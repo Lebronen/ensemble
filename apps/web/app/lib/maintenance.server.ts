@@ -28,7 +28,8 @@ export type MaintenanceResult = {
 export async function runMaintenance(
   force = false,
 ): Promise<MaintenanceResult> {
-  const state = (globals[STATE] ??= { lastRun: 0, running: false });
+  if (!globals[STATE]) globals[STATE] = { lastRun: 0, running: false };
+  const state = globals[STATE];
   const empty = { warned: 0, deleted: 0, reportsPurged: 0 };
   const admin = adminClient();
   if (!admin) return { ...empty, skipped: "disabled" };
