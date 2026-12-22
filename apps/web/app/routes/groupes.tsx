@@ -39,6 +39,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   const { supabase, user, headers } = await requireUser(request);
   const url = new URL(request.url);
   const genre = url.searchParams.get("style") ?? "";
+  // Heure prise avant les lectures : ce qui arrive pendant le chargement restera nouveau.
+  const visitedAt = new Date().toISOString();
   const [mine, { data: events, error: eventsError }] = await Promise.all([
     myBands(supabase, user.id),
     supabase.rpc("my_band_events", { p_limit: 10 }),
@@ -47,7 +49,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!eventsError) {
     const { error } = await supabase
       .from("private_profiles")
-      .update({ bands_seen_at: new Date().toISOString() })
+      .update({ bands_seen_at: visitedAt })
       .eq("id", user.id);
     if (error)
       console.error(

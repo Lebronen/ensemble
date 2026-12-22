@@ -34,9 +34,23 @@ declare
   v_name text;
 begin
   if tg_op = 'UPDATE' then
-    if new.profile_id is null or new.status <> 'active' or new.role = old.role
-       or new.profile_id = v_actor then
+    if new.profile_id is null or new.status <> 'active' or new.role = old.role then
       return new;
+    end if;
+    -- Un changement de rôle pas encore envoyé est remplacé par le plus récent.
+    update public.notifications set cancelled_at = now()
+    where recipient_id = new.profile_id and kind in ('band_admin', 'band_unadmin') and ref_id = new.band_id
+      and sent_at is null and cancelled_at is null;
+    if new.profile_id = v_actor then
+      return new;
+    end if;
+    -- Dernier administrateur parti : la promotion automatique a lieu dans sa session, mais il n'en est
+    -- pas l'auteur. Seul un administrateur actif du groupe peut l'être.
+    if not exists (
+      select 1 from public.band_members
+      where band_id = new.band_id and profile_id = v_actor and role = 'admin' and status = 'active'
+    ) then
+      v_actor := null;
     end if;
     select name into v_name from public.bands where id = new.band_id;
     insert into public.notifications (recipient_id, kind, actor_id, ref_id, ref_label)
@@ -222,8 +236,10 @@ as $$
          select 1 from public.band_members bm
          where bm.band_id = a.band_id and bm.profile_id = me.id and bm.role = 'admin' and bm.status = 'active')))
        and not public.blocked_between(me.id, r.responder_id))
-    + (select count(*)::integer from public.ad_responses r, me
-       where r.responder_id = me.id and r.status = 'accepted' and r.decided_at > me.ads_seen_at),
+    + (select count(*)::integer from public.ad_responses r
+         left join public.ads a on a.id = r.ad_id, me
+       where r.responder_id = me.id and r.status = 'accepted' and r.decided_at > me.ads_seen_at
+         and (a.author_id is null or not public.blocked_between(me.id, a.author_id))),
     (select count(*)::integer from public.notifications n, me
      where n.recipient_id = me.id and n.kind in ('band_admin', 'band_unadmin', 'band_removed', 'band_deleted')
        and n.created_at > me.bands_seen_at),
@@ -241,7 +257,11 @@ stable
 security definer
 set search_path = ''
 as $$
-  select n.kind, n.ref_id, n.ref_label, a.first_name, n.created_at, n.created_at > pp.bands_seen_at
+  select n.kind, n.ref_id, n.ref_label,
+         -- Personne bloquée ou suspendue : son prénom n'est pas montré.
+         case when n.actor_id is not null and public.blocked_between(n.recipient_id, n.actor_id) then 'Un membre'
+              else a.first_name end,
+         n.created_at, n.created_at > pp.bands_seen_at
   from public.notifications n
   join public.private_profiles pp on pp.id = n.recipient_id
   left join public.profiles a on a.id = n.actor_id

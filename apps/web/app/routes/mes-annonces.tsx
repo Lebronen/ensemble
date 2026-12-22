@@ -34,6 +34,8 @@ export const meta: Route.MetaFunction = () => [{ title: "Mes annonces" }];
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { supabase, user, headers } = await requireUser(request);
+  // Heure prise avant les lectures : ce qui arrive pendant le chargement restera nouveau.
+  const visitedAt = new Date().toISOString();
   // Dernière visite : ce qui est arrivé depuis est signalé comme nouveau (puis la date est mise à jour).
   const { data: seen } = await supabase
     .from("private_profiles")
@@ -107,7 +109,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (seenAt !== null) {
     const { error } = await supabase
       .from("private_profiles")
-      .update({ ads_seen_at: new Date().toISOString() })
+      .update({ ads_seen_at: visitedAt })
       .eq("id", user.id);
     if (error)
       console.error(
