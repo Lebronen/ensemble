@@ -1,7 +1,7 @@
 # Ensemble : contexte du projet
 
 Document de référence : ce qu'est le projet, ce qui existe, comment on travaille et ce qui reste à faire.
-À tenir à jour quand une décision importante est prise. Dernière mise à jour : 18 décembre 2026.
+À tenir à jour quand une décision importante est prise. Dernière mise à jour : 22 décembre 2026.
 
 > Ce document ne décrit pas le détail de l'algorithme de classement (critères précis, poids) : c'est une
 > décision du projet, à respecter aussi dans le README et le reste de la documentation.
@@ -92,9 +92,20 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 ### Notifications par e-mail
 
 - Message non lu depuis 15 minutes (une fois par conversation tant qu'elle n'est pas lue), réponse reçue à une
-  annonce, réponse acceptée, invitation dans un groupe.
+  annonce, réponse acceptée.
+- Groupes : invitation, nommé administrateur, plus administrateur, retiré du groupe, groupe supprimé (rien pour
+  ce que l'on fait soi-même). Le nom du groupe est noté avec l'événement.
 - Tout est activé par défaut et réglable dans « Mon profil » ; lien de désabonnement sans connexion dans chaque
   e-mail (et en-tête List-Unsubscribe).
+
+### Pastilles rouges
+
+- Barre latérale : **Messages** (non lus), **Annonces** (réponses reçues et réponses acceptées depuis la dernière
+  visite de « Mes annonces et réponses »), **Groupes** (invitations en attente et changements depuis la dernière
+  visite de « Groupes »). Pastille aussi sur le bouton « Mes annonces ».
+- Les nouveautés sont signalées sur ces pages (« nouvelle(s) », « Nouveau », section « Nouveautés » des groupes).
+- Compteurs calculés par la base (`my_badges`, `my_band_events`) ; dates de dernière visite dans
+  `private_profiles` (incluses dans l'export RGPD).
 
 ### Modération
 
@@ -258,3 +269,4 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 | 17 déc. 2026    | Liste des communes intégrée au projet ; limite d'inscriptions levée pour les tests                          |
 | 18 déc. 2026    | Vraie page d'accueil et tutoriel de première connexion                                                      |
 | 18 déc. 2026    | Modération, conservation automatique des données, modification des annonces, limite d'inscriptions rétablie |
+| 22 déc. 2026    | E-mails des changements dans les groupes, pastilles rouges ; build de production réparé                     |
