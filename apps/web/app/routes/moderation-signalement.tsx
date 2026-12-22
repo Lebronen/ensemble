@@ -23,9 +23,9 @@ import { deleteAdFiles } from "~/lib/media.server";
 import {
   PERMANENT_UNTIL,
   REPORT_STATUS_LABELS,
-  requireModerator,
   SUSPENSION_OPTIONS,
-} from "~/lib/moderation.server";
+} from "~/lib/moderation";
+import { requireModerator } from "~/lib/moderation.server";
 import {
   appendModeratorNote,
   moderationReports,

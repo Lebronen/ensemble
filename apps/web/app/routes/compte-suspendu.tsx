@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { AuthShell } from "~/components/form";
-import { PERMANENT_UNTIL } from "~/lib/moderation.server";
+import { PERMANENT_UNTIL } from "~/lib/moderation";
 import type { Route } from "./+types/compte-suspendu";
 
 export const meta: Route.MetaFunction = () => [{ title: "Compte suspendu" }];

@@ -7,7 +7,7 @@ export const meta = () => [{ title: "Politique de confidentialité" }];
 export default function Privacy() {
   const contact = LEGAL.privacyEmail;
   return (
-    <LegalPage title="Politique de confidentialité" updated="18 décembre 2026">
+    <LegalPage title="Politique de confidentialité" updated="22 décembre 2026">
       <p>
         Cette page explique quelles données {LEGAL.siteName} collecte, pourquoi,
         combien de temps elles sont gardées et comment exercer vos droits,
@@ -43,7 +43,10 @@ export default function Privacy() {
           <strong>Activité :</strong> annonces publiées (avec leurs photos et
           leur prix éventuel), réponses envoyées et reçues, groupes dont vous
           êtes membre, messages échangés, personnes bloquées, signalements
-          envoyés, choix de notifications par e-mail, date de votre dernière
+          envoyés, choix de notifications par e-mail, historique des changements
+          qui vous concernent dans vos groupes (rôle, retrait, suppression du
+          groupe), dates de votre dernière consultation de vos annonces et de
+          vos groupes (pour signaler les nouveautés), date de votre dernière
           visite connectée (une fois par jour au plus, pour appliquer la
           suppression des comptes inactifs).
         </li>

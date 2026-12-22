@@ -11,7 +11,11 @@ const KINDS: Record<string, string> = {
   message: "pour vos messages non lus",
   ad_response: "pour les annonces",
   ad_accepted: "pour les annonces",
-  band_invite: "pour les invitations dans un groupe",
+  band_invite: "pour vos groupes",
+  band_admin: "pour vos groupes",
+  band_unadmin: "pour vos groupes",
+  band_removed: "pour vos groupes",
+  band_deleted: "pour vos groupes",
   all: "de notification",
 };
 

@@ -16,6 +16,7 @@ import {
   rpcError,
   UUID,
 } from "~/lib/bands.server";
+import { shortDate } from "~/lib/dates";
 import { text } from "~/lib/forms";
 import { MINUTE, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
@@ -24,11 +25,39 @@ import type { Route } from "./+types/groupes";
 
 export const meta: Route.MetaFunction = () => [{ title: "Groupes" }];
 
+/** Changement concernant le membre dans un de ses groupes (voir la fonction `my_band_events`). */
+export type BandEvent = {
+  kind: "band_admin" | "band_unadmin" | "band_removed" | "band_deleted";
+  band_id: string | null;
+  band_name: string | null;
+  actor_name: string | null;
+  created_at: string;
+  is_new: boolean;
+};
+
 export async function loader({ request }: Route.LoaderArgs) {
   const { supabase, user, headers } = await requireUser(request);
   const url = new URL(request.url);
   const genre = url.searchParams.get("style") ?? "";
-  const mine = await myBands(supabase, user.id);
+  // Heure prise avant les lectures : ce qui arrive pendant le chargement restera nouveau.
+  const visitedAt = new Date().toISOString();
+  const [mine, { data: events, error: eventsError }] = await Promise.all([
+    myBands(supabase, user.id),
+    supabase.rpc("my_band_events", { p_limit: 10 }),
+  ]);
+  // Les nouveautés sont lues : la pastille « Groupes » s'éteint (sauf invitations en attente).
+  if (!eventsError) {
+    const { error } = await supabase
+      .from("private_profiles")
+      .update({ bands_seen_at: visitedAt })
+      .eq("id", user.id);
+    if (error)
+      console.error(
+        "Visite des groupes non notée :",
+        error.code,
+        error.message,
+      );
+  }
 
   let query = supabase
     .from("bands")
@@ -43,6 +72,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   return data(
     {
       genre,
+      events: eventsError ? [] : ((events ?? []) as BandEvent[]),
       invitations: mine.filter((m) => m.status === "invited"),
       memberships: mine.filter((m) => m.status === "active"),
       others: ((bands ?? []) as BandRow[]).filter((b) => !mineIds.has(b.id)),
@@ -77,7 +107,7 @@ export default function Bands({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
-  const { invitations, memberships, others, genre } = loaderData;
+  const { invitations, memberships, others, genre, events } = loaderData;
   const busy = useNavigation().state === "submitting";
   return (
     <div className="mx-auto max-w-5xl">
@@ -135,6 +165,32 @@ export default function Bands({
                     <X size={16} /> Refuser
                   </button>
                 </Form>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      {events.length > 0 && (
+        <Section
+          title="Nouveautés"
+          description="Ce qui a changé pour vous dans vos groupes ces 30 derniers jours."
+        >
+          <ul className="divide-y divide-line rounded-xl border border-line bg-panel">
+            {events.map((e) => (
+              <li
+                key={`${e.kind}-${e.band_id}-${e.created_at}`}
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+              >
+                <p>
+                  <BandEventText event={e} />
+                </p>
+                <div className="flex items-center gap-2">
+                  {e.is_new && <Pill tone="new">Nouveau</Pill>}
+                  <span className="text-xs text-muted">
+                    {shortDate(e.created_at)}
+                  </span>
+                </div>
               </li>
             ))}
           </ul>
@@ -236,4 +292,47 @@ function BandGrid({ bands }: { bands: BandSummary[] }) {
       ))}
     </ul>
   );
+}
+
+/** Phrase décrivant un changement ; lien vers le groupe s'il existe encore et qu'on y a accès. */
+function BandEventText({ event }: { event: BandEvent }) {
+  const who = event.actor_name ?? "Ensemble";
+  const name = event.band_name ?? "un groupe";
+  const band =
+    event.band_id && event.kind !== "band_deleted" ? (
+      <Link
+        to={`/groupes/${event.band_id}`}
+        className="font-semibold underline-offset-2 hover:underline"
+      >
+        {name}
+      </Link>
+    ) : (
+      <span className="font-semibold">{name}</span>
+    );
+  switch (event.kind) {
+    case "band_admin":
+      return (
+        <>
+          {who} vous a nommé administrateur de {band}.
+        </>
+      );
+    case "band_unadmin":
+      return (
+        <>
+          {who} vous a retiré le rôle d'administrateur de {band}.
+        </>
+      );
+    case "band_removed":
+      return (
+        <>
+          {who} vous a retiré du groupe {band}.
+        </>
+      );
+    case "band_deleted":
+      return (
+        <>
+          {who} a supprimé le groupe {band}.
+        </>
+      );
+  }
 }

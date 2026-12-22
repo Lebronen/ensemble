@@ -47,15 +47,16 @@ export function Pill({
   tone = "neutral",
 }: {
   children: ReactNode;
-  tone?: "neutral" | "accent";
+  /** `new` : nouveauté depuis la dernière visite (même rouge que les pastilles). */
+  tone?: "neutral" | "accent" | "new";
 }) {
   return (
     <span
       className={cn(
         "inline-block rounded-full border px-2 py-0.5 text-xs",
-        tone === "accent"
-          ? "border-accent/60 bg-accent/15 text-ink"
-          : "border-line text-muted",
+        tone === "accent" && "border-accent/60 bg-accent/15 text-ink",
+        tone === "new" && "border-red-500/60 bg-red-500/15 text-red-200",
+        tone === "neutral" && "border-line text-muted",
       )}
     >
       {children}

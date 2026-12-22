@@ -27,12 +27,27 @@ type ResponseRow = {
   ad_id: string | null;
   status: "pending" | "accepted" | "declined";
   created_at: string;
+  decided_at: string | null;
 };
 
 export const meta: Route.MetaFunction = () => [{ title: "Mes annonces" }];
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { supabase, user, headers } = await requireUser(request);
+  // Heure prise avant les lectures : ce qui arrive pendant le chargement restera nouveau.
+  const visitedAt = new Date().toISOString();
+  // Dernière visite : ce qui est arrivé depuis est signalé comme nouveau (puis la date est mise à jour).
+  const { data: seen } = await supabase
+    .from("private_profiles")
+    .select("ads_seen_at")
+    .eq("id", user.id)
+    .maybeSingle<{ ads_seen_at: string }>();
+  const seenAt = seen?.ads_seen_at
+    ? new Date(seen.ads_seen_at).getTime()
+    : null;
+  const isNew = (date: string | null) =>
+    seenAt !== null && date !== null && new Date(date).getTime() > seenAt;
+
   // Lecture directe : la base ne renvoie que ses annonces et celles des groupes que l'on administre.
   const [{ data: ads }, { data: sent }] = await Promise.all([
     supabase
@@ -44,7 +59,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       .limit(100),
     supabase
       .from("ad_responses")
-      .select("id, ad_id, status, created_at")
+      .select("id, ad_id, status, created_at, decided_at")
       .eq("responder_id", user.id)
       .order("created_at", { ascending: false })
       .limit(50),
@@ -54,36 +69,55 @@ export async function loader({ request }: Route.LoaderArgs) {
   const { data: received } = myAds.length
     ? await supabase
         .from("ad_responses")
-        .select("ad_id, status")
+        .select("ad_id, status, created_at")
         .in(
           "ad_id",
           myAds.map((a) => a.id),
         )
     : { data: [] };
-  const counts = new Map<string, { total: number; pending: number }>();
+  const counts = new Map<
+    string,
+    { total: number; pending: number; fresh: number }
+  >();
   for (const r of (received ?? []) as Array<{
     ad_id: string;
     status: string;
+    created_at: string;
   }>) {
-    const c = counts.get(r.ad_id) ?? { total: 0, pending: 0 };
+    const c = counts.get(r.ad_id) ?? { total: 0, pending: 0, fresh: 0 };
     c.total += 1;
     if (r.status === "pending") c.pending += 1;
+    if (r.status === "pending" && isNew(r.created_at)) c.fresh += 1;
     counts.set(r.ad_id, c);
   }
 
   // Titre des annonces auxquelles on a répondu (via ad_detail, qui respecte les blocages).
   const responses = await Promise.all(
     ((sent ?? []) as ResponseRow[]).map(async (r) => {
-      if (!r.ad_id) return { ...r, title: null as string | null };
+      if (!r.ad_id) return { ...r, title: null as string | null, fresh: false };
       const { data: detail } = await supabase.rpc("ad_detail", {
         p_ad: r.ad_id,
       });
       return {
         ...r,
         title: ((detail ?? []) as Array<{ title: string }>)[0]?.title ?? null,
+        fresh: r.status === "accepted" && isNew(r.decided_at),
       };
     }),
   );
+
+  if (seenAt !== null) {
+    const { error } = await supabase
+      .from("private_profiles")
+      .update({ ads_seen_at: visitedAt })
+      .eq("id", user.id);
+    if (error)
+      console.error(
+        "Visite des annonces non notée :",
+        error.code,
+        error.message,
+      );
+  }
 
   const now = Date.now();
   return data(
@@ -100,7 +134,7 @@ export async function loader({ request }: Route.LoaderArgs) {
             : new Date(a.expires_at).getTime() <= now
               ? "Expirée"
               : "En ligne",
-        ...(counts.get(a.id) ?? { total: 0, pending: 0 }),
+        ...(counts.get(a.id) ?? { total: 0, pending: 0, fresh: 0 }),
       })),
       responses,
     },
@@ -149,6 +183,11 @@ export default function MyAds({ loaderData }: Route.ComponentProps) {
                     </p>
                   </div>
                   <div className="flex gap-1.5">
+                    {a.fresh > 0 && (
+                      <Pill tone="new">
+                        {a.fresh} nouvelle{a.fresh > 1 ? "s" : ""}
+                      </Pill>
+                    )}
                     {a.pending > 0 && (
                       <Pill tone="accent">{a.pending} à traiter</Pill>
                     )}
@@ -184,6 +223,7 @@ export default function MyAds({ loaderData }: Route.ComponentProps) {
                   <span className="text-muted">Annonce supprimée</span>
                 )}
                 <div className="flex items-center gap-2">
+                  {r.fresh && <Pill tone="new">Nouveau</Pill>}
                   <span className="text-xs text-muted">
                     {shortDate(r.created_at)}
                   </span>
