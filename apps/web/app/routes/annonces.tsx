@@ -9,6 +9,7 @@ import { ListChecks, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { data, Form, Link, useSubmit } from "react-router";
 import { AdFeedItem } from "~/components/ad-feed-item";
+import { badgeLabel, CountBadge, useBadges } from "~/components/badge";
 import { buttonClass, EmptyState, PageHeader, Select } from "~/components/page";
 import type { AdCardData } from "~/lib/ads";
 import { adFeed, rankAdsFor } from "~/lib/ads.server";
@@ -100,6 +101,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export default function Ads({ loaderData }: Route.ComponentProps) {
+  const newOnMyAds = useBadges().ads;
   const { sort, radius, instrument, category, genre, ads, photos } = loaderData;
   const submit = useSubmit();
   const [visible, setVisible] = useState(PAGE);
@@ -129,8 +131,21 @@ export default function Ads({ loaderData }: Route.ComponentProps) {
         subtitle="Musiciens et groupes, matériel, cours, concerts, salles : les annonces qui vous concernent le plus en premier."
         actions={
           <>
-            <Link to="/annonces/mes-annonces" className={buttonClass.secondary}>
-              <ListChecks size={16} /> Mes annonces
+            <Link
+              to="/annonces/mes-annonces"
+              aria-label={badgeLabel(
+                "Mes annonces",
+                newOnMyAds,
+                "nouveauté",
+                "nouveautés",
+              )}
+              className={buttonClass.secondary}
+            >
+              <span className="relative">
+                <ListChecks size={16} />
+                <CountBadge count={newOnMyAds} />
+              </span>
+              Mes annonces
             </Link>
             <Link to="/annonces/nouvelle" className={buttonClass.primary}>
               <Plus size={16} /> Publier

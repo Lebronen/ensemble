@@ -7,7 +7,11 @@ export type NotificationKind =
   | "message"
   | "ad_response"
   | "ad_accepted"
-  | "band_invite";
+  | "band_invite"
+  | "band_admin"
+  | "band_unadmin"
+  | "band_removed"
+  | "band_deleted";
 
 /** Réglages proposés dans « Mon profil » ; chaque type de notification dépend de l'un d'eux. */
 export const NOTIFICATION_SETTINGS = [
@@ -21,7 +25,11 @@ export const NOTIFICATION_SETTINGS = [
     label: "Annonces",
     hint: "Une réponse à mon annonce, ou ma réponse à une annonce est acceptée.",
   },
-  { id: "notify_bands", label: "On m'invite dans un groupe" },
+  {
+    id: "notify_bands",
+    label: "Mes groupes",
+    hint: "On m'invite dans un groupe, me nomme administrateur ou me retire ce rôle, me retire d'un groupe, ou un de mes groupes est supprimé.",
+  },
 ] as const;
 
 export type NotificationSetting = (typeof NOTIFICATION_SETTINGS)[number]["id"];
@@ -221,7 +229,69 @@ function content(email: PlannedEmail): {
         cta: "Voir l'invitation",
         path: one?.refId ? `/groupes/${one.refId}` : "/groupes",
       };
+    case "band_admin":
+      return {
+        subject: one
+          ? `Vous êtes administrateur de ${one.refTitle ?? "votre groupe"}`
+          : "Vous êtes administrateur de nouveaux groupes",
+        lines: [
+          one
+            ? `${actorOrSite(one)} vous a nommé administrateur du groupe ${one.refTitle ?? ""}.`
+            : `Vous êtes désormais administrateur de ${bandList(items)}.`,
+          "Vous pouvez modifier sa page, gérer ses membres et publier des annonces en son nom.",
+        ],
+        cta: "Voir le groupe",
+        path: one?.refId ? `/groupes/${one.refId}` : "/groupes",
+      };
+    case "band_unadmin":
+      return {
+        subject: one
+          ? `Vous n'êtes plus administrateur de ${one.refTitle ?? "votre groupe"}`
+          : "Vous n'êtes plus administrateur de certains groupes",
+        lines: [
+          one
+            ? `${actorOrSite(one)} vous a retiré le rôle d'administrateur du groupe ${one.refTitle ?? ""}. Vous en restez membre.`
+            : `Vous n'êtes plus administrateur de ${bandList(items)}. Vous en restez membre.`,
+        ],
+        cta: "Voir le groupe",
+        path: one?.refId ? `/groupes/${one.refId}` : "/groupes",
+      };
+    case "band_removed":
+      return {
+        subject: one
+          ? `Vous ne faites plus partie de ${one.refTitle ?? "un groupe"}`
+          : "Vous ne faites plus partie de certains groupes",
+        lines: [
+          one
+            ? `${actorOrSite(one)} vous a retiré du groupe ${one.refTitle ?? ""}.`
+            : `Vous avez été retiré de ${bandList(items)}.`,
+        ],
+        cta: "Voir mes groupes",
+        path: "/groupes",
+      };
+    case "band_deleted":
+      return {
+        subject: one
+          ? `Le groupe ${one.refTitle ?? ""} a été supprimé`
+          : "Des groupes dont vous faisiez partie ont été supprimés",
+        lines: [
+          one
+            ? `${actorOrSite(one)} a supprimé le groupe ${one.refTitle ?? ""}, dont vous faisiez partie.`
+            : `${bandList(items)} ont été supprimés.`,
+        ],
+        cta: "Voir mes groupes",
+        path: "/groupes",
+      };
   }
+}
+
+/** Auteur d'un changement dans un groupe ; sans auteur (ex. dernier administrateur parti), le site. */
+function actorOrSite(item: EmailItem): string {
+  return item.actorId ? item.actorName : "Ensemble";
+}
+
+function bandList(items: EmailItem[]): string {
+  return listFr([...new Set(items.map((i) => i.refTitle ?? "un groupe"))]);
 }
 
 const REASONS: Record<NotificationKind, string> = {
@@ -229,6 +299,10 @@ const REASONS: Record<NotificationKind, string> = {
   ad_response: "quelqu'un répond à vos annonces",
   ad_accepted: "votre réponse à une annonce est acceptée",
   band_invite: "on vous invite dans un groupe",
+  band_admin: "votre rôle change dans un de vos groupes",
+  band_unadmin: "votre rôle change dans un de vos groupes",
+  band_removed: "on vous retire d'un groupe",
+  band_deleted: "un de vos groupes est supprimé",
 };
 
 /** E-mail complet (texte brut et HTML simple), avec les liens vers le site et le lien de désabonnement. */

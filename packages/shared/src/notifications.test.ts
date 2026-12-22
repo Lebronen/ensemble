@@ -108,3 +108,52 @@ test("les noms et titres sont échappés dans la version HTML", () => {
     "Nouvelle réponse à votre annonce « Vends <b>ampli</b> »",
   );
 });
+
+test("changements de rôle dans un groupe : sujet, auteur et lien vers le groupe", () => {
+  const admin = planNotifications([
+    row({ id: 1, kind: "band_admin", ref_id: "b1", ref_title: "Les Tests" }),
+  ]);
+  const rendered = renderNotificationEmail(admin.emails[0]!, "http://x");
+  expect(rendered.subject).toBe("Vous êtes administrateur de Les Tests");
+  expect(
+    rendered.text.includes("Mila vous a nommé administrateur du groupe"),
+  ).toBe(true);
+  expect(rendered.text.includes("http://x/groupes/b1")).toBe(true);
+  expect(rendered.unsubscribeUrl.endsWith("type=band_admin")).toBe(true);
+
+  // Dernier administrateur parti : le rôle est donné par le site, sans auteur.
+  const auto = planNotifications([
+    row({
+      id: 2,
+      kind: "band_admin",
+      actor_id: null,
+      actor_name: null,
+      ref_id: "b1",
+      ref_title: "Les Tests",
+    }),
+  ]);
+  expect(
+    renderNotificationEmail(auto.emails[0]!, "http://x").text.includes(
+      "Ensemble vous a nommé administrateur",
+    ),
+  ).toBe(true);
+});
+
+test("retrait d'un groupe et groupe supprimé : nom du groupe et lien vers « Groupes »", () => {
+  const plan = planNotifications([
+    row({ id: 1, kind: "band_removed", ref_id: "b1", ref_title: "Les Tests" }),
+    row({ id: 2, kind: "band_deleted", ref_id: "b2", ref_title: "Duo Jazz" }),
+    row({ id: 3, kind: "band_deleted", ref_id: "b3", ref_title: "Trio" }),
+  ]);
+  expect(plan.emails.length).toBe(2);
+  const removed = renderNotificationEmail(plan.emails[0]!, "http://x");
+  expect(removed.subject).toBe("Vous ne faites plus partie de Les Tests");
+  expect(removed.text.includes("http://x/groupes\n")).toBe(true);
+  const deleted = renderNotificationEmail(plan.emails[1]!, "http://x");
+  expect(deleted.subject).toBe(
+    "Des groupes dont vous faisiez partie ont été supprimés",
+  );
+  expect(deleted.text.includes("Duo Jazz et Trio ont été supprimés.")).toBe(
+    true,
+  );
+});
