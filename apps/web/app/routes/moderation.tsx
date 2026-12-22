@@ -2,10 +2,8 @@ import { REPORT_REASONS } from "@app/shared";
 import { data, Link, useSearchParams } from "react-router";
 import { EmptyState, PageHeader, Pill } from "~/components/page";
 import { shortDate } from "~/lib/dates";
-import {
-  REPORT_STATUS_LABELS,
-  requireModerator,
-} from "~/lib/moderation.server";
+import { REPORT_STATUS_LABELS } from "~/lib/moderation";
+import { requireModerator } from "~/lib/moderation.server";
 import { moderationReports } from "~/lib/moderation-reports.server";
 import { cn } from "~/lib/utils";
 import type { Route } from "./+types/moderation";
