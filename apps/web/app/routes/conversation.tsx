@@ -1,5 +1,5 @@
 import { labelOf, MESSAGE_MAX_LENGTH } from "@app/shared";
-import { ArrowLeft, Flag, Send } from "lucide-react";
+import { ArrowLeft, ChevronRight, Flag, Megaphone, Send } from "lucide-react";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { data, Link, useFetcher, useNavigate } from "react-router";
 import { ReportDialog, SafetyMenu } from "~/components/safety";
@@ -78,7 +78,11 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       },
       myLikeMessage: match.my_message,
       matchedAt: match.connected_at,
-      ad: match.ad_id ? { id: match.ad_id, title: match.ad_title ?? "" } : null,
+      // Absente si l'annonce d'origine a été supprimée.
+      ad:
+        match.ad_id && match.ad_title
+          ? { id: match.ad_id, title: match.ad_title }
+          : null,
       messages: ((rows ?? []) as MessageRow[]).reverse(),
     },
     { headers },
@@ -197,6 +201,18 @@ export default function Conversation({ loaderData }: Route.ComponentProps) {
         </div>
         <SafetyMenu person={person} onDone={leave} />
       </header>
+      {ad && (
+        // Toujours visible au-dessus des messages : retour direct à l'annonce d'origine.
+        <Link
+          to={`/annonces/${ad.id}`}
+          className="flex items-center gap-2 border-b border-line bg-panel px-4 py-2 text-sm hover:bg-line/60"
+        >
+          <Megaphone size={16} className="shrink-0 text-accent" />
+          <span className="shrink-0 text-muted">Annonce :</span>
+          <span className="min-w-0 truncate font-medium">{ad.title}</span>
+          <ChevronRight size={16} className="ml-auto shrink-0 text-muted" />
+        </Link>
+      )}
       {reporting && (
         <ReportDialog
           person={person}
