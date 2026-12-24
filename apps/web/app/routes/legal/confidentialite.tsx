@@ -157,6 +157,12 @@ export default function Privacy() {
           supprimez votre compte.
         </li>
         <li>
+          <strong>Titre d'une annonce supprimée :</strong> quand une annonce est
+          supprimée, son titre reste visible dans les conversations qu'elle a
+          ouvertes, au plus tard jusqu'à la suppression du compte de son auteur.
+          Il n'est pas conservé quand l'annonce est retirée par la modération.
+        </li>
+        <li>
           <strong>Comptes inactifs :</strong> supprimés, avec leurs fichiers,
           après 2 ans sans aucune visite connectée, après un e-mail
           d'avertissement un mois avant. Il suffit de se connecter pour

@@ -555,7 +555,7 @@ function Manage({
           onSubmit={(e) => {
             if (
               !window.confirm(
-                "Supprimer définitivement cette annonce ? Les conversations déjà ouvertes restent.",
+                "Supprimer définitivement cette annonce ? Les conversations déjà ouvertes restent, et le titre de l'annonce y reste visible.",
               )
             )
               e.preventDefault();
