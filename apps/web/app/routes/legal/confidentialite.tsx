@@ -7,7 +7,7 @@ export const meta = () => [{ title: "Politique de confidentialité" }];
 export default function Privacy() {
   const contact = LEGAL.privacyEmail;
   return (
-    <LegalPage title="Politique de confidentialité" updated="22 décembre 2026">
+    <LegalPage title="Politique de confidentialité" updated="27 décembre 2026">
       <p>
         Cette page explique quelles données {LEGAL.siteName} collecte, pourquoi,
         combien de temps elles sont gardées et comment exercer vos droits,

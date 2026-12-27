@@ -8,7 +8,7 @@ export default function Terms() {
   return (
     <LegalPage
       title="Conditions générales d'utilisation"
-      updated="18 décembre 2026"
+      updated="27 décembre 2026"
     >
       <h2>1. Objet</h2>
       <p>

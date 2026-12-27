@@ -1,11 +1,10 @@
 # Registre des activités de traitement
 
 Document interne exigé par l'article 30 du RGPD. Il doit être tenu à jour et présenté à la CNIL sur demande.
-Les champs entre crochets sont à compléter une fois la structure éditrice créée.
-
-- **Responsable du traitement :** [nom de la structure], [adresse], [représentant légal]
-- **Contact RGPD :** [adresse e-mail dédiée]
-- **Dernière mise à jour :** 18 décembre 2026
+- **Responsable du traitement :** Ronen Shay, entrepreneur individuel (EI), SIREN 134 553 155,
+  8 rue de Douaumont, 78700 Conflans-Sainte-Honorine
+- **Contact RGPD :** ronenshay78@gmail.com
+- **Dernière mise à jour :** 27 décembre 2026
 
 ## 1. Gestion des comptes membres
 

@@ -1,28 +1,29 @@
 /**
  * Informations légales de l'éditeur, reprises dans les mentions légales, la politique de confidentialité
- * et les CGU. À compléter dès que la structure (association ou entreprise) et l'hébergeur sont choisis :
- * les valeurs « À compléter » s'affichent en évidence sur le site tant qu'elles ne sont pas remplies.
+ * et les CGU. L'éditeur est pour l'instant la micro-entreprise de Ronen Shay ; à mettre à jour si une
+ * société reprend le site. Une valeur « À compléter » s'affiche en évidence sur le site.
  */
 export const TODO = "À compléter";
 
 export const LEGAL = {
   siteName: "Ensemble",
-  siteUrl: TODO,
+  siteUrl: "https://ensemble-capj.onrender.com",
   publisher: {
-    name: TODO, // ex. « Association Ensemble » ou « Ensemble SAS »
-    legalForm: TODO, // ex. « Association loi 1901 », « SAS au capital de 1 000 € »
-    registration: TODO, // n° RNA (association) ou SIREN / RCS (entreprise)
-    address: TODO,
-    phone: TODO,
-    email: TODO, // adresse de contact générale
-    publicationDirector: TODO, // personne physique responsable de la publication
+    name: "Ronen Shay, entrepreneur individuel (EI)",
+    legalForm: "Entrepreneur individuel (micro-entreprise)",
+    registration:
+      "SIREN 134 553 155, inscrit au Registre national des entreprises",
+    address: "8 rue de Douaumont, 78700 Conflans-Sainte-Honorine, France",
+    phone: "07 82 85 11 94",
+    email: "ronenshay78@gmail.com", // adresse de contact générale
+    publicationDirector: "Ronen Shay", // personne physique responsable de la publication
   },
   /** Adresse dédiée aux demandes RGPD (accès, rectification, effacement…). */
-  privacyEmail: TODO,
+  privacyEmail: "ronenshay78@gmail.com",
   host: {
     name: "Render Services, Inc.",
-    address: TODO,
-    phone: TODO,
+    address: "525 Brannan Street, Suite 300, San Francisco, CA 94107, États-Unis",
+    phone: "+1 415 830 4762",
   },
   /** Sous-traitants qui traitent des données personnelles pour le compte de l'éditeur. */
   processors: [

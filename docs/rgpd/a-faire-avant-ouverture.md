@@ -5,9 +5,10 @@ Ces points restent à traiter ; ils dépendent de la structure éditrice et de l
 
 ## Informations à compléter
 
-- [ ] Remplir `apps/web/app/lib/legal-info.ts` : structure, immatriculation, adresse, directeur de publication,
-  adresse de contact RGPD, hébergeur. Les valeurs manquantes apparaissent en surbrillance sur le site.
-- [ ] Compléter les mêmes champs dans `registre-des-traitements.md`.
+- [x] Remplir `apps/web/app/lib/legal-info.ts` : structure, immatriculation, adresse, directeur de publication,
+  adresse de contact RGPD, hébergeur.
+- [x] Compléter les mêmes champs dans `registre-des-traitements.md`.
+- [ ] Mettre à jour l'adresse du site (`siteUrl`) au passage à un nom de domaine.
 
 ## Sous-traitants
 
