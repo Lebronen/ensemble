@@ -226,10 +226,14 @@ function nameSchema(field: "firstName" | "lastName") {
     .regex(NAME_PATTERN, E(`${field}Invalid`));
 }
 
-/** Code INSEE d'une commune (2A/2B pour la Corse). */
+/**
+ * Code d'une ville : code INSEE pour une commune française (2A/2B pour la Corse), « gn:<id> »
+ * (identifiant GeoNames) ailleurs dans le monde. Même format que la contrainte en base.
+ */
+export const CITY_CODE_PATTERN = /^([0-9][0-9AB][0-9]{3}|gn:[1-9][0-9]{0,9})$/;
 export const cityCodeSchema = z
   .string(E("cityRequired"))
-  .regex(/^[0-9][0-9AB][0-9]{3}$/, E("cityRequired"));
+  .regex(CITY_CODE_PATTERN, E("cityRequired"));
 
 /** Champs du profil communs à l'inscription et à la page « Mon profil ». */
 const profileFields = {
@@ -374,7 +378,7 @@ export const LIKE_MESSAGE_MAX_LENGTH = 200;
 /** Longueur maximale d'un message de la messagerie (même limite qu'en base). */
 export const MESSAGE_MAX_LENGTH = 2000;
 
-/** Valeur du rayon dans les formulaires : un nombre de km, ou « tout » pour toute la France. */
+/** Valeur du rayon dans les formulaires : un nombre de km, ou « tout » pour ne pas limiter la distance. */
 export const radiusFieldSchema = z
   .enum(["10", "25", "50", "100", "tout"], E("unknownChoice"))
   .transform((v) => (v === "tout" ? null : Number(v)));

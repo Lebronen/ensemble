@@ -112,7 +112,7 @@ export default defineMessages({
     },
     city: {
       label: "Ville",
-      placeholder: "Nom de la ville ou code postal",
+      placeholder: "Ville (ou code postal en France)",
     },
   },
   en: {
@@ -225,7 +225,7 @@ export default defineMessages({
     },
     city: {
       label: "City",
-      placeholder: "City name or postcode",
+      placeholder: "City (or postcode in France)",
     },
   },
   es: {
@@ -338,7 +338,7 @@ export default defineMessages({
     },
     city: {
       label: "Ciudad",
-      placeholder: "Nombre de la ciudad o código postal",
+      placeholder: "Ciudad (o código postal en Francia)",
     },
   },
   de: {
@@ -451,7 +451,7 @@ export default defineMessages({
     },
     city: {
       label: "Stadt",
-      placeholder: "Name der Stadt oder Postleitzahl",
+      placeholder: "Stadt (oder Postleitzahl in Frankreich)",
     },
   },
   it: {
@@ -564,7 +564,7 @@ export default defineMessages({
     },
     city: {
       label: "Città",
-      placeholder: "Nome della città o CAP",
+      placeholder: "Città (o CAP in Francia)",
     },
   },
   pt: {
@@ -677,7 +677,7 @@ export default defineMessages({
     },
     city: {
       label: "Cidade",
-      placeholder: "Nome da cidade ou código postal",
+      placeholder: "Cidade (ou código postal em França)",
     },
   },
   hu: {
@@ -790,7 +790,7 @@ export default defineMessages({
     },
     city: {
       label: "Település",
-      placeholder: "Település neve vagy irányítószám",
+      placeholder: "Település (Franciaországban irányítószám is)",
     },
   },
   ja: {
@@ -903,7 +903,7 @@ export default defineMessages({
     },
     city: {
       label: "都市",
-      placeholder: "都市名または郵便番号",
+      placeholder: "都市名（フランスでは郵便番号も可）",
     },
   },
   zh: {
@@ -1016,7 +1016,7 @@ export default defineMessages({
     },
     city: {
       label: "城市",
-      placeholder: "城市名称或邮政编码",
+      placeholder: "城市（在法国也可输入邮政编码）",
     },
   },
   ar: {
@@ -1129,7 +1129,7 @@ export default defineMessages({
     },
     city: {
       label: "المدينة",
-      placeholder: "اسم المدينة أو الرمز البريدي",
+      placeholder: "المدينة (أو الرمز البريدي في فرنسا)",
     },
   },
 });
