@@ -7,7 +7,7 @@ export const meta = () => [{ title: "Politique de confidentialité" }];
 export default function Privacy() {
   const contact = LEGAL.privacyEmail;
   return (
-    <LegalPage title="Politique de confidentialité" updated="22 décembre 2026">
+    <LegalPage title="Politique de confidentialité" updated="27 décembre 2026">
       <p>
         Cette page explique quelles données {LEGAL.siteName} collecte, pourquoi,
         combien de temps elles sont gardées et comment exercer vos droits,
@@ -143,10 +143,11 @@ export default function Privacy() {
 
       <h2>5. Transferts hors de l'Union européenne</h2>
       <p>
-        L'envoi des e-mails passe par Google (États-Unis). Ce transfert est
-        encadré par le cadre de protection des données UE–États-Unis (Data
-        Privacy Framework), reconnu par la Commission européenne. Les autres
-        données sont hébergées dans l'Union européenne.
+        L'envoi des e-mails et la réception de ceux que vous nous adressez
+        passent par Google (États-Unis). Ce transfert est encadré par le cadre
+        de protection des données UE–États-Unis (Data Privacy Framework),
+        reconnu par la Commission européenne. Les autres données sont hébergées
+        dans l'Union européenne.
       </p>
 
       <h2>6. Durées de conservation</h2>
@@ -155,6 +156,12 @@ export default function Privacy() {
           <strong>Compte, profil, annonces, réponses et messages :</strong> tant
           que votre compte existe. Ils sont supprimés immédiatement quand vous
           supprimez votre compte.
+        </li>
+        <li>
+          <strong>Titre d'une annonce supprimée :</strong> quand une annonce est
+          supprimée, son titre reste visible dans les conversations qu'elle a
+          ouvertes, au plus tard jusqu'à la suppression du compte de son auteur.
+          Il n'est pas conservé quand l'annonce est retirée par la modération.
         </li>
         <li>
           <strong>Comptes inactifs :</strong> supprimés, avec leurs fichiers,

@@ -1,11 +1,11 @@
 # Registre des activités de traitement
 
 Document interne exigé par l'article 30 du RGPD. Il doit être tenu à jour et présenté à la CNIL sur demande.
-Les champs entre crochets sont à compléter une fois la structure éditrice créée.
-
-- **Responsable du traitement :** [nom de la structure], [adresse], [représentant légal]
-- **Contact RGPD :** [adresse e-mail dédiée]
-- **Dernière mise à jour :** 18 décembre 2026
+- **Responsable du traitement :** Ronen Shay, entrepreneur individuel (EI), SIREN 134 553 155,
+  8 rue de Douaumont, 78700 Conflans-Sainte-Honorine
+- **Contact RGPD :** ronenshay78@gmail.com (boîte Gmail : Google, aux États-Unis, reçoit les demandes d'exercice des
+  droits ; Data Privacy Framework)
+- **Dernière mise à jour :** 27 décembre 2026
 
 ## 1. Gestion des comptes membres
 
@@ -40,7 +40,7 @@ Les champs entre crochets sont à compléter une fois la structure éditrice cr�
 | Données           | Groupe : nom, présentation, styles, commune, membres (prénom des inscrits, nom saisi pour les membres sans compte), rôle, médias. Annonce : catégorie (musiciens et groupes, matériel, cours, concerts et prestations, salles et studios, autre), sens (propose / recherche), titre, texte, instruments, styles, prix, état du matériel, photos (réencodées, métadonnées retirées), commune, dates. Réponse : message, statut, personne qui l'a acceptée |
 | Destinataires     | Autres membres connectés (groupes, membres actifs, annonces ouvertes) ; auteur et administrateurs du groupe pour les réponses reçues                                                                                                                                                                                                                                                                                                                     |
 | Profilage         | Classement automatique des annonces (catégorie, instruments et niveau, distance, styles) et des réponses reçues (instrument recherché, niveau, styles, distance). Aucun effet juridique ni significatif au sens de l'art. 22                                                                                                                                                                                                                             |
-| Durée             | Annonces : en ligne 60 jours, conservées jusqu'à leur suppression ou celle du compte. Groupe : supprimé avec son dernier membre inscrit. Nom d'un membre sans compte : jusqu'à son retrait par un administrateur                                                                                                                                                                                                                                         |
+| Durée             | Annonces : en ligne 60 jours, conservées jusqu'à leur suppression ou celle du compte. Titre d'une annonce supprimée : gardé avec les réponses acceptées, au plus tard jusqu'à la suppression du compte de son auteur, du répondant ou de la personne qui a accepté ; non gardé si la modération retire l'annonce. Groupe : supprimé avec son dernier membre inscrit. Nom d'un membre sans compte : jusqu'à son retrait par un administrateur             |
 | Point d'attention | Le nom d'un membre sans compte est saisi par un tiers : à mentionner dans la politique de confidentialité (droit d'opposition auprès de l'éditeur)                                                                                                                                                                                                                                                                                                       |
 
 ## 3. Messagerie

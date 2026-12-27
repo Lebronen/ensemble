@@ -116,10 +116,10 @@ export async function action({ request, params }: Route.ActionArgs) {
       }
       if (report.ad_id && report.ad_exists) {
         await deleteAdFiles(admin, [report.ad_id]);
-        const { error } = await admin
-          .from("ads")
-          .delete()
-          .eq("id", report.ad_id);
+        // Contrairement à une suppression par l'auteur, le titre ne reste pas dans les conversations.
+        const { error } = await admin.rpc("moderation_delete_ad", {
+          p_ad: report.ad_id,
+        });
         if (error) return reply({ ok: false, message: error.message }, 500);
         await appendModeratorNote(
           admin,

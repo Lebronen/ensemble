@@ -28,9 +28,9 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 
 - **Cible :** la France d'abord.
 - **Ordre des supports :** site web d'abord, puis logiciel PC, puis application mobile.
-- **Statut :** projet familial pour l'instant, à vocation à devenir une entreprise. Le site sera édité par une
-  structure à créer (association ou entreprise), pas à titre personnel. Le statut juridique et les aides à la
-  création (France Travail, ARCE) sont à l'étude.
+- **Statut :** projet familial pour l'instant, à vocation à devenir une entreprise. Le site est édité par la
+  micro-entreprise de Ronen Shay (entrepreneur individuel, créée en décembre 2026) ; une société (SAS) pourra
+  le reprendre plus tard, il faudra alors mettre à jour `apps/web/app/lib/legal-info.ts` et le registre.
 
 ---
 
@@ -210,8 +210,7 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 
 ### Avant d'ouvrir au public
 
-- [ ] Créer la structure éditrice et remplir `apps/web/app/lib/legal-info.ts` (13 valeurs encore « TODO ») et le
-  registre des traitements.
+- [x] Créer la structure éditrice et remplir `apps/web/app/lib/legal-info.ts` et le registre des traitements.
 - [ ] Remplacer Gmail par un service d'envoi européen (ex. Brevo) depuis un nom de domaine, avec un accord de
   traitement des données.
 - [ ] Accepter les accords de traitement (DPA) de Supabase et de l'hébergeur.
@@ -270,3 +269,4 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 | 18 déc. 2026    | Vraie page d'accueil et tutoriel de première connexion                                                      |
 | 18 déc. 2026    | Modération, conservation automatique des données, modification des annonces, limite d'inscriptions rétablie |
 | 22 déc. 2026    | E-mails des changements dans les groupes, pastilles rouges ; build de production réparé                     |
+| 27 déc. 2026    | Informations légales complétées : site édité par la micro-entreprise de Ronen Shay                          |
