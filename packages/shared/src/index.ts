@@ -306,7 +306,7 @@ function checkInstrumentLevels(
 }
 
 /** Version des CGU et de la politique de confidentialité. À changer à chaque modification des textes. */
-export const TERMS_VERSION = "2026-12-27";
+export const TERMS_VERSION = "2026-12-27.2";
 export const MINIMUM_AGE = 18;
 
 export const signUpSchema = z

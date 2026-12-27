@@ -1,7 +1,7 @@
 # Ensemble : contexte du projet
 
 Document de référence : ce qu'est le projet, ce qui existe, comment on travaille et ce qui reste à faire.
-À tenir à jour quand une décision importante est prise. Dernière mise à jour : 22 décembre 2026.
+À tenir à jour quand une décision importante est prise. Dernière mise à jour : 27 décembre 2026.
 
 > Ce document ne décrit pas le détail de l'algorithme de classement (critères précis, poids) : c'est une
 > décision du projet, à respecter aussi dans le README et le reste de la documentation.
@@ -26,7 +26,8 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 
 ### Cadre
 
-- **Cible :** la France d'abord.
+- **Cible :** la France d'abord, avec l'ambition d'un usage mondial (site en 10 langues, villes du monde
+  entier).
 - **Ordre des supports :** site web d'abord, puis logiciel PC, puis application mobile.
 - **Statut :** projet familial pour l'instant, à vocation à devenir une entreprise. Le site est édité par la
   micro-entreprise de Ronen Shay (entrepreneur individuel, créée en décembre 2026) ; une société (SAS) pourra
@@ -42,10 +43,11 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 | Contact                         | On répond à une annonce par un court message ; l'auteur accepte ou décline. Une réponse acceptée ouvre une conversation. Pas de message possible sans ce contact.                                    |
 | Classement                      | Toutes les annonces sont classées par pertinence pour chacun, quelle que soit leur catégorie, et présentées dans un fil continu. Les réponses reçues sur une annonce sont classées de la même façon. |
 | Confidentialité de l'algorithme | Le détail du classement n'est jamais décrit dans la documentation.                                                                                                                                   |
-| Vie privée                      | Seul le prénom est affiché publiquement ; le nom est stocké à part, lisible par son seul propriétaire. Seule la position centrale de la commune est enregistrée.                                     |
+| Vie privée                      | Seul le prénom est affiché publiquement ; le nom est stocké à part, lisible par son seul propriétaire. Seule la position centrale de la ville est enregistrée.                                       |
 | Âge                             | Inscription réservée aux 18 ans et plus.                                                                                                                                                             |
 | Sécurité                        | Les moyens les plus modernes et les plus sûrs (voir section 4).                                                                                                                                      |
-| Langue                          | Interface et documentation en français.                                                                                                                                                              |
+| Langues                         | Site en 10 langues (fr, en, es, de, it, pt, hu, ja, zh, ar), français de référence ; textes légaux traduits, seule la version française fait foi. Documentation et code en français.               |
+| Monde                           | Villes du monde entier (GeoNames) en plus des communes françaises ; prix en euros.                                                                                                                   |
 
 ---
 
@@ -53,7 +55,7 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 
 ### Comptes
 
-- Inscription : prénom, nom, e-mail, mot de passe, commune, instruments avec un **niveau pour chaque instrument**,
+- Inscription : prénom, nom, e-mail, mot de passe, ville (en France ou ailleurs), instruments avec un **niveau pour chaque instrument**,
   ce que l'on recherche, appartenance à un groupe, bio, styles, objectifs, répertoire (reprises / compositions),
   disponibilités. Déclaration de majorité et acceptation des conditions obligatoires.
 - Confirmation de l'adresse e-mail, connexion, mot de passe oublié, déconnexion.
@@ -66,7 +68,7 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 
 - **Catégories :** musiciens et groupes, matériel, cours, concerts et prestations, salles et studios, autre.
 - **Sens :** propose ou recherche (les annonces « musiciens et groupes » sont des recherches).
-- **Contenu :** titre, texte, instruments ou ce qui est recherché, styles, commune, prix (obligatoire pour une
+- **Contenu :** titre, texte, instruments ou ce qui est recherché, styles, ville, prix (obligatoire pour une
   vente, avec une unité pour les cours et les salles), état du matériel, jusqu'à 6 photos.
 - Publication en son nom ou au nom d'un groupe que l'on administre ; en ligne 60 jours, puis republiable ;
   modification (sauf le groupe ; les réponses restent, mention « modifiée le », date de fin inchangée),
@@ -139,6 +141,15 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
   l'élément concerné ; étape suivante, précédente, ou tout passer (bouton ou Échap). Proposé une seule fois
   (`private_profiles.tutorial_done_at`, inclus dans l'export RGPD).
 
+### Langues
+
+- 10 langues : français, anglais, espagnol, allemand, italien, portugais, hongrois, japonais, chinois, arabe
+  (affichage de droite à gauche). Langue du navigateur par défaut, puis celle choisie (barre latérale, Ctrl+K,
+  « Mon profil »), gardée dans un cookie et dans le compte (`private_profiles.locale`, incluse dans l'export
+  RGPD) ; les e-mails partent dans la langue du destinataire. Heures dans le fuseau horaire du navigateur.
+- Textes dans `apps/web/app/i18n/` (une partie du site par fichier, clés vérifiées à la compilation) ; textes
+  légaux dans `apps/web/app/legal/` (voir le README). Traductions à faire relire par des locuteurs natifs.
+
 ### Navigation
 
 - Barre latérale et **palette de commandes (Ctrl+K)** alimentées par une même liste (`app/lib/navigation.ts`).
@@ -170,9 +181,12 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 
 ### Points notables
 
-- **Communes :** liste intégrée au projet (`apps/web/app/data/communes.tsv`), générée par
-  `scripts/generer-communes.mjs` à partir des données officielles ; plus aucun appel à une API extérieure.
+- **Villes :** deux listes intégrées au projet, les communes françaises (`apps/web/app/data/communes.tsv`,
+  `scripts/generer-communes.mjs`, données officielles) et les villes du reste du monde
+  (`apps/web/app/data/villes.tsv`, `scripts/generer-villes.mjs`, GeoNames) ; aucun appel à une API extérieure.
   Mise à jour une fois par an (voir le README).
+- **Traductions :** maison, sans bibliothèque (`packages/shared/src/i18n.ts`, `apps/web/app/lib/i18n.tsx`) ;
+  le catalogue de la langue est envoyé par le loader racine.
 - **E-mails :** Gmail (SMTP) pour l'instant, pour l'authentification (via Supabase) et les notifications (via le
   serveur du site, nodemailer).
 - **Notifications :** la base met les événements en file d'attente ; le serveur les envoie. En ligne, une tâche
@@ -219,6 +233,8 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 - [x] Interface de modération pour traiter les signalements, et alerte de l'équipe à chaque signalement.
 - [ ] Renseigner `MODERATEURS` sur Render.
 - [ ] Faire relire les textes légaux (juriste ou modèles de la CNIL).
+- [ ] Faire relire les traductions par des locuteurs natifs (Ronen peut relire le hongrois), en priorité les
+  textes légaux.
 - [x] Rétablir la limite d'inscriptions par heure, retirée pendant les tests (désactivable par réglage).
 - [ ] Acheter un nom de domaine.
 
@@ -270,3 +286,4 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 | 18 déc. 2026    | Modération, conservation automatique des données, modification des annonces, limite d'inscriptions rétablie |
 | 22 déc. 2026    | E-mails des changements dans les groupes, pastilles rouges ; build de production réparé                     |
 | 27 déc. 2026    | Informations légales complétées : site édité par la micro-entreprise de Ronen Shay                          |
+| 27 déc. 2026    | Site en 10 langues, textes légaux traduits, villes du monde entier                                          |

@@ -61,7 +61,21 @@ Une tâche de maintenance (au plus toutes les 6 heures, lancée par la tâche pl
 
 Toute la mise en relation passe par les annonces : musiciens et groupes, matériel, cours, concerts et prestations, salles et studios. Le fil des annonces se parcourt en continu, les plus pertinentes pour chacun en premier. On répond à une annonce par un court message ; si l'auteur l'accepte, une conversation s'ouvre. L'auteur peut modifier son annonce (sauf le groupe au nom duquel elle est publiée) : les réponses reçues sont conservées, l'annonce indique la date de modification et sa date de fin ne change pas.
 
-La commune est cherchée dans une liste intégrée au projet (`apps/web/app/data/communes.tsv`), construite à partir de la liste officielle des communes (paquet `@etalab/decoupage-administratif`, celle de geo.api.gouv.fr) et des coordonnées du jeu « Communes et villes de France » de data.gouv.fr (Licence Ouverte 2.0) ; seule sa position centrale est stockée. Pour mettre la liste à jour (une fois par an) : télécharger l'édition de l'année du jeu data.gouv.fr au format csv.gz, la placer à la racine du projet, mettre à jour `ETALAB_VERSION` dans `scripts/generer-communes.mjs`, lancer `pnpm communes:generer communes-france-AAAA.csv.gz` et committer le fichier généré.
+La ville est cherchée dans deux listes intégrées au projet : les communes françaises (`apps/web/app/data/communes.tsv`, code INSEE) et les villes de 1 000 habitants ou plus du reste du monde (`apps/web/app/data/villes.tsv`, code `gn:<identifiant GeoNames>`). Seule la position centrale de la ville est stockée.
+
+La liste des communes est construite à partir de la liste officielle des communes (paquet `@etalab/decoupage-administratif`, celle de geo.api.gouv.fr) et des coordonnées du jeu « Communes et villes de France » de data.gouv.fr (Licence Ouverte 2.0). Pour la mettre à jour (une fois par an) : télécharger l'édition de l'année du jeu data.gouv.fr au format csv.gz, la placer à la racine du projet, mettre à jour `ETALAB_VERSION` dans `scripts/generer-communes.mjs`, lancer `pnpm communes:generer communes-france-AAAA.csv.gz` et committer le fichier généré.
+
+La liste des villes du monde vient de GeoNames (licence CC BY 4.0, créditée dans les mentions légales). Pour la mettre à jour : télécharger `cities1000.zip` et `admin1CodesASCII.txt` sur https://download.geonames.org/export/dump/, placer `cities1000.txt` (décompressé) et `admin1CodesASCII.txt` à la racine du projet (ils sont ignorés par git), lancer `pnpm villes:generer` et committer le fichier généré.
+
+## Langues
+
+Le site existe en français, anglais, espagnol, allemand, italien, portugais, hongrois, japonais, chinois et arabe (de droite à gauche). La langue est celle du navigateur, jusqu'à ce que la personne en choisisse une (barre latérale, palette Ctrl+K ou « Mon profil ») : le choix est gardé dans un cookie et dans le compte (`private_profiles.locale`), et sert aussi pour les e-mails qu'elle reçoit. Les heures s'affichent dans le fuseau horaire du navigateur.
+
+- Les textes sont dans `apps/web/app/i18n/<partie>.ts`, une partie du site par fichier : le français est la référence, l'anglais est obligatoire (c'est la langue de repli), une autre langue à qui il manque un texte affiche l'anglais. `t("partie.clé")` est vérifié à la compilation. Les pages de modération sont en français et en anglais seulement.
+- Les erreurs renvoyées par les actions et par la base sont des clés traduites à l'affichage.
+- Les textes légaux sont dans `apps/web/app/legal/<page>.<langue>.md` ; seule la version française fait foi, ce que rappelle chaque traduction. Une modification se fait d'abord en français, puis dans toutes les langues.
+- Les e-mails de confirmation et de mot de passe (`supabase/templates`) choisissent leur langue d'après `locale`, enregistrée dans les métadonnées du compte.
+- Les prix restent en euros.
 
 ## Commandes
 
