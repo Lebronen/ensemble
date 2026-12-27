@@ -3,7 +3,8 @@
 Document interne exigé par l'article 30 du RGPD. Il doit être tenu à jour et présenté à la CNIL sur demande.
 - **Responsable du traitement :** Ronen Shay, entrepreneur individuel (EI), SIREN 134 553 155,
   8 rue de Douaumont, 78700 Conflans-Sainte-Honorine
-- **Contact RGPD :** ronenshay78@gmail.com
+- **Contact RGPD :** ronenshay78@gmail.com (boîte Gmail : Google, aux États-Unis, reçoit les demandes d'exercice des
+  droits ; Data Privacy Framework)
 - **Dernière mise à jour :** 27 décembre 2026
 
 ## 1. Gestion des comptes membres

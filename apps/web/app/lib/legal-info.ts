@@ -22,7 +22,8 @@ export const LEGAL = {
   privacyEmail: "ronenshay78@gmail.com",
   host: {
     name: "Render Services, Inc.",
-    address: "525 Brannan Street, Suite 300, San Francisco, CA 94107, États-Unis",
+    address:
+      "525 Brannan Street, Suite 300, San Francisco, CA 94107, États-Unis",
     phone: "+1 415 830 4762",
   },
   /** Sous-traitants qui traitent des données personnelles pour le compte de l'éditeur. */
@@ -34,7 +35,7 @@ export const LEGAL = {
     },
     {
       name: "Google LLC (Gmail)",
-      role: "Envoi des e-mails de confirmation, de réinitialisation du mot de passe et de notification",
+      role: "Envoi des e-mails de confirmation, de réinitialisation du mot de passe et de notification ; réception des demandes envoyées à l'éditeur, dont celles sur vos données",
       location:
         "États-Unis, transfert encadré par le Data Privacy Framework UE–États-Unis",
     },

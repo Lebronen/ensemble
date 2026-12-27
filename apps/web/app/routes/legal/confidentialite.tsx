@@ -143,10 +143,11 @@ export default function Privacy() {
 
       <h2>5. Transferts hors de l'Union européenne</h2>
       <p>
-        L'envoi des e-mails passe par Google (États-Unis). Ce transfert est
-        encadré par le cadre de protection des données UE–États-Unis (Data
-        Privacy Framework), reconnu par la Commission européenne. Les autres
-        données sont hébergées dans l'Union européenne.
+        L'envoi des e-mails et la réception de ceux que vous nous adressez
+        passent par Google (États-Unis). Ce transfert est encadré par le cadre
+        de protection des données UE–États-Unis (Data Privacy Framework),
+        reconnu par la Commission européenne. Les autres données sont hébergées
+        dans l'Union européenne.
       </p>
 
       <h2>6. Durées de conservation</h2>
