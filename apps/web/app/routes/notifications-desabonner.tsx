@@ -3,10 +3,10 @@ import { Alert, AuthShell } from "~/components/form";
 import { buttonClass } from "~/components/page";
 import { UUID } from "~/lib/bands.server";
 import { text } from "~/lib/forms";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { HOUR, withinLimits } from "~/lib/rate-limit.server";
 import { createSupabase } from "~/lib/supabase.server";
 import type { Route } from "./+types/notifications-desabonner";
-import { metaI18n, useI18n } from "~/lib/i18n";
 
 /** Type de notification du lien → groupe de textes. */
 const KINDS: Record<string, "messages" | "ads" | "bands" | "all"> = {
@@ -87,9 +87,7 @@ export default function Unsubscribe({
         </>
       ) : (
         <>
-          {actionData && (
-            <Alert>{t("profile.unsub.invalid")}</Alert>
-          )}
+          {actionData && <Alert>{t("profile.unsub.invalid")}</Alert>}
           <p>{t(`profile.unsub.question.${KINDS[type] ?? "all"}`)}</p>
           <Form method="post" className="mt-6 flex flex-wrap gap-2">
             <input type="hidden" name="jeton" value={token} />

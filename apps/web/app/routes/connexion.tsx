@@ -88,7 +88,10 @@ export async function action({ request }: Route.ActionArgs) {
 
 const notices: Record<
   string,
-  { tone: "error" | "success"; text: "auth.signIn.confirmed" | "auth.signIn.badLink" }
+  {
+    tone: "error" | "success";
+    text: "auth.signIn.confirmed" | "auth.signIn.badLink";
+  }
 > = {
   confirme: { tone: "success", text: "auth.signIn.confirmed" },
   lien: { tone: "error", text: "auth.signIn.badLink" },

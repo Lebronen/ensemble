@@ -26,14 +26,14 @@ import {
 } from "~/components/musical-fields";
 import { type FormResult, list, text } from "~/lib/forms";
 import { getCommune } from "~/lib/geo.server";
+import { metaI18n, useI18n } from "~/lib/i18n";
+import { getLocale } from "~/lib/i18n.server";
 import { isPasswordPwned } from "~/lib/pwned.server";
 import { clientIp, HOUR, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin, publicUrl } from "~/lib/security.server";
 import { createSupabase, getUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/inscription";
-import { getLocale } from "~/lib/i18n.server";
 import { TermsLinks } from "./accepter-conditions";
-import { metaI18n, useI18n } from "~/lib/i18n";
 
 /** Valeurs saisies, renvoyées au formulaire en cas d'erreur (sans le mot de passe). */
 type Values = {

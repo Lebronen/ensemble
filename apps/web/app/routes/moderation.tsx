@@ -1,10 +1,10 @@
 import { data, Link, useSearchParams } from "react-router";
 import { EmptyState, PageHeader, Pill } from "~/components/page";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { requireModerator } from "~/lib/moderation.server";
 import { moderationReports } from "~/lib/moderation-reports.server";
 import { cn } from "~/lib/utils";
 import type { Route } from "./+types/moderation";
-import { metaI18n, useI18n } from "~/lib/i18n";
 
 export const meta: Route.MetaFunction = ({ matches }) => [
   { title: metaI18n(matches).t("moderation.title") },
@@ -49,7 +49,11 @@ export default function Moderation({ loaderData }: Route.ComponentProps) {
       >
         {[
           { to: "/moderation", label: t("moderation.tabOpen"), current: !all },
-          { to: "/moderation?vue=tous", label: t("moderation.tabAll"), current: all },
+          {
+            to: "/moderation?vue=tous",
+            label: t("moderation.tabAll"),
+            current: all,
+          },
         ].map((tab) => (
           <Link
             key={tab.to}
@@ -78,9 +82,7 @@ export default function Moderation({ loaderData }: Route.ComponentProps) {
                   className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-line/40"
                 >
                   <div className="min-w-0">
-                    <p className="font-medium">
-                      {label("reason", r.reason)}
-                    </p>
+                    <p className="font-medium">{label("reason", r.reason)}</p>
                     <p className="truncate text-sm text-muted">
                       {r.ad_id
                         ? t("moderation.kindAd", { title: r.ad_title ?? "" })

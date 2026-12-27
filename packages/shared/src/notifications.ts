@@ -188,7 +188,8 @@ function content(
   const title = (value: string | null | undefined) =>
     value ? t("emails.quote", { title: value }) : t("emails.yourAd");
   const band = (value: string | null | undefined) => value ?? t("emails.aBand");
-  const bandList = () => tr.list([...new Set(items.map((i) => band(i.refTitle)))]);
+  const bandList = () =>
+    tr.list([...new Set(items.map((i) => band(i.refTitle)))]);
   /** Auteur d'un changement dans un groupe ; sans auteur (dernier administrateur parti), le site. */
   const actor = (item: EmailItem) =>
     item.actorId ? who(item) : t("emails.site");

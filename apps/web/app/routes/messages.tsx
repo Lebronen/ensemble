@@ -7,12 +7,12 @@ import {
   useParams,
   useSearchParams,
 } from "react-router";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { mainPhotos } from "~/lib/media.server";
 import { requireUser } from "~/lib/supabase.server";
 import { usePolling } from "~/lib/use-polling";
 import { cn } from "~/lib/utils";
 import type { Route } from "./+types/messages";
-import { metaI18n, useI18n } from "~/lib/i18n";
 
 export const meta: Route.MetaFunction = ({ matches }) => [
   { title: metaI18n(matches).t("messages.title") },

@@ -1,3 +1,4 @@
+import { PASSWORD_MIN_LENGTH } from "@app/shared";
 import {
   type Catalog,
   createTranslator,
@@ -9,7 +10,6 @@ import {
   localeDir,
   type Params,
 } from "@app/shared/i18n";
-import { PASSWORD_MIN_LENGTH } from "@app/shared";
 import { createContext, Fragment, type ReactNode, useContext } from "react";
 import type { MessageKey } from "~/i18n";
 
@@ -43,8 +43,15 @@ export function makeI18n({ locale, timeZone, catalog }: I18nData) {
     has(`options.${list}.${id}`) ? translate(`options.${list}.${id}`) : id;
   /** Libellé d'un style, niveau, objectif, répertoire ou disponibilité (identifiants distincts). */
   const option = (id: string) => {
-    for (const list of ["genre", "level", "goal", "repertoire", "availability"] as const)
-      if (has(`options.${list}.${id}`)) return translate(`options.${list}.${id}`);
+    for (const list of [
+      "genre",
+      "level",
+      "goal",
+      "repertoire",
+      "availability",
+    ] as const)
+      if (has(`options.${list}.${id}`))
+        return translate(`options.${list}.${id}`);
     return id;
   };
   /** Instrument, ou « Un groupe » pour la recherche d'un groupe. */
@@ -147,7 +154,9 @@ export function makeI18n({ locale, timeZone, catalog }: I18nData) {
 
   /** Traduit si c'est une clé connue, sinon rend le texte tel quel. */
   const listOf = (items: string[]) =>
-    new Intl.ListFormat(intl, { style: "long", type: "conjunction" }).format(items);
+    new Intl.ListFormat(intl, { style: "long", type: "conjunction" }).format(
+      items,
+    );
   const msg = (keyOrText: string, params?: Params) => {
     const { key, params: own } = decodeMessage(keyOrText);
     if (!has(key)) return keyOrText;
@@ -169,7 +178,9 @@ export function makeI18n({ locale, timeZone, catalog }: I18nData) {
       all.rules = String(all.rules)
         .split(",")
         .map((id) =>
-          translate(`errors.passwordRule.${id}`, { min: PASSWORD_MIN_LENGTH }).toLowerCase(),
+          translate(`errors.passwordRule.${id}`, {
+            min: PASSWORD_MIN_LENGTH,
+          }).toLowerCase(),
         )
         .join(", ");
     return translate(key, all);
@@ -194,7 +205,11 @@ export function makeI18n({ locale, timeZone, catalog }: I18nData) {
 export type I18n = ReturnType<typeof makeI18n>;
 
 const I18nContext = createContext<I18n>(
-  makeI18n({ locale: DEFAULT_LOCALE, timeZone: DEFAULT_TIME_ZONE, catalog: {} }),
+  makeI18n({
+    locale: DEFAULT_LOCALE,
+    timeZone: DEFAULT_TIME_ZONE,
+    catalog: {},
+  }),
 );
 
 export function I18nProvider({

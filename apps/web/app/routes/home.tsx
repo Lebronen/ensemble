@@ -10,13 +10,13 @@ import {
 } from "lucide-react";
 import { data, Link, useRouteLoaderData, useSearchParams } from "react-router";
 import { Alert } from "~/components/form";
+import { LanguageSelect } from "~/components/language-select";
 import { buttonClass } from "~/components/page";
 import { Tutorial } from "~/components/tutorial";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { getUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/home";
 import type { loader as layoutLoader } from "./layout";
-import { LanguageSelect } from "~/components/language-select";
-import { metaI18n, useI18n } from "~/lib/i18n";
 
 export const meta: Route.MetaFunction = ({ matches }) => {
   const { t } = metaI18n(matches);

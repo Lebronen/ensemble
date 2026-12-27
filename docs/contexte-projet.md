@@ -46,7 +46,7 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 | Vie privée                      | Seul le prénom est affiché publiquement ; le nom est stocké à part, lisible par son seul propriétaire. Seule la position centrale de la ville est enregistrée.                                       |
 | Âge                             | Inscription réservée aux 18 ans et plus.                                                                                                                                                             |
 | Sécurité                        | Les moyens les plus modernes et les plus sûrs (voir section 4).                                                                                                                                      |
-| Langues                         | Site en 10 langues (fr, en, es, de, it, pt, hu, ja, zh, ar), français de référence ; textes légaux traduits, seule la version française fait foi. Documentation et code en français.               |
+| Langues                         | Site en 10 langues (fr, en, es, de, it, pt, hu, ja, zh, ar), français de référence ; textes légaux traduits, seule la version française fait foi. Documentation et code en français.                 |
 | Monde                           | Villes du monde entier (GeoNames) en plus des communes françaises ; prix en euros.                                                                                                                   |
 
 ---

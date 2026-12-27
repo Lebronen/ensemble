@@ -3,8 +3,8 @@ import {
   type NotificationSetting,
 } from "@app/shared/notifications";
 import { useFetcher } from "react-router";
-import type { NotificationSettingsResult } from "~/routes/api-notifications";
 import { useI18n } from "~/lib/i18n";
+import type { NotificationSettingsResult } from "~/routes/api-notifications";
 
 /** Choix des notifications par e-mail, enregistrés dès qu'une case change. */
 export function NotificationSettings({

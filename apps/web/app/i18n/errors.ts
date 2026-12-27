@@ -12,16 +12,19 @@ export default defineMessages({
     passwordMissing: "Il manque : {rules}.",
     passwordTooLong: "Mot de passe trop long (72 octets maximum).",
     passwordMismatch: "Les deux mots de passe ne correspondent pas.",
-    passwordContainsEmail: "Le mot de passe ne doit pas reprendre votre adresse e-mail.",
+    passwordContainsEmail:
+      "Le mot de passe ne doit pas reprendre votre adresse e-mail.",
     passwordRequired: "Saisissez votre mot de passe.",
     emailTooLong: "Adresse e-mail trop longue.",
     emailInvalid: "Adresse e-mail invalide.",
     firstNameRequired: "Le prénom est obligatoire.",
     firstNameTooLong: "Le prénom est trop long (50 caractères maximum).",
-    firstNameInvalid: "Le prénom ne peut contenir que des lettres, des espaces, des apostrophes et des tirets.",
+    firstNameInvalid:
+      "Le prénom ne peut contenir que des lettres, des espaces, des apostrophes et des tirets.",
     lastNameRequired: "Le nom est obligatoire.",
     lastNameTooLong: "Le nom est trop long (50 caractères maximum).",
-    lastNameInvalid: "Le nom ne peut contenir que des lettres, des espaces, des apostrophes et des tirets.",
+    lastNameInvalid:
+      "Le nom ne peut contenir que des lettres, des espaces, des apostrophes et des tirets.",
     cityRequired: "Choisissez votre ville dans la liste.",
     unknownChoice: "Choix inconnu.",
     instrumentsRequired: "Choisissez au moins un instrument.",
@@ -29,12 +32,15 @@ export default defineMessages({
     inBandRequired: "Indiquez si vous faites déjà partie d'un groupe.",
     genresRequired: "Choisissez au moins un style.",
     goalsRequired: "Choisissez au moins un objectif.",
-    repertoireRequired: "Indiquez si vous jouez des reprises, des compositions ou les deux.",
+    repertoireRequired:
+      "Indiquez si vous jouez des reprises, des compositions ou les deux.",
     availabilityRequired: "Indiquez quand vous êtes disponible.",
     levelRequired: "Indiquez votre niveau pour chaque instrument.",
     levelWithoutInstrument: "Niveau donné pour un instrument non choisi.",
-    adultRequired: "L'inscription est réservée aux personnes de {age} ans et plus.",
-    termsRequired: "Vous devez accepter les conditions d'utilisation pour créer un compte.",
+    adultRequired:
+      "L'inscription est réservée aux personnes de {age} ans et plus.",
+    termsRequired:
+      "Vous devez accepter les conditions d'utilisation pour créer un compte.",
     maxChars: "{max} caractères maximum.",
     maxItems: "{max} choix maximum.",
     reasonRequired: "Choisissez un motif.",
@@ -52,7 +58,8 @@ export default defineMessages({
     decisionRequired: "Choisissez une décision.",
     warningTooShort: "Rédigez l'avertissement ({min} caractères au moins).",
     durationRequired: "Choisissez une durée.",
-    suspensionReasonTooShort: "Indiquez le motif ({min} caractères au moins), il sera envoyé à la personne.",
+    suspensionReasonTooShort:
+      "Indiquez le motif ({min} caractères au moins), il sera envoyé à la personne.",
   },
   en: {
     passwordRule: {
@@ -70,10 +77,12 @@ export default defineMessages({
     emailInvalid: "Invalid email address.",
     firstNameRequired: "First name is required.",
     firstNameTooLong: "First name is too long (50 characters maximum).",
-    firstNameInvalid: "First name can only contain letters, spaces, apostrophes and hyphens.",
+    firstNameInvalid:
+      "First name can only contain letters, spaces, apostrophes and hyphens.",
     lastNameRequired: "Last name is required.",
     lastNameTooLong: "Last name is too long (50 characters maximum).",
-    lastNameInvalid: "Last name can only contain letters, spaces, apostrophes and hyphens.",
+    lastNameInvalid:
+      "Last name can only contain letters, spaces, apostrophes and hyphens.",
     cityRequired: "Choose your city from the list.",
     unknownChoice: "Unknown choice.",
     instrumentsRequired: "Choose at least one instrument.",
@@ -104,7 +113,8 @@ export default defineMessages({
     decisionRequired: "Choose a decision.",
     warningTooShort: "Write the warning (at least {min} characters).",
     durationRequired: "Choose a duration.",
-    suspensionReasonTooShort: "Give the reason (at least {min} characters); it will be sent to the person.",
+    suspensionReasonTooShort:
+      "Give the reason (at least {min} characters); it will be sent to the person.",
   },
   es: {
     passwordRule: {
@@ -116,16 +126,21 @@ export default defineMessages({
     passwordMissing: "Falta: {rules}.",
     passwordTooLong: "Contraseña demasiado larga (72 bytes como máximo).",
     passwordMismatch: "Las dos contraseñas no coinciden.",
-    passwordContainsEmail: "La contraseña no debe contener tu correo electrónico.",
+    passwordContainsEmail:
+      "La contraseña no debe contener tu correo electrónico.",
     passwordRequired: "Escribe tu contraseña.",
     emailTooLong: "Correo electrónico demasiado largo.",
     emailInvalid: "Correo electrónico no válido.",
     firstNameRequired: "El nombre es obligatorio.",
-    firstNameTooLong: "El nombre es demasiado largo (50 caracteres como máximo).",
-    firstNameInvalid: "El nombre solo puede contener letras, espacios, apóstrofos y guiones.",
+    firstNameTooLong:
+      "El nombre es demasiado largo (50 caracteres como máximo).",
+    firstNameInvalid:
+      "El nombre solo puede contener letras, espacios, apóstrofos y guiones.",
     lastNameRequired: "Los apellidos son obligatorios.",
-    lastNameTooLong: "Los apellidos son demasiado largos (50 caracteres como máximo).",
-    lastNameInvalid: "Los apellidos solo pueden contener letras, espacios, apóstrofos y guiones.",
+    lastNameTooLong:
+      "Los apellidos son demasiado largos (50 caracteres como máximo).",
+    lastNameInvalid:
+      "Los apellidos solo pueden contener letras, espacios, apóstrofos y guiones.",
     cityRequired: "Elige tu ciudad en la lista.",
     unknownChoice: "Opción desconocida.",
     instrumentsRequired: "Elige al menos un instrumento.",
@@ -133,12 +148,14 @@ export default defineMessages({
     inBandRequired: "Indica si ya formas parte de un grupo.",
     genresRequired: "Elige al menos un estilo.",
     goalsRequired: "Elige al menos un objetivo.",
-    repertoireRequired: "Indica si tocas versiones, composiciones propias o ambas.",
+    repertoireRequired:
+      "Indica si tocas versiones, composiciones propias o ambas.",
     availabilityRequired: "Indica cuándo estás disponible.",
     levelRequired: "Indica tu nivel en cada instrumento.",
     levelWithoutInstrument: "Nivel indicado para un instrumento no elegido.",
     adultRequired: "El registro está reservado a personas de {age} años o más.",
-    termsRequired: "Debes aceptar las condiciones de uso para crear una cuenta.",
+    termsRequired:
+      "Debes aceptar las condiciones de uso para crear una cuenta.",
     maxChars: "{max} caracteres como máximo.",
     maxItems: "{max} opciones como máximo.",
     reasonRequired: "Elige un motivo.",
@@ -156,7 +173,8 @@ export default defineMessages({
     decisionRequired: "Elige una decisión.",
     warningTooShort: "Redacta la advertencia ({min} caracteres como mínimo).",
     durationRequired: "Elige una duración.",
-    suspensionReasonTooShort: "Indica el motivo ({min} caracteres como mínimo); se enviará a la persona.",
+    suspensionReasonTooShort:
+      "Indica el motivo ({min} caracteres como mínimo); se enviará a la persona.",
   },
   de: {
     passwordRule: {
@@ -168,16 +186,19 @@ export default defineMessages({
     passwordMissing: "Es fehlt: {rules}.",
     passwordTooLong: "Passwort zu lang (höchstens 72 Bytes).",
     passwordMismatch: "Die beiden Passwörter stimmen nicht überein.",
-    passwordContainsEmail: "Das Passwort darf deine E-Mail-Adresse nicht enthalten.",
+    passwordContainsEmail:
+      "Das Passwort darf deine E-Mail-Adresse nicht enthalten.",
     passwordRequired: "Gib dein Passwort ein.",
     emailTooLong: "E-Mail-Adresse zu lang.",
     emailInvalid: "Ungültige E-Mail-Adresse.",
     firstNameRequired: "Der Vorname ist erforderlich.",
     firstNameTooLong: "Der Vorname ist zu lang (höchstens 50 Zeichen).",
-    firstNameInvalid: "Der Vorname darf nur Buchstaben, Leerzeichen, Apostrophe und Bindestriche enthalten.",
+    firstNameInvalid:
+      "Der Vorname darf nur Buchstaben, Leerzeichen, Apostrophe und Bindestriche enthalten.",
     lastNameRequired: "Der Nachname ist erforderlich.",
     lastNameTooLong: "Der Nachname ist zu lang (höchstens 50 Zeichen).",
-    lastNameInvalid: "Der Nachname darf nur Buchstaben, Leerzeichen, Apostrophe und Bindestriche enthalten.",
+    lastNameInvalid:
+      "Der Nachname darf nur Buchstaben, Leerzeichen, Apostrophe und Bindestriche enthalten.",
     cityRequired: "Wähle deine Stadt aus der Liste.",
     unknownChoice: "Unbekannte Auswahl.",
     instrumentsRequired: "Wähle mindestens ein Instrument.",
@@ -185,12 +206,15 @@ export default defineMessages({
     inBandRequired: "Gib an, ob du schon in einer Band bist.",
     genresRequired: "Wähle mindestens eine Stilrichtung.",
     goalsRequired: "Wähle mindestens ein Ziel.",
-    repertoireRequired: "Gib an, ob du Coverversionen, eigene Songs oder beides spielst.",
+    repertoireRequired:
+      "Gib an, ob du Coverversionen, eigene Songs oder beides spielst.",
     availabilityRequired: "Gib an, wann du Zeit hast.",
     levelRequired: "Gib dein Niveau für jedes Instrument an.",
-    levelWithoutInstrument: "Niveau für ein nicht ausgewähltes Instrument angegeben.",
+    levelWithoutInstrument:
+      "Niveau für ein nicht ausgewähltes Instrument angegeben.",
     adultRequired: "Die Registrierung ist nur ab {age} Jahren möglich.",
-    termsRequired: "Du musst die Nutzungsbedingungen akzeptieren, um ein Konto zu erstellen.",
+    termsRequired:
+      "Du musst die Nutzungsbedingungen akzeptieren, um ein Konto zu erstellen.",
     maxChars: "Höchstens {max} Zeichen.",
     maxItems: "Höchstens {max} Auswahlen.",
     reasonRequired: "Wähle einen Grund.",
@@ -208,7 +232,8 @@ export default defineMessages({
     decisionRequired: "Wähle eine Entscheidung.",
     warningTooShort: "Verfasse die Verwarnung (mindestens {min} Zeichen).",
     durationRequired: "Wähle eine Dauer.",
-    suspensionReasonTooShort: "Gib den Grund an (mindestens {min} Zeichen); er wird an die Person gesendet.",
+    suspensionReasonTooShort:
+      "Gib den Grund an (mindestens {min} Zeichen); er wird an die Person gesendet.",
   },
   it: {
     passwordRule: {
@@ -220,16 +245,19 @@ export default defineMessages({
     passwordMissing: "Manca: {rules}.",
     passwordTooLong: "Password troppo lunga (massimo 72 byte).",
     passwordMismatch: "Le due password non coincidono.",
-    passwordContainsEmail: "La password non deve contenere il tuo indirizzo e-mail.",
+    passwordContainsEmail:
+      "La password non deve contenere il tuo indirizzo e-mail.",
     passwordRequired: "Inserisci la password.",
     emailTooLong: "Indirizzo e-mail troppo lungo.",
     emailInvalid: "Indirizzo e-mail non valido.",
     firstNameRequired: "Il nome è obbligatorio.",
     firstNameTooLong: "Il nome è troppo lungo (massimo 50 caratteri).",
-    firstNameInvalid: "Il nome può contenere solo lettere, spazi, apostrofi e trattini.",
+    firstNameInvalid:
+      "Il nome può contenere solo lettere, spazi, apostrofi e trattini.",
     lastNameRequired: "Il cognome è obbligatorio.",
     lastNameTooLong: "Il cognome è troppo lungo (massimo 50 caratteri).",
-    lastNameInvalid: "Il cognome può contenere solo lettere, spazi, apostrofi e trattini.",
+    lastNameInvalid:
+      "Il cognome può contenere solo lettere, spazi, apostrofi e trattini.",
     cityRequired: "Scegli la tua città dall'elenco.",
     unknownChoice: "Scelta sconosciuta.",
     instrumentsRequired: "Scegli almeno uno strumento.",
@@ -241,7 +269,8 @@ export default defineMessages({
     availabilityRequired: "Indica quando sei disponibile.",
     levelRequired: "Indica il tuo livello per ogni strumento.",
     levelWithoutInstrument: "Livello indicato per uno strumento non scelto.",
-    adultRequired: "L'iscrizione è riservata alle persone di almeno {age} anni.",
+    adultRequired:
+      "L'iscrizione è riservata alle persone di almeno {age} anni.",
     termsRequired: "Devi accettare le condizioni d'uso per creare un account.",
     maxChars: "Massimo {max} caratteri.",
     maxItems: "Massimo {max} scelte.",
@@ -260,7 +289,8 @@ export default defineMessages({
     decisionRequired: "Scegli una decisione.",
     warningTooShort: "Scrivi l'avvertimento (almeno {min} caratteri).",
     durationRequired: "Scegli una durata.",
-    suspensionReasonTooShort: "Indica il motivo (almeno {min} caratteri); sarà inviato alla persona.",
+    suspensionReasonTooShort:
+      "Indica il motivo (almeno {min} caratteri); sarà inviato alla persona.",
   },
   pt: {
     passwordRule: {
@@ -272,16 +302,20 @@ export default defineMessages({
     passwordMissing: "Falta: {rules}.",
     passwordTooLong: "Palavra-passe demasiado longa (máximo 72 bytes).",
     passwordMismatch: "As duas palavras-passe não coincidem.",
-    passwordContainsEmail: "A palavra-passe não pode conter o seu endereço de e-mail.",
+    passwordContainsEmail:
+      "A palavra-passe não pode conter o seu endereço de e-mail.",
     passwordRequired: "Introduza a sua palavra-passe.",
     emailTooLong: "Endereço de e-mail demasiado longo.",
     emailInvalid: "Endereço de e-mail inválido.",
     firstNameRequired: "O nome próprio é obrigatório.",
-    firstNameTooLong: "O nome próprio é demasiado longo (máximo 50 caracteres).",
-    firstNameInvalid: "O nome próprio só pode conter letras, espaços, apóstrofos e hífenes.",
+    firstNameTooLong:
+      "O nome próprio é demasiado longo (máximo 50 caracteres).",
+    firstNameInvalid:
+      "O nome próprio só pode conter letras, espaços, apóstrofos e hífenes.",
     lastNameRequired: "O apelido é obrigatório.",
     lastNameTooLong: "O apelido é demasiado longo (máximo 50 caracteres).",
-    lastNameInvalid: "O apelido só pode conter letras, espaços, apóstrofos e hífenes.",
+    lastNameInvalid:
+      "O apelido só pode conter letras, espaços, apóstrofos e hífenes.",
     cityRequired: "Escolha a sua cidade na lista.",
     unknownChoice: "Opção desconhecida.",
     instrumentsRequired: "Escolha pelo menos um instrumento.",
@@ -294,7 +328,8 @@ export default defineMessages({
     levelRequired: "Indique o seu nível em cada instrumento.",
     levelWithoutInstrument: "Nível indicado para um instrumento não escolhido.",
     adultRequired: "O registo está reservado a pessoas com {age} anos ou mais.",
-    termsRequired: "Tem de aceitar as condições de utilização para criar uma conta.",
+    termsRequired:
+      "Tem de aceitar as condições de utilização para criar uma conta.",
     maxChars: "Máximo {max} caracteres.",
     maxItems: "Máximo {max} opções.",
     reasonRequired: "Escolha um motivo.",
@@ -312,7 +347,8 @@ export default defineMessages({
     decisionRequired: "Escolha uma decisão.",
     warningTooShort: "Escreva o aviso (pelo menos {min} caracteres).",
     durationRequired: "Escolha uma duração.",
-    suspensionReasonTooShort: "Indique o motivo (pelo menos {min} caracteres); será enviado à pessoa.",
+    suspensionReasonTooShort:
+      "Indique o motivo (pelo menos {min} caracteres); será enviado à pessoa.",
   },
   hu: {
     passwordRule: {
@@ -330,10 +366,12 @@ export default defineMessages({
     emailInvalid: "Érvénytelen e-mail-cím.",
     firstNameRequired: "A keresztnév kötelező.",
     firstNameTooLong: "A keresztnév túl hosszú (legfeljebb 50 karakter).",
-    firstNameInvalid: "A keresztnév csak betűket, szóközt, aposztrófot és kötőjelet tartalmazhat.",
+    firstNameInvalid:
+      "A keresztnév csak betűket, szóközt, aposztrófot és kötőjelet tartalmazhat.",
     lastNameRequired: "A vezetéknév kötelező.",
     lastNameTooLong: "A vezetéknév túl hosszú (legfeljebb 50 karakter).",
-    lastNameInvalid: "A vezetéknév csak betűket, szóközt, aposztrófot és kötőjelet tartalmazhat.",
+    lastNameInvalid:
+      "A vezetéknév csak betűket, szóközt, aposztrófot és kötőjelet tartalmazhat.",
     cityRequired: "Válaszd ki a településedet a listából.",
     unknownChoice: "Ismeretlen választás.",
     instrumentsRequired: "Válassz legalább egy hangszert.",
@@ -341,12 +379,14 @@ export default defineMessages({
     inBandRequired: "Add meg, hogy tagja vagy-e már egy zenekarnak.",
     genresRequired: "Válassz legalább egy stílust.",
     goalsRequired: "Válassz legalább egy célt.",
-    repertoireRequired: "Add meg, hogy feldolgozásokat, saját szerzeményeket vagy mindkettőt játszol-e.",
+    repertoireRequired:
+      "Add meg, hogy feldolgozásokat, saját szerzeményeket vagy mindkettőt játszol-e.",
     availabilityRequired: "Add meg, mikor érsz rá.",
     levelRequired: "Add meg a szintedet minden hangszeren.",
     levelWithoutInstrument: "Nem kiválasztott hangszerhez adtál meg szintet.",
     adultRequired: "A regisztráció {age} éves kortól lehetséges.",
-    termsRequired: "Fiók létrehozásához el kell fogadnod a felhasználási feltételeket.",
+    termsRequired:
+      "Fiók létrehozásához el kell fogadnod a felhasználási feltételeket.",
     maxChars: "Legfeljebb {max} karakter.",
     maxItems: "Legfeljebb {max} választás.",
     reasonRequired: "Válassz okot.",
@@ -364,7 +404,8 @@ export default defineMessages({
     decisionRequired: "Válassz döntést.",
     warningTooShort: "Írd meg a figyelmeztetést (legalább {min} karakter).",
     durationRequired: "Válassz időtartamot.",
-    suspensionReasonTooShort: "Add meg az indoklást (legalább {min} karakter); ezt elküldjük az érintettnek.",
+    suspensionReasonTooShort:
+      "Add meg az indoklást (legalább {min} karakter); ezt elküldjük az érintettnek.",
   },
   ja: {
     passwordRule: {
@@ -382,10 +423,12 @@ export default defineMessages({
     emailInvalid: "メールアドレスが正しくありません。",
     firstNameRequired: "名は必須です。",
     firstNameTooLong: "名が長すぎます（50文字まで）。",
-    firstNameInvalid: "名に使えるのは文字、スペース、アポストロフィ、ハイフンだけです。",
+    firstNameInvalid:
+      "名に使えるのは文字、スペース、アポストロフィ、ハイフンだけです。",
     lastNameRequired: "姓は必須です。",
     lastNameTooLong: "姓が長すぎます（50文字まで）。",
-    lastNameInvalid: "姓に使えるのは文字、スペース、アポストロフィ、ハイフンだけです。",
+    lastNameInvalid:
+      "姓に使えるのは文字、スペース、アポストロフィ、ハイフンだけです。",
     cityRequired: "リストから都市を選んでください。",
     unknownChoice: "不明な選択肢です。",
     instrumentsRequired: "楽器を1つ以上選んでください。",
@@ -393,7 +436,8 @@ export default defineMessages({
     inBandRequired: "すでにバンドに所属しているか選んでください。",
     genresRequired: "ジャンルを1つ以上選んでください。",
     goalsRequired: "目標を1つ以上選んでください。",
-    repertoireRequired: "カバー、オリジナル、またはその両方のどれを演奏するか選んでください。",
+    repertoireRequired:
+      "カバー、オリジナル、またはその両方のどれを演奏するか選んでください。",
     availabilityRequired: "活動できる時間帯を選んでください。",
     levelRequired: "それぞれの楽器のレベルを選んでください。",
     levelWithoutInstrument: "選んでいない楽器にレベルが指定されています。",
@@ -416,7 +460,8 @@ export default defineMessages({
     decisionRequired: "対応を選んでください。",
     warningTooShort: "警告文を入力してください（{min}文字以上）。",
     durationRequired: "期間を選んでください。",
-    suspensionReasonTooShort: "理由を入力してください（{min}文字以上）。本人に送信されます。",
+    suspensionReasonTooShort:
+      "理由を入力してください（{min}文字以上）。本人に送信されます。",
   },
   zh: {
     passwordRule: {
@@ -486,10 +531,12 @@ export default defineMessages({
     emailInvalid: "البريد الإلكتروني غير صالح.",
     firstNameRequired: "الاسم الأول مطلوب.",
     firstNameTooLong: "الاسم الأول طويل جدًا (50 حرفًا كحد أقصى).",
-    firstNameInvalid: "يمكن أن يحتوي الاسم الأول على حروف ومسافات وفواصل عليا وشرطات فقط.",
+    firstNameInvalid:
+      "يمكن أن يحتوي الاسم الأول على حروف ومسافات وفواصل عليا وشرطات فقط.",
     lastNameRequired: "اسم العائلة مطلوب.",
     lastNameTooLong: "اسم العائلة طويل جدًا (50 حرفًا كحد أقصى).",
-    lastNameInvalid: "يمكن أن يحتوي اسم العائلة على حروف ومسافات وفواصل عليا وشرطات فقط.",
+    lastNameInvalid:
+      "يمكن أن يحتوي اسم العائلة على حروف ومسافات وفواصل عليا وشرطات فقط.",
     cityRequired: "اختر مدينتك من القائمة.",
     unknownChoice: "اختيار غير معروف.",
     instrumentsRequired: "اختر آلة واحدة على الأقل.",
@@ -497,7 +544,8 @@ export default defineMessages({
     inBandRequired: "حدّد ما إذا كنت عضوًا في فرقة بالفعل.",
     genresRequired: "اختر نمطًا واحدًا على الأقل.",
     goalsRequired: "اختر هدفًا واحدًا على الأقل.",
-    repertoireRequired: "حدّد ما إذا كنت تعزف أعمالًا لفنانين آخرين أو أعمالًا أصلية أو كليهما.",
+    repertoireRequired:
+      "حدّد ما إذا كنت تعزف أعمالًا لفنانين آخرين أو أعمالًا أصلية أو كليهما.",
     availabilityRequired: "حدّد أوقات تفرّغك.",
     levelRequired: "حدّد مستواك في كل آلة.",
     levelWithoutInstrument: "تم تحديد مستوى لآلة لم تخترها.",
@@ -520,6 +568,7 @@ export default defineMessages({
     decisionRequired: "اختر قرارًا.",
     warningTooShort: "اكتب التحذير ({min} أحرف على الأقل).",
     durationRequired: "اختر مدة.",
-    suspensionReasonTooShort: "أدخل السبب ({min} أحرف على الأقل)، وسيُرسل إلى الشخص.",
+    suspensionReasonTooShort:
+      "أدخل السبب ({min} أحرف على الأقل)، وسيُرسل إلى الشخص.",
   },
 });

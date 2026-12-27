@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
+import { messageKey } from "@app/shared/i18n";
 import { detectMedia, MEDIA_LIMITS, type MediaKind } from "@app/shared/media";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import sharp from "sharp";
-import { messageKey } from "@app/shared/i18n";
 
 export const MEDIA_BUCKET = "profile-media";
 
@@ -181,9 +181,7 @@ export async function uploadMedia(
       );
     return {
       ok: false,
-      error: limit
-        ? "media.limitShort"
-        : "media.uploadFailed",
+      error: limit ? "media.limitShort" : "media.uploadFailed",
     };
   }
   return { ok: true, id };

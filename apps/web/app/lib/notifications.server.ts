@@ -6,12 +6,7 @@ import {
 } from "@app/shared/notifications";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { adminClient } from "./admin.server";
-import {
-  emailTranslator,
-  localesOf,
-  sendEmail,
-  siteUrl,
-} from "./mail.server";
+import { emailTranslator, localesOf, sendEmail, siteUrl } from "./mail.server";
 import { runMaintenance } from "./maintenance.server";
 
 /**

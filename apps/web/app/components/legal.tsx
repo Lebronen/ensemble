@@ -40,8 +40,9 @@ export function LegalDocument({
           </Link>
         </p>
       )}
-      {body.map((block, i) => (
-        <Fragment key={i}>{renderBlock(block)}</Fragment>
+      {body.map((block) => (
+        // Chaque bloc d'un texte légal est unique : son texte sert de clé.
+        <Fragment key={block}>{renderBlock(block)}</Fragment>
       ))}
     </article>
   );
@@ -73,13 +74,13 @@ function renderList(lines: string[]): ReactNode {
   }
   return (
     <ul>
-      {items.map((item, i) => (
-        <li key={i}>
+      {items.map((item) => (
+        <li key={item.text}>
           {inline(item.text)}
           {item.children.length > 0 && (
             <ul>
-              {item.children.map((c, j) => (
-                <li key={j}>{inline(c)}</li>
+              {item.children.map((c) => (
+                <li key={c}>{inline(c)}</li>
               ))}
             </ul>
           )}
@@ -115,9 +116,7 @@ function inline(text: string): ReactNode[] {
       );
     } else {
       const value = m[4] !== undefined ? LEGAL_VARS[m[4]] : undefined;
-      out.push(
-        value === undefined ? m[0] : <V key={key}>{value}</V>,
-      );
+      out.push(value === undefined ? m[0] : <V key={key}>{value}</V>);
     }
     last = at + m[0].length;
   }

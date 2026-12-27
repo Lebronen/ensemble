@@ -1,10 +1,10 @@
 import { data, Link } from "react-router";
 import { AuthShell } from "~/components/form";
 import { MediaManager } from "~/components/media-manager";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { mediaByProfile } from "~/lib/media.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/bienvenue";
-import { metaI18n, useI18n } from "~/lib/i18n";
 
 export const meta: Route.MetaFunction = ({ matches }) => [
   { title: metaI18n(matches).t("auth.welcome.metaTitle") },
@@ -36,9 +36,7 @@ export default function Welcome({ loaderData }: Route.ComponentProps) {
           {t("auth.welcome.skip")}
         </Link>
       </div>
-      <p className="mt-4 text-xs text-muted">
-        {t("auth.welcome.later")}
-      </p>
+      <p className="mt-4 text-xs text-muted">{t("auth.welcome.later")}</p>
     </AuthShell>
   );
 }

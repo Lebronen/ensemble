@@ -4,7 +4,8 @@ import { defineMessages } from "./define";
 export default defineMessages({
   fr: {
     title: "Groupes",
-    subtitle: "Créez la page de votre groupe, invitez ses membres et publiez des annonces en son nom.",
+    subtitle:
+      "Créez la page de votre groupe, invitez ses membres et publiez des annonces en son nom.",
     create: "Créer un groupe",
     invalid: "Requête invalide.",
     tooMany: "Trop d'actions. Réessayez dans quelques minutes.",
@@ -13,7 +14,8 @@ export default defineMessages({
     join: "Rejoindre",
     refuse: "Refuser",
     news: "Nouveautés",
-    newsDesc: "Ce qui a changé pour vous dans vos groupes ces 30 derniers jours.",
+    newsDesc:
+      "Ce qui a changé pour vous dans vos groupes ces 30 derniers jours.",
     newTag: "Nouveau",
     mine: "Mes groupes",
     noneMine: "Vous ne faites encore partie d'aucun groupe sur Ensemble.",
@@ -28,7 +30,8 @@ export default defineMessages({
       someone: "Ensemble",
       aBand: "un groupe",
       band_admin: "{who} vous a nommé administrateur de <band>{name}</band>.",
-      band_unadmin: "{who} vous a retiré le rôle d'administrateur de <band>{name}</band>.",
+      band_unadmin:
+        "{who} vous a retiré le rôle d'administrateur de <band>{name}</band>.",
       band_removed: "{who} vous a retiré du groupe <band>{name}</band>.",
       band_deleted: "{who} a supprimé le groupe <band>{name}</band>.",
     },
@@ -48,7 +51,8 @@ export default defineMessages({
     },
     memberFallback: "Membre",
     new: {
-      subtitle: "Vous en serez l'administrateur. Vous pourrez ensuite ajouter des photos, inviter les membres et publier des annonces.",
+      subtitle:
+        "Vous en serez l'administrateur. Vous pourrez ensuite ajouter des photos, inviter les membres et publier des annonces.",
       fixFields: "Certains champs sont à corriger.",
       tooMany: "Trop de groupes créés. Réessayez plus tard.",
       cityNotFound: "Ville introuvable. Réessayez dans un instant.",
@@ -83,7 +87,8 @@ export default defineMessages({
       media: "Photos, vocaux et vidéos",
       mediaDesc: "Visibles sur la page du groupe.",
       members: "Membres",
-      membersDesc: "Les membres inscrits peuvent être administrateurs : ils gèrent alors le groupe et ses annonces.",
+      membersDesc:
+        "Les membres inscrits peuvent être administrateurs : ils gèrent alors le groupe et ses annonces.",
       you: "(vous)",
       adminPill: "Administrateur",
       invitedPill: "Invitation envoyée",
@@ -95,7 +100,8 @@ export default defineMessages({
       cancelInvite: "Annuler",
       remove: "Retirer",
       inviteTitle: "Inviter un membre inscrit",
-      noContacts: "Vous pouvez inviter les personnes avec qui vous êtes en contact (réponse à une annonce acceptée). Vous n'en avez pas encore.",
+      noContacts:
+        "Vous pouvez inviter les personnes avec qui vous êtes en contact (réponse à une annonce acceptée). Vous n'en avez pas encore.",
       personToInvite: "Personne à inviter",
       chooseContact: "Choisir parmi vos contacts",
       invite: "Inviter",
@@ -105,13 +111,15 @@ export default defineMessages({
       instrumentOptional: "Instrument (facultatif)",
       add: "Ajouter",
       deleteTitle: "Supprimer le groupe",
-      deleteDesc: "La page, les médias, les membres et les annonces du groupe sont effacés définitivement. Les conversations déjà ouvertes restent.",
+      deleteDesc:
+        "La page, les médias, les membres et les annonces du groupe sont effacés définitivement. Les conversations déjà ouvertes restent.",
       retypeLabel: "Recopiez « {name} » pour confirmer",
     },
   },
   en: {
     title: "Bands",
-    subtitle: "Create your band's page, invite its members and post listings on its behalf.",
+    subtitle:
+      "Create your band's page, invite its members and post listings on its behalf.",
     create: "Create a band",
     invalid: "Invalid request.",
     tooMany: "Too many actions. Try again in a few minutes.",
@@ -155,7 +163,8 @@ export default defineMessages({
     },
     memberFallback: "Member",
     new: {
-      subtitle: "You'll be its admin. You can then add photos, invite members and post listings.",
+      subtitle:
+        "You'll be its admin. You can then add photos, invite members and post listings.",
       fixFields: "Some fields need correcting.",
       tooMany: "Too many bands created. Try again later.",
       cityNotFound: "City not found. Try again in a moment.",
@@ -190,7 +199,8 @@ export default defineMessages({
       media: "Photos, voice notes and videos",
       mediaDesc: "Shown on the band's page.",
       members: "Members",
-      membersDesc: "Registered members can be admins: they then manage the band and its listings.",
+      membersDesc:
+        "Registered members can be admins: they then manage the band and its listings.",
       you: "(you)",
       adminPill: "Admin",
       invitedPill: "Invitation sent",
@@ -202,7 +212,8 @@ export default defineMessages({
       cancelInvite: "Cancel",
       remove: "Remove",
       inviteTitle: "Invite a registered member",
-      noContacts: "You can invite people you're in contact with (an accepted reply to a listing). You don't have any yet.",
+      noContacts:
+        "You can invite people you're in contact with (an accepted reply to a listing). You don't have any yet.",
       personToInvite: "Person to invite",
       chooseContact: "Choose from your contacts",
       invite: "Invite",
@@ -212,13 +223,15 @@ export default defineMessages({
       instrumentOptional: "Instrument (optional)",
       add: "Add",
       deleteTitle: "Delete the band",
-      deleteDesc: "The band's page, media, members and listings are permanently erased. Conversations already open remain.",
+      deleteDesc:
+        "The band's page, media, members and listings are permanently erased. Conversations already open remain.",
       retypeLabel: "Type “{name}” to confirm",
     },
   },
   es: {
     title: "Grupos",
-    subtitle: "Crea la página de tu grupo, invita a sus miembros y publica anuncios en su nombre.",
+    subtitle:
+      "Crea la página de tu grupo, invita a sus miembros y publica anuncios en su nombre.",
     create: "Crear un grupo",
     invalid: "Solicitud no válida.",
     tooMany: "Demasiadas acciones. Vuelve a intentarlo dentro de unos minutos.",
@@ -227,7 +240,8 @@ export default defineMessages({
     join: "Unirme",
     refuse: "Rechazar",
     news: "Novedades",
-    newsDesc: "Lo que ha cambiado para ti en tus grupos en los últimos 30 días.",
+    newsDesc:
+      "Lo que ha cambiado para ti en tus grupos en los últimos 30 días.",
     newTag: "Nuevo",
     mine: "Mis grupos",
     noneMine: "Todavía no formas parte de ningún grupo en Ensemble.",
@@ -242,7 +256,8 @@ export default defineMessages({
       someone: "Ensemble",
       aBand: "un grupo",
       band_admin: "{who} te ha nombrado administrador de <band>{name}</band>.",
-      band_unadmin: "{who} te ha retirado el rol de administrador de <band>{name}</band>.",
+      band_unadmin:
+        "{who} te ha retirado el rol de administrador de <band>{name}</band>.",
       band_removed: "{who} te ha retirado del grupo <band>{name}</band>.",
       band_deleted: "{who} ha eliminado el grupo <band>{name}</band>.",
     },
@@ -262,7 +277,8 @@ export default defineMessages({
     },
     memberFallback: "Miembro",
     new: {
-      subtitle: "Serás su administrador. Después podrás añadir fotos, invitar a los miembros y publicar anuncios.",
+      subtitle:
+        "Serás su administrador. Después podrás añadir fotos, invitar a los miembros y publicar anuncios.",
       fixFields: "Hay campos que corregir.",
       tooMany: "Demasiados grupos creados. Inténtalo más tarde.",
       cityNotFound: "Ciudad no encontrada. Vuelve a intentarlo en un momento.",
@@ -279,7 +295,8 @@ export default defineMessages({
       seeking: "Puestos vacantes",
       seekingHint: "Déjalo vacío si el grupo está completo.",
       bio: "Presentación",
-      bioPlaceholder: "Vuestra música, vuestras influencias, vuestros proyectos…",
+      bioPlaceholder:
+        "Vuestra música, vuestras influencias, vuestros proyectos…",
     },
     manage: {
       title: "Gestionar {name}",
@@ -297,7 +314,8 @@ export default defineMessages({
       media: "Fotos, notas de voz y vídeos",
       mediaDesc: "Visibles en la página del grupo.",
       members: "Miembros",
-      membersDesc: "Los miembros registrados pueden ser administradores: entonces gestionan el grupo y sus anuncios.",
+      membersDesc:
+        "Los miembros registrados pueden ser administradores: entonces gestionan el grupo y sus anuncios.",
       you: "(tú)",
       adminPill: "Administrador",
       invitedPill: "Invitación enviada",
@@ -309,7 +327,8 @@ export default defineMessages({
       cancelInvite: "Cancelar",
       remove: "Retirar",
       inviteTitle: "Invitar a un miembro registrado",
-      noContacts: "Puedes invitar a las personas con las que estás en contacto (respuesta a un anuncio aceptada). Todavía no tienes ninguna.",
+      noContacts:
+        "Puedes invitar a las personas con las que estás en contacto (respuesta a un anuncio aceptada). Todavía no tienes ninguna.",
       personToInvite: "Persona a invitar",
       chooseContact: "Elegir entre tus contactos",
       invite: "Invitar",
@@ -319,13 +338,15 @@ export default defineMessages({
       instrumentOptional: "Instrumento (opcional)",
       add: "Añadir",
       deleteTitle: "Eliminar el grupo",
-      deleteDesc: "La página, los archivos, los miembros y los anuncios del grupo se borran definitivamente. Las conversaciones ya abiertas se mantienen.",
+      deleteDesc:
+        "La página, los archivos, los miembros y los anuncios del grupo se borran definitivamente. Las conversaciones ya abiertas se mantienen.",
       retypeLabel: "Escribe «{name}» para confirmar",
     },
   },
   de: {
     title: "Bands",
-    subtitle: "Erstelle die Seite deiner Band, lade ihre Mitglieder ein und veröffentliche Anzeigen in ihrem Namen.",
+    subtitle:
+      "Erstelle die Seite deiner Band, lade ihre Mitglieder ein und veröffentliche Anzeigen in ihrem Namen.",
     create: "Band erstellen",
     invalid: "Ungültige Anfrage.",
     tooMany: "Zu viele Aktionen. Versuche es in ein paar Minuten erneut.",
@@ -334,7 +355,8 @@ export default defineMessages({
     join: "Beitreten",
     refuse: "Ablehnen",
     news: "Neuigkeiten",
-    newsDesc: "Was sich in den letzten 30 Tagen in deinen Bands für dich geändert hat.",
+    newsDesc:
+      "Was sich in den letzten 30 Tagen in deinen Bands für dich geändert hat.",
     newTag: "Neu",
     mine: "Meine Bands",
     noneMine: "Du bist auf Ensemble noch in keiner Band.",
@@ -349,7 +371,8 @@ export default defineMessages({
       someone: "Ensemble",
       aBand: "eine Band",
       band_admin: "{who} hat dich zum Admin von <band>{name}</band> gemacht.",
-      band_unadmin: "{who} hat dir die Admin-Rolle in <band>{name}</band> entzogen.",
+      band_unadmin:
+        "{who} hat dir die Admin-Rolle in <band>{name}</band> entzogen.",
       band_removed: "{who} hat dich aus der Band <band>{name}</band> entfernt.",
       band_deleted: "{who} hat die Band <band>{name}</band> gelöscht.",
     },
@@ -369,7 +392,8 @@ export default defineMessages({
     },
     memberFallback: "Mitglied",
     new: {
-      subtitle: "Du wirst ihr Admin. Danach kannst du Fotos hinzufügen, Mitglieder einladen und Anzeigen veröffentlichen.",
+      subtitle:
+        "Du wirst ihr Admin. Danach kannst du Fotos hinzufügen, Mitglieder einladen und Anzeigen veröffentlichen.",
       fixFields: "Einige Felder müssen korrigiert werden.",
       tooMany: "Zu viele Bands erstellt. Versuche es später erneut.",
       cityNotFound: "Stadt nicht gefunden. Versuche es gleich noch einmal.",
@@ -398,13 +422,15 @@ export default defineMessages({
       memberAdded: "Mitglied hinzugefügt.",
       retypeName: "Gib den Namen der Band genau ein.",
       back: "Seite der Band ansehen",
-      created: "Die Band wurde erstellt. Füge Fotos hinzu und lade ihre Mitglieder ein.",
+      created:
+        "Die Band wurde erstellt. Füge Fotos hinzu und lade ihre Mitglieder ein.",
       info: "Informationen",
       save: "Speichern",
       media: "Fotos, Sprachnachrichten und Videos",
       mediaDesc: "Auf der Seite der Band sichtbar.",
       members: "Mitglieder",
-      membersDesc: "Registrierte Mitglieder können Admins sein: Sie verwalten dann die Band und ihre Anzeigen.",
+      membersDesc:
+        "Registrierte Mitglieder können Admins sein: Sie verwalten dann die Band und ihre Anzeigen.",
       you: "(du)",
       adminPill: "Admin",
       invitedPill: "Einladung gesendet",
@@ -416,7 +442,8 @@ export default defineMessages({
       cancelInvite: "Zurückziehen",
       remove: "Entfernen",
       inviteTitle: "Registriertes Mitglied einladen",
-      noContacts: "Du kannst Personen einladen, mit denen du in Kontakt bist (angenommene Antwort auf eine Anzeige). Du hast noch keine.",
+      noContacts:
+        "Du kannst Personen einladen, mit denen du in Kontakt bist (angenommene Antwort auf eine Anzeige). Du hast noch keine.",
       personToInvite: "Einzuladende Person",
       chooseContact: "Aus deinen Kontakten wählen",
       invite: "Einladen",
@@ -426,13 +453,15 @@ export default defineMessages({
       instrumentOptional: "Instrument (optional)",
       add: "Hinzufügen",
       deleteTitle: "Band löschen",
-      deleteDesc: "Seite, Medien, Mitglieder und Anzeigen der Band werden endgültig gelöscht. Bereits begonnene Unterhaltungen bleiben bestehen.",
+      deleteDesc:
+        "Seite, Medien, Mitglieder und Anzeigen der Band werden endgültig gelöscht. Bereits begonnene Unterhaltungen bleiben bestehen.",
       retypeLabel: "Gib „{name}“ ein, um zu bestätigen",
     },
   },
   it: {
     title: "Band",
-    subtitle: "Crea la pagina della tua band, invita i suoi membri e pubblica annunci a suo nome.",
+    subtitle:
+      "Crea la pagina della tua band, invita i suoi membri e pubblica annunci a suo nome.",
     create: "Crea una band",
     invalid: "Richiesta non valida.",
     tooMany: "Troppe azioni. Riprova tra qualche minuto.",
@@ -456,7 +485,8 @@ export default defineMessages({
       someone: "Ensemble",
       aBand: "una band",
       band_admin: "{who} ti ha nominato amministratore di <band>{name}</band>.",
-      band_unadmin: "{who} ti ha tolto il ruolo di amministratore di <band>{name}</band>.",
+      band_unadmin:
+        "{who} ti ha tolto il ruolo di amministratore di <band>{name}</band>.",
       band_removed: "{who} ti ha rimosso dalla band <band>{name}</band>.",
       band_deleted: "{who} ha eliminato la band <band>{name}</band>.",
     },
@@ -476,7 +506,8 @@ export default defineMessages({
     },
     memberFallback: "Membro",
     new: {
-      subtitle: "Ne sarai l'amministratore. Potrai poi aggiungere foto, invitare i membri e pubblicare annunci.",
+      subtitle:
+        "Ne sarai l'amministratore. Potrai poi aggiungere foto, invitare i membri e pubblicare annunci.",
       fixFields: "Alcuni campi vanno corretti.",
       tooMany: "Troppe band create. Riprova più tardi.",
       cityNotFound: "Città non trovata. Riprova tra un attimo.",
@@ -493,7 +524,8 @@ export default defineMessages({
       seeking: "Ruoli da coprire",
       seekingHint: "Lascia vuoto se la band è al completo.",
       bio: "Presentazione",
-      bioPlaceholder: "La vostra musica, le vostre influenze, i vostri progetti…",
+      bioPlaceholder:
+        "La vostra musica, le vostre influenze, i vostri progetti…",
     },
     manage: {
       title: "Gestisci {name}",
@@ -511,7 +543,8 @@ export default defineMessages({
       media: "Foto, note vocali e video",
       mediaDesc: "Visibili sulla pagina della band.",
       members: "Membri",
-      membersDesc: "I membri registrati possono essere amministratori: gestiscono allora la band e i suoi annunci.",
+      membersDesc:
+        "I membri registrati possono essere amministratori: gestiscono allora la band e i suoi annunci.",
       you: "(tu)",
       adminPill: "Amministratore",
       invitedPill: "Invito inviato",
@@ -523,7 +556,8 @@ export default defineMessages({
       cancelInvite: "Annulla",
       remove: "Rimuovi",
       inviteTitle: "Invita un membro registrato",
-      noContacts: "Puoi invitare le persone con cui sei in contatto (risposta a un annuncio accettata). Non ne hai ancora.",
+      noContacts:
+        "Puoi invitare le persone con cui sei in contatto (risposta a un annuncio accettata). Non ne hai ancora.",
       personToInvite: "Persona da invitare",
       chooseContact: "Scegli tra i tuoi contatti",
       invite: "Invita",
@@ -533,13 +567,15 @@ export default defineMessages({
       instrumentOptional: "Strumento (facoltativo)",
       add: "Aggiungi",
       deleteTitle: "Elimina la band",
-      deleteDesc: "La pagina, i contenuti, i membri e gli annunci della band vengono eliminati definitivamente. Le conversazioni già aperte restano.",
+      deleteDesc:
+        "La pagina, i contenuti, i membri e gli annunci della band vengono eliminati definitivamente. Le conversazioni già aperte restano.",
       retypeLabel: "Scrivi «{name}» per confermare",
     },
   },
   pt: {
     title: "Bandas",
-    subtitle: "Crie a página da sua banda, convide os membros e publique anúncios em nome dela.",
+    subtitle:
+      "Crie a página da sua banda, convide os membros e publique anúncios em nome dela.",
     create: "Criar uma banda",
     invalid: "Pedido inválido.",
     tooMany: "Demasiadas ações. Tente novamente daqui a alguns minutos.",
@@ -563,7 +599,8 @@ export default defineMessages({
       someone: "Ensemble",
       aBand: "uma banda",
       band_admin: "{who} nomeou-o administrador de <band>{name}</band>.",
-      band_unadmin: "{who} retirou-lhe o papel de administrador de <band>{name}</band>.",
+      band_unadmin:
+        "{who} retirou-lhe o papel de administrador de <band>{name}</band>.",
       band_removed: "{who} retirou-o da banda <band>{name}</band>.",
       band_deleted: "{who} eliminou a banda <band>{name}</band>.",
     },
@@ -583,7 +620,8 @@ export default defineMessages({
     },
     memberFallback: "Membro",
     new: {
-      subtitle: "Será o administrador. Depois pode adicionar fotos, convidar os membros e publicar anúncios.",
+      subtitle:
+        "Será o administrador. Depois pode adicionar fotos, convidar os membros e publicar anúncios.",
       fixFields: "Há campos a corrigir.",
       tooMany: "Demasiadas bandas criadas. Tente mais tarde.",
       cityNotFound: "Cidade não encontrada. Tente novamente daqui a pouco.",
@@ -600,7 +638,8 @@ export default defineMessages({
       seeking: "Lugares por preencher",
       seekingHint: "Deixe vazio se a banda estiver completa.",
       bio: "Apresentação",
-      bioPlaceholder: "A vossa música, as vossas influências, os vossos projetos…",
+      bioPlaceholder:
+        "A vossa música, as vossas influências, os vossos projetos…",
     },
     manage: {
       title: "Gerir {name}",
@@ -618,7 +657,8 @@ export default defineMessages({
       media: "Fotos, notas de voz e vídeos",
       mediaDesc: "Visíveis na página da banda.",
       members: "Membros",
-      membersDesc: "Os membros registados podem ser administradores: passam a gerir a banda e os seus anúncios.",
+      membersDesc:
+        "Os membros registados podem ser administradores: passam a gerir a banda e os seus anúncios.",
       you: "(você)",
       adminPill: "Administrador",
       invitedPill: "Convite enviado",
@@ -630,7 +670,8 @@ export default defineMessages({
       cancelInvite: "Cancelar",
       remove: "Retirar",
       inviteTitle: "Convidar um membro registado",
-      noContacts: "Pode convidar as pessoas com quem está em contacto (resposta a um anúncio aceite). Ainda não tem nenhuma.",
+      noContacts:
+        "Pode convidar as pessoas com quem está em contacto (resposta a um anúncio aceite). Ainda não tem nenhuma.",
       personToInvite: "Pessoa a convidar",
       chooseContact: "Escolher entre os seus contactos",
       invite: "Convidar",
@@ -640,13 +681,15 @@ export default defineMessages({
       instrumentOptional: "Instrumento (opcional)",
       add: "Adicionar",
       deleteTitle: "Eliminar a banda",
-      deleteDesc: "A página, os ficheiros, os membros e os anúncios da banda são apagados definitivamente. As conversas já abertas mantêm-se.",
+      deleteDesc:
+        "A página, os ficheiros, os membros e os anúncios da banda são apagados definitivamente. As conversas já abertas mantêm-se.",
       retypeLabel: "Escreva «{name}» para confirmar",
     },
   },
   hu: {
     title: "Zenekarok",
-    subtitle: "Hozd létre a zenekarod oldalát, hívd meg a tagokat, és adj fel hirdetéseket a nevében.",
+    subtitle:
+      "Hozd létre a zenekarod oldalát, hívd meg a tagokat, és adj fel hirdetéseket a nevében.",
     create: "Zenekar létrehozása",
     invalid: "Érvénytelen kérés.",
     tooMany: "Túl sok művelet. Próbáld újra néhány perc múlva.",
@@ -670,7 +713,8 @@ export default defineMessages({
       someone: "Ensemble",
       aBand: "egy zenekar",
       band_admin: "{who} adminisztrátorrá tett itt: <band>{name}</band>.",
-      band_unadmin: "{who} visszavonta az adminisztrátori szerepedet itt: <band>{name}</band>.",
+      band_unadmin:
+        "{who} visszavonta az adminisztrátori szerepedet itt: <band>{name}</band>.",
       band_removed: "{who} eltávolított a zenekarból: <band>{name}</band>.",
       band_deleted: "{who} törölte a zenekart: <band>{name}</band>.",
     },
@@ -690,7 +734,8 @@ export default defineMessages({
     },
     memberFallback: "Tag",
     new: {
-      subtitle: "Te leszel az adminisztrátora. Utána fotókat adhatsz hozzá, meghívhatod a tagokat és hirdetéseket adhatsz fel.",
+      subtitle:
+        "Te leszel az adminisztrátora. Utána fotókat adhatsz hozzá, meghívhatod a tagokat és hirdetéseket adhatsz fel.",
       fixFields: "Néhány mezőt javítani kell.",
       tooMany: "Túl sok zenekart hoztál létre. Próbáld újra később.",
       cityNotFound: "A település nem található. Próbáld újra kicsit később.",
@@ -725,7 +770,8 @@ export default defineMessages({
       media: "Fotók, hangüzenetek és videók",
       mediaDesc: "A zenekar oldalán láthatók.",
       members: "Tagok",
-      membersDesc: "A regisztrált tagok lehetnek adminisztrátorok: ők kezelik a zenekart és a hirdetéseit.",
+      membersDesc:
+        "A regisztrált tagok lehetnek adminisztrátorok: ők kezelik a zenekart és a hirdetéseit.",
       you: "(te)",
       adminPill: "Adminisztrátor",
       invitedPill: "Meghívó elküldve",
@@ -737,7 +783,8 @@ export default defineMessages({
       cancelInvite: "Visszavonás",
       remove: "Eltávolítás",
       inviteTitle: "Regisztrált tag meghívása",
-      noContacts: "Azokat hívhatod meg, akikkel kapcsolatban állsz (elfogadott válasz egy hirdetésre). Még nincs ilyen.",
+      noContacts:
+        "Azokat hívhatod meg, akikkel kapcsolatban állsz (elfogadott válasz egy hirdetésre). Még nincs ilyen.",
       personToInvite: "Meghívandó személy",
       chooseContact: "Válassz a kapcsolataid közül",
       invite: "Meghívás",
@@ -747,13 +794,15 @@ export default defineMessages({
       instrumentOptional: "Hangszer (nem kötelező)",
       add: "Hozzáadás",
       deleteTitle: "Zenekar törlése",
-      deleteDesc: "A zenekar oldala, médiafájljai, tagjai és hirdetései véglegesen törlődnek. A már megnyílt beszélgetések megmaradnak.",
+      deleteDesc:
+        "A zenekar oldala, médiafájljai, tagjai és hirdetései véglegesen törlődnek. A már megnyílt beszélgetések megmaradnak.",
       retypeLabel: "A megerősítéshez írd be: „{name}”",
     },
   },
   ja: {
     title: "バンド",
-    subtitle: "バンドのページを作成し、メンバーを招待して、バンド名義で投稿しましょう。",
+    subtitle:
+      "バンドのページを作成し、メンバーを招待して、バンド名義で投稿しましょう。",
     create: "バンドを作成",
     invalid: "無効なリクエストです。",
     tooMany: "操作が多すぎます。数分後にもう一度お試しください。",
@@ -777,8 +826,10 @@ export default defineMessages({
       someone: "Ensemble",
       aBand: "バンド",
       band_admin: "{who}さんがあなたを<band>{name}</band>の管理者にしました。",
-      band_unadmin: "{who}さんがあなたの<band>{name}</band>の管理者権限を外しました。",
-      band_removed: "{who}さんがあなたをバンド<band>{name}</band>から外しました。",
+      band_unadmin:
+        "{who}さんがあなたの<band>{name}</band>の管理者権限を外しました。",
+      band_removed:
+        "{who}さんがあなたをバンド<band>{name}</band>から外しました。",
       band_deleted: "{who}さんがバンド<band>{name}</band>を削除しました。",
     },
     band: {
@@ -797,10 +848,13 @@ export default defineMessages({
     },
     memberFallback: "メンバー",
     new: {
-      subtitle: "あなたが管理者になります。その後、写真の追加、メンバーの招待、投稿ができます。",
+      subtitle:
+        "あなたが管理者になります。その後、写真の追加、メンバーの招待、投稿ができます。",
       fixFields: "修正が必要な項目があります。",
-      tooMany: "作成したバンドが多すぎます。しばらくしてからもう一度お試しください。",
-      cityNotFound: "都市が見つかりません。少し時間をおいてもう一度お試しください。",
+      tooMany:
+        "作成したバンドが多すぎます。しばらくしてからもう一度お試しください。",
+      cityNotFound:
+        "都市が見つかりません。少し時間をおいてもう一度お試しください。",
       failed: "作成できませんでした。もう一度お試しください。",
       pending: "作成中…",
       submit: "バンドを作成",
@@ -832,7 +886,8 @@ export default defineMessages({
       media: "写真・ボイスメモ・動画",
       mediaDesc: "バンドのページに表示されます。",
       members: "メンバー",
-      membersDesc: "登録メンバーは管理者になれます。管理者はバンドとその投稿を管理します。",
+      membersDesc:
+        "登録メンバーは管理者になれます。管理者はバンドとその投稿を管理します。",
       you: "（あなた）",
       adminPill: "管理者",
       invitedPill: "招待済み",
@@ -844,7 +899,8 @@ export default defineMessages({
       cancelInvite: "取り消す",
       remove: "外す",
       inviteTitle: "登録メンバーを招待",
-      noContacts: "連絡を取り合っている人（応募が承認された相手）を招待できます。まだそのような相手はいません。",
+      noContacts:
+        "連絡を取り合っている人（応募が承認された相手）を招待できます。まだそのような相手はいません。",
       personToInvite: "招待する人",
       chooseContact: "連絡先から選ぶ",
       invite: "招待する",
@@ -854,7 +910,8 @@ export default defineMessages({
       instrumentOptional: "楽器（任意）",
       add: "追加",
       deleteTitle: "バンドを削除",
-      deleteDesc: "バンドのページ、メディア、メンバー、投稿は完全に削除されます。すでに始まっている会話は残ります。",
+      deleteDesc:
+        "バンドのページ、メディア、メンバー、投稿は完全に削除されます。すでに始まっている会話は残ります。",
       retypeLabel: "確認のため「{name}」と入力してください",
     },
   },
@@ -951,7 +1008,8 @@ export default defineMessages({
       cancelInvite: "取消",
       remove: "移除",
       inviteTitle: "邀请已注册成员",
-      noContacts: "你可以邀请与你有联系的人（信息回复已被接受）。你目前还没有。",
+      noContacts:
+        "你可以邀请与你有联系的人（信息回复已被接受）。你目前还没有。",
       personToInvite: "要邀请的人",
       chooseContact: "从你的联系人中选择",
       invite: "邀请",
@@ -961,7 +1019,8 @@ export default defineMessages({
       instrumentOptional: "乐器（选填）",
       add: "添加",
       deleteTitle: "删除乐队",
-      deleteDesc: "乐队的页面、媒体、成员和信息将被永久删除。已开启的对话会保留。",
+      deleteDesc:
+        "乐队的页面、媒体、成员和信息将被永久删除。已开启的对话会保留。",
       retypeLabel: "请输入“{name}”以确认",
     },
   },
@@ -1011,7 +1070,8 @@ export default defineMessages({
     },
     memberFallback: "عضو",
     new: {
-      subtitle: "ستكون مشرفها. بعد ذلك يمكنك إضافة صور ودعوة الأعضاء ونشر الإعلانات.",
+      subtitle:
+        "ستكون مشرفها. بعد ذلك يمكنك إضافة صور ودعوة الأعضاء ونشر الإعلانات.",
       fixFields: "بعض الحقول بحاجة إلى تصحيح.",
       tooMany: "أنشأت فرقًا كثيرة جدًا. حاول لاحقًا.",
       cityNotFound: "لم يتم العثور على المدينة. حاول مجددًا بعد قليل.",
@@ -1046,7 +1106,8 @@ export default defineMessages({
       media: "الصور والرسائل الصوتية والفيديوهات",
       mediaDesc: "تظهر في صفحة الفرقة.",
       members: "الأعضاء",
-      membersDesc: "يمكن للأعضاء المسجّلين أن يكونوا مشرفين: يديرون حينها الفرقة وإعلاناتها.",
+      membersDesc:
+        "يمكن للأعضاء المسجّلين أن يكونوا مشرفين: يديرون حينها الفرقة وإعلاناتها.",
       you: "(أنت)",
       adminPill: "مشرف",
       invitedPill: "تم إرسال الدعوة",
@@ -1058,7 +1119,8 @@ export default defineMessages({
       cancelInvite: "إلغاء",
       remove: "إخراج",
       inviteTitle: "دعوة عضو مسجّل",
-      noContacts: "يمكنك دعوة الأشخاص الذين تتواصل معهم (ردّ مقبول على إعلان). ليس لديك أي منهم بعد.",
+      noContacts:
+        "يمكنك دعوة الأشخاص الذين تتواصل معهم (ردّ مقبول على إعلان). ليس لديك أي منهم بعد.",
       personToInvite: "الشخص المدعو",
       chooseContact: "اختر من جهات اتصالك",
       invite: "دعوة",
@@ -1068,7 +1130,8 @@ export default defineMessages({
       instrumentOptional: "الآلة (اختياري)",
       add: "إضافة",
       deleteTitle: "حذف الفرقة",
-      deleteDesc: "تُحذف صفحة الفرقة ووسائطها وأعضاؤها وإعلاناتها نهائيًا. تبقى المحادثات المفتوحة.",
+      deleteDesc:
+        "تُحذف صفحة الفرقة ووسائطها وأعضاؤها وإعلاناتها نهائيًا. تبقى المحادثات المفتوحة.",
       retypeLabel: "اكتب «{name}» للتأكيد",
     },
   },

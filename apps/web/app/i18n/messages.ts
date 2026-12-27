@@ -7,7 +7,8 @@ export default defineMessages({
     conversations: "Conversations",
     ended: "C'est fait : cette conversation est fermée.",
     none: "Pas encore de conversation.",
-    howItOpens: "Une conversation s'ouvre quand l'auteur d'une annonce accepte votre réponse, ou quand vous acceptez une réponse à votre annonce.",
+    howItOpens:
+      "Une conversation s'ouvre quand l'auteur d'une annonce accepte votre réponse, ou quand vous acceptez une réponse à votre annonce.",
     seeAds: "Voir les annonces",
     fromMe: "Vous : {body}",
     sayHelloAd: "Annonce « {title} » : dites bonjour !",
@@ -26,8 +27,10 @@ export default defineMessages({
       ad: "Annonce :",
       adDeleted: "Annonce supprimée :",
       since: "En contact depuis le {date}",
-      sinceAd: "En contact depuis le {date} grâce à l'annonce <ad>« {title} »</ad>",
-      sinceAdDeleted: "En contact depuis le {date} grâce à l'annonce « {title} » (supprimée)",
+      sinceAd:
+        "En contact depuis le {date} grâce à l'annonce <ad>« {title} »</ad>",
+      sinceAdDeleted:
+        "En contact depuis le {date} grâce à l'annonce « {title} » (supprimée)",
       theirReply: "Réponse de {name} à l'annonce",
       myReply: "Votre réponse à l'annonce",
       seen: "Vu",
@@ -70,7 +73,8 @@ export default defineMessages({
       signIn: "Connectez-vous pour continuer.",
       invalid: "Requête invalide.",
       tooMany: "Trop d'actions. Réessayez plus tard.",
-      tooManyReports: "Vous avez envoyé beaucoup de signalements. Réessayez plus tard.",
+      tooManyReports:
+        "Vous avez envoyé beaucoup de signalements. Réessayez plus tard.",
       fixFields: "Certains champs sont à corriger.",
       reportFailed: "Le signalement n'a pas pu être envoyé. Réessayez.",
       failed: "L'action n'a pas pu aboutir. Réessayez.",
@@ -81,7 +85,8 @@ export default defineMessages({
     conversations: "Conversations",
     ended: "Done: this conversation is closed.",
     none: "No conversations yet.",
-    howItOpens: "A conversation opens when a listing's author accepts your reply, or when you accept a reply to your listing.",
+    howItOpens:
+      "A conversation opens when a listing's author accepts your reply, or when you accept a reply to your listing.",
     seeAds: "See the listings",
     fromMe: "You: {body}",
     sayHelloAd: "Listing “{title}”: say hello!",
@@ -100,8 +105,10 @@ export default defineMessages({
       ad: "Listing:",
       adDeleted: "Listing deleted:",
       since: "In contact since {date}",
-      sinceAd: "In contact since {date} thanks to the listing <ad>“{title}”</ad>",
-      sinceAdDeleted: "In contact since {date} thanks to the listing “{title}” (deleted)",
+      sinceAd:
+        "In contact since {date} thanks to the listing <ad>“{title}”</ad>",
+      sinceAdDeleted:
+        "In contact since {date} thanks to the listing “{title}” (deleted)",
       theirReply: "{name}'s reply to the listing",
       myReply: "Your reply to the listing",
       seen: "Seen",
@@ -155,7 +162,8 @@ export default defineMessages({
     conversations: "Conversaciones",
     ended: "Hecho: esta conversación está cerrada.",
     none: "Todavía no hay conversaciones.",
-    howItOpens: "Una conversación se abre cuando el autor de un anuncio acepta tu respuesta, o cuando aceptas una respuesta a tu anuncio.",
+    howItOpens:
+      "Una conversación se abre cuando el autor de un anuncio acepta tu respuesta, o cuando aceptas una respuesta a tu anuncio.",
     seeAds: "Ver los anuncios",
     fromMe: "Tú: {body}",
     sayHelloAd: "Anuncio «{title}»: ¡saluda!",
@@ -174,8 +182,10 @@ export default defineMessages({
       ad: "Anuncio:",
       adDeleted: "Anuncio eliminado:",
       since: "En contacto desde el {date}",
-      sinceAd: "En contacto desde el {date} gracias al anuncio <ad>«{title}»</ad>",
-      sinceAdDeleted: "En contacto desde el {date} gracias al anuncio «{title}» (eliminado)",
+      sinceAd:
+        "En contacto desde el {date} gracias al anuncio <ad>«{title}»</ad>",
+      sinceAdDeleted:
+        "En contacto desde el {date} gracias al anuncio «{title}» (eliminado)",
       theirReply: "Respuesta de {name} al anuncio",
       myReply: "Tu respuesta al anuncio",
       seen: "Visto",
@@ -229,7 +239,8 @@ export default defineMessages({
     conversations: "Unterhaltungen",
     ended: "Erledigt: Diese Unterhaltung ist geschlossen.",
     none: "Noch keine Unterhaltungen.",
-    howItOpens: "Eine Unterhaltung beginnt, wenn der Verfasser einer Anzeige deine Antwort annimmt oder du eine Antwort auf deine Anzeige annimmst.",
+    howItOpens:
+      "Eine Unterhaltung beginnt, wenn der Verfasser einer Anzeige deine Antwort annimmt oder du eine Antwort auf deine Anzeige annimmst.",
     seeAds: "Anzeigen ansehen",
     fromMe: "Du: {body}",
     sayHelloAd: "Anzeige „{title}“: Sag Hallo!",
@@ -249,7 +260,8 @@ export default defineMessages({
       adDeleted: "Anzeige gelöscht:",
       since: "In Kontakt seit dem {date}",
       sinceAd: "In Kontakt seit dem {date} dank der Anzeige <ad>„{title}“</ad>",
-      sinceAdDeleted: "In Kontakt seit dem {date} dank der Anzeige „{title}“ (gelöscht)",
+      sinceAdDeleted:
+        "In Kontakt seit dem {date} dank der Anzeige „{title}“ (gelöscht)",
       theirReply: "Antwort von {name} auf die Anzeige",
       myReply: "Deine Antwort auf die Anzeige",
       seen: "Gesehen",
@@ -292,10 +304,13 @@ export default defineMessages({
       signIn: "Melde dich an, um fortzufahren.",
       invalid: "Ungültige Anfrage.",
       tooMany: "Zu viele Aktionen. Versuche es später erneut.",
-      tooManyReports: "Du hast viele Meldungen gesendet. Versuche es später erneut.",
+      tooManyReports:
+        "Du hast viele Meldungen gesendet. Versuche es später erneut.",
       fixFields: "Einige Felder müssen korrigiert werden.",
-      reportFailed: "Die Meldung konnte nicht gesendet werden. Bitte versuche es erneut.",
-      failed: "Die Aktion konnte nicht ausgeführt werden. Bitte versuche es erneut.",
+      reportFailed:
+        "Die Meldung konnte nicht gesendet werden. Bitte versuche es erneut.",
+      failed:
+        "Die Aktion konnte nicht ausgeführt werden. Bitte versuche es erneut.",
     },
   },
   it: {
@@ -303,7 +318,8 @@ export default defineMessages({
     conversations: "Conversazioni",
     ended: "Fatto: questa conversazione è chiusa.",
     none: "Ancora nessuna conversazione.",
-    howItOpens: "Una conversazione si apre quando l'autore di un annuncio accetta la tua risposta, o quando accetti una risposta al tuo annuncio.",
+    howItOpens:
+      "Una conversazione si apre quando l'autore di un annuncio accetta la tua risposta, o quando accetti una risposta al tuo annuncio.",
     seeAds: "Vedi gli annunci",
     fromMe: "Tu: {body}",
     sayHelloAd: "Annuncio «{title}»: saluta!",
@@ -323,7 +339,8 @@ export default defineMessages({
       adDeleted: "Annuncio eliminato:",
       since: "In contatto dal {date}",
       sinceAd: "In contatto dal {date} grazie all'annuncio <ad>«{title}»</ad>",
-      sinceAdDeleted: "In contatto dal {date} grazie all'annuncio «{title}» (eliminato)",
+      sinceAdDeleted:
+        "In contatto dal {date} grazie all'annuncio «{title}» (eliminato)",
       theirReply: "Risposta di {name} all'annuncio",
       myReply: "La tua risposta all'annuncio",
       seen: "Visto",
@@ -377,7 +394,8 @@ export default defineMessages({
     conversations: "Conversas",
     ended: "Feito: esta conversa está fechada.",
     none: "Ainda não há conversas.",
-    howItOpens: "Uma conversa abre-se quando o autor de um anúncio aceita a sua resposta, ou quando aceita uma resposta ao seu anúncio.",
+    howItOpens:
+      "Uma conversa abre-se quando o autor de um anúncio aceita a sua resposta, ou quando aceita uma resposta ao seu anúncio.",
     seeAds: "Ver os anúncios",
     fromMe: "Você: {body}",
     sayHelloAd: "Anúncio «{title}»: diga olá!",
@@ -397,7 +415,8 @@ export default defineMessages({
       adDeleted: "Anúncio eliminado:",
       since: "Em contacto desde {date}",
       sinceAd: "Em contacto desde {date} graças ao anúncio <ad>«{title}»</ad>",
-      sinceAdDeleted: "Em contacto desde {date} graças ao anúncio «{title}» (eliminado)",
+      sinceAdDeleted:
+        "Em contacto desde {date} graças ao anúncio «{title}» (eliminado)",
       theirReply: "Resposta de {name} ao anúncio",
       myReply: "A sua resposta ao anúncio",
       seen: "Vista",
@@ -451,7 +470,8 @@ export default defineMessages({
     conversations: "Beszélgetések",
     ended: "Kész: ez a beszélgetés lezárult.",
     none: "Még nincs beszélgetésed.",
-    howItOpens: "Beszélgetés akkor indul, ha egy hirdetés feladója elfogadja a válaszodat, vagy ha te elfogadsz egy választ a hirdetésedre.",
+    howItOpens:
+      "Beszélgetés akkor indul, ha egy hirdetés feladója elfogadja a válaszodat, vagy ha te elfogadsz egy választ a hirdetésedre.",
     seeAds: "Hirdetések megtekintése",
     fromMe: "Te: {body}",
     sayHelloAd: "„{title}” hirdetés: köszönj!",
@@ -470,8 +490,10 @@ export default defineMessages({
       ad: "Hirdetés:",
       adDeleted: "Törölt hirdetés:",
       since: "Kapcsolatban: {date} óta",
-      sinceAd: "Kapcsolatban: {date} óta, a(z) <ad>„{title}”</ad> hirdetésnek köszönhetően",
-      sinceAdDeleted: "Kapcsolatban: {date} óta, a(z) „{title}” hirdetésnek köszönhetően (törölve)",
+      sinceAd:
+        "Kapcsolatban: {date} óta, a(z) <ad>„{title}”</ad> hirdetésnek köszönhetően",
+      sinceAdDeleted:
+        "Kapcsolatban: {date} óta, a(z) „{title}” hirdetésnek köszönhetően (törölve)",
       theirReply: "{name} válasza a hirdetésre",
       myReply: "A te válaszod a hirdetésre",
       seen: "Látta",
@@ -525,7 +547,8 @@ export default defineMessages({
     conversations: "会話",
     ended: "完了しました。この会話は終了しました。",
     none: "まだ会話はありません。",
-    howItOpens: "投稿者があなたの応募を承認したとき、またはあなたが自分の投稿への応募を承認したときに会話が始まります。",
+    howItOpens:
+      "投稿者があなたの応募を承認したとき、またはあなたが自分の投稿への応募を承認したときに会話が始まります。",
     seeAds: "投稿を見る",
     fromMe: "あなた：{body}",
     sayHelloAd: "投稿「{title}」：あいさつしましょう！",
@@ -544,8 +567,10 @@ export default defineMessages({
       ad: "投稿：",
       adDeleted: "削除された投稿：",
       since: "{date}からのつながり",
-      sinceAd: "{date}から、投稿<ad>「{title}」</ad>をきっかけにつながっています",
-      sinceAdDeleted: "{date}から、投稿「{title}」（削除済み）をきっかけにつながっています",
+      sinceAd:
+        "{date}から、投稿<ad>「{title}」</ad>をきっかけにつながっています",
+      sinceAdDeleted:
+        "{date}から、投稿「{title}」（削除済み）をきっかけにつながっています",
       theirReply: "{name}さんの応募メッセージ",
       myReply: "あなたの応募メッセージ",
       seen: "既読",
@@ -576,7 +601,8 @@ export default defineMessages({
       cancel: "キャンセル",
       thanks: "通報ありがとうございます",
       review: "チームが内容を確認します。",
-      nowBlocked: "{name}さんをブロックしました。お互いに表示されなくなります。",
+      nowBlocked:
+        "{name}さんをブロックしました。お互いに表示されなくなります。",
       close: "閉じる",
       reportMessage: "このメッセージを通報",
       reportPerson: "{name}さんを通報",
@@ -588,7 +614,8 @@ export default defineMessages({
       signIn: "続けるにはログインしてください。",
       invalid: "無効なリクエストです。",
       tooMany: "操作が多すぎます。しばらくしてからもう一度お試しください。",
-      tooManyReports: "通報の数が多すぎます。しばらくしてからもう一度お試しください。",
+      tooManyReports:
+        "通報の数が多すぎます。しばらくしてからもう一度お試しください。",
       fixFields: "修正が必要な項目があります。",
       reportFailed: "通報を送信できませんでした。もう一度お試しください。",
       failed: "操作を完了できませんでした。もう一度お試しください。",
@@ -599,7 +626,8 @@ export default defineMessages({
     conversations: "对话",
     ended: "完成：此对话已关闭。",
     none: "还没有对话。",
-    howItOpens: "当信息的发布者接受你的回复，或你接受了对你信息的回复时，就会开启对话。",
+    howItOpens:
+      "当信息的发布者接受你的回复，或你接受了对你信息的回复时，就会开启对话。",
     seeAds: "查看信息",
     fromMe: "你：{body}",
     sayHelloAd: "信息“{title}”：打个招呼吧！",
@@ -673,12 +701,20 @@ export default defineMessages({
     conversations: "المحادثات",
     ended: "تم: هذه المحادثة مغلقة.",
     none: "لا توجد محادثات بعد.",
-    howItOpens: "تبدأ المحادثة عندما يقبل صاحب إعلان ردّك، أو عندما تقبل ردًا على إعلانك.",
+    howItOpens:
+      "تبدأ المحادثة عندما يقبل صاحب إعلان ردّك، أو عندما تقبل ردًا على إعلانك.",
     seeAds: "عرض الإعلانات",
     fromMe: "أنت: {body}",
     sayHelloAd: "إعلان «{title}»: ألقِ التحية!",
     sayHello: "جهة اتصال جديدة: ألقِ التحية!",
-    unread: { zero: "غير مقروءة", one: "غير مقروءة", two: "غير مقروءتين", few: "غير مقروءة", many: "غير مقروءة", other: "غير مقروءة" },
+    unread: {
+      zero: "غير مقروءة",
+      one: "غير مقروءة",
+      two: "غير مقروءتين",
+      few: "غير مقروءة",
+      many: "غير مقروءة",
+      other: "غير مقروءة",
+    },
     choose: "اختر محادثة.",
     conv: {
       metaTitle: "{name} · الرسائل",

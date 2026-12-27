@@ -19,6 +19,7 @@ import { z } from "zod";
 import { CityField } from "~/components/city-field";
 import { Alert, ChipGroup, TextAreaField, TextField } from "~/components/form";
 import { MediaManager } from "~/components/media-manager";
+import { useOptions } from "~/components/musical-fields";
 import {
   buttonClass,
   PageHeader,
@@ -36,13 +37,12 @@ import {
 } from "~/lib/bands.server";
 import { list, text } from "~/lib/forms";
 import { getCommune, toPoint } from "~/lib/geo.server";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { deleteAllBandFiles, mediaByBand } from "~/lib/media.server";
 import { MINUTE, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/groupe-gerer";
-import { useOptions } from "~/components/musical-fields";
-import { metaI18n, useI18n } from "~/lib/i18n";
 
 type Intent = "update" | "invite" | "add-named" | "remove" | "role" | "delete";
 type Result = {
@@ -184,10 +184,7 @@ export async function action({ request, params }: Route.ActionArgs) {
         instruments: [],
       });
       if (!parsed.success)
-        return reply(
-          { ok: false, message: "bands.manage.choosePerson" },
-          400,
-        );
+        return reply({ ok: false, message: "bands.manage.choosePerson" }, 400);
       const { data: profile } = await supabase
         .from("profiles")
         .select("instruments")
@@ -281,7 +278,8 @@ export default function ManageBand({
         to={`/groupes/${band.id}`}
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"
       >
-        <ArrowLeft size={14} className="rtl:rotate-180" /> {t("bands.manage.back")}
+        <ArrowLeft size={14} className="rtl:rotate-180" />{" "}
+        {t("bands.manage.back")}
       </Link>
       <PageHeader title={t("bands.manage.title", { name: band.name })} />
       {created && !actionData && (
@@ -468,7 +466,9 @@ export default function ManageBand({
             <input type="hidden" name="intent" value="invite" />
             <h3 className="font-medium">{t("bands.manage.inviteTitle")}</h3>
             {contacts.length === 0 ? (
-              <p className="text-sm text-muted">{t("bands.manage.noContacts")}</p>
+              <p className="text-sm text-muted">
+                {t("bands.manage.noContacts")}
+              </p>
             ) : (
               <>
                 <Select

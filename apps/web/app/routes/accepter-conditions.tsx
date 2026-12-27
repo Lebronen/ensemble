@@ -1,10 +1,10 @@
 import { MINIMUM_AGE, TERMS_VERSION } from "@app/shared";
 import { data, Form, Link, redirect, useSearchParams } from "react-router";
 import { Alert, AuthShell, Checkbox, SubmitButton } from "~/components/form";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { assertSameOrigin, safeRedirect } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/accepter-conditions";
-import { metaI18n, useI18n } from "~/lib/i18n";
 
 export const meta: Route.MetaFunction = ({ matches }) => [
   { title: metaI18n(matches).t("auth.terms.metaTitle") },
@@ -20,20 +20,14 @@ export async function action({ request }: Route.ActionArgs) {
   const { supabase, headers } = await requireUser(request);
   const formData = await request.formData();
   if (formData.get("adult") !== "on" || formData.get("acceptTerms") !== "on") {
-    return data(
-      { error: "auth.terms.mustCheck" },
-      { status: 400, headers },
-    );
+    return data({ error: "auth.terms.mustCheck" }, { status: 400, headers });
   }
   const { error } = await supabase.rpc("accept_terms", {
     p_version: TERMS_VERSION,
   });
   if (error) {
     console.error("Acceptation des conditions impossible :", error.message);
-    return data(
-      { error: "auth.terms.failed" },
-      { status: 500, headers },
-    );
+    return data({ error: "auth.terms.failed" }, { status: 500, headers });
   }
   return redirect(safeRedirect(formData.get("redirectTo")), { headers });
 }

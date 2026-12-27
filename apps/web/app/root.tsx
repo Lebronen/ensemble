@@ -97,7 +97,12 @@ function ErrorContent() {
   const error = useRouteError();
   const { t: translate } = useI18n();
   // Si les textes n'ont pas pu être chargés (erreur dans la racine même), on garde le français.
-  const t = (key: "common.errors.notFound" | "common.errors.generic" | "common.errors.backHome") => {
+  const t = (
+    key:
+      | "common.errors.notFound"
+      | "common.errors.generic"
+      | "common.errors.backHome",
+  ) => {
     const text = translate(key);
     return text !== key ? text : FALLBACK[key];
   };
@@ -127,9 +132,7 @@ export function ErrorBoundary() {
   const root = useRouteLoaderData<typeof loader>("root");
   const i18n = useMemo(
     () =>
-      makeI18n(
-        root ?? { locale: "fr", timeZone: "Europe/Paris", catalog: {} },
-      ),
+      makeI18n(root ?? { locale: "fr", timeZone: "Europe/Paris", catalog: {} }),
     [root],
   );
   return (

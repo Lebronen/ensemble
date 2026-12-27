@@ -16,15 +16,15 @@ import {
   TextAreaField,
   TextField,
 } from "~/components/form";
+import { useOptions } from "~/components/musical-fields";
 import { rpcError } from "~/lib/bands.server";
 import { type FormResult, list, text } from "~/lib/forms";
 import { getCommune, toPoint } from "~/lib/geo.server";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { HOUR, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/groupe-nouveau";
-import { useOptions } from "~/components/musical-fields";
-import { metaI18n, useI18n } from "~/lib/i18n";
 
 type Values = {
   name: string;

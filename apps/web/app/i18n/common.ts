@@ -21,8 +21,14 @@ export default defineMessages({
       paletteHint: "Ctrl + K pour tout atteindre",
     },
     badge: {
-      news: { one: "{label}, {count} nouveauté", other: "{label}, {count} nouveautés" },
-      unread: { one: "{label}, {count} non lu", other: "{label}, {count} non lus" },
+      news: {
+        one: "{label}, {count} nouveauté",
+        other: "{label}, {count} nouveautés",
+      },
+      unread: {
+        one: "{label}, {count} non lu",
+        other: "{label}, {count} non lus",
+      },
     },
     palette: {
       label: "Palette de commandes",
@@ -40,7 +46,8 @@ export default defineMessages({
       privacy: "Confidentialité et cookies",
       terms: "Conditions d'utilisation",
       updated: "Dernière mise à jour : {date}",
-      frenchPrevails: "Traduction fournie pour information : seule la version française de ce texte fait foi.",
+      frenchPrevails:
+        "Traduction fournie pour information : seule la version française de ce texte fait foi.",
       readFrench: "Lire la version française",
     },
     errors: {
@@ -78,8 +85,14 @@ export default defineMessages({
       paletteHint: "Ctrl + K to go anywhere",
     },
     badge: {
-      news: { one: "{label}, {count} new item", other: "{label}, {count} new items" },
-      unread: { one: "{label}, {count} unread", other: "{label}, {count} unread" },
+      news: {
+        one: "{label}, {count} new item",
+        other: "{label}, {count} new items",
+      },
+      unread: {
+        one: "{label}, {count} unread",
+        other: "{label}, {count} unread",
+      },
     },
     palette: {
       label: "Command palette",
@@ -97,7 +110,8 @@ export default defineMessages({
       privacy: "Privacy and cookies",
       terms: "Terms of use",
       updated: "Last updated: {date}",
-      frenchPrevails: "Translation provided for information only: the French version of this text is the only legally binding one.",
+      frenchPrevails:
+        "Translation provided for information only: the French version of this text is the only legally binding one.",
       readFrench: "Read the French version",
     },
     errors: {
@@ -135,8 +149,14 @@ export default defineMessages({
       paletteHint: "Ctrl + K para ir a cualquier sitio",
     },
     badge: {
-      news: { one: "{label}, {count} novedad", other: "{label}, {count} novedades" },
-      unread: { one: "{label}, {count} sin leer", other: "{label}, {count} sin leer" },
+      news: {
+        one: "{label}, {count} novedad",
+        other: "{label}, {count} novedades",
+      },
+      unread: {
+        one: "{label}, {count} sin leer",
+        other: "{label}, {count} sin leer",
+      },
     },
     palette: {
       label: "Paleta de comandos",
@@ -154,7 +174,8 @@ export default defineMessages({
       privacy: "Privacidad y cookies",
       terms: "Condiciones de uso",
       updated: "Última actualización: {date}",
-      frenchPrevails: "Traducción ofrecida a título informativo: solo la versión francesa de este texto tiene valor jurídico.",
+      frenchPrevails:
+        "Traducción ofrecida a título informativo: solo la versión francesa de este texto tiene valor jurídico.",
       readFrench: "Leer la versión francesa",
     },
     errors: {
@@ -192,8 +213,14 @@ export default defineMessages({
       paletteHint: "Strg + K, um überall hinzukommen",
     },
     badge: {
-      news: { one: "{label}, {count} Neuigkeit", other: "{label}, {count} Neuigkeiten" },
-      unread: { one: "{label}, {count} ungelesen", other: "{label}, {count} ungelesen" },
+      news: {
+        one: "{label}, {count} Neuigkeit",
+        other: "{label}, {count} Neuigkeiten",
+      },
+      unread: {
+        one: "{label}, {count} ungelesen",
+        other: "{label}, {count} ungelesen",
+      },
     },
     palette: {
       label: "Befehlspalette",
@@ -211,7 +238,8 @@ export default defineMessages({
       privacy: "Datenschutz und Cookies",
       terms: "Nutzungsbedingungen",
       updated: "Zuletzt aktualisiert: {date}",
-      frenchPrevails: "Übersetzung nur zur Information: Rechtsverbindlich ist allein die französische Fassung dieses Textes.",
+      frenchPrevails:
+        "Übersetzung nur zur Information: Rechtsverbindlich ist allein die französische Fassung dieses Textes.",
       readFrench: "Französische Fassung lesen",
     },
     errors: {
@@ -249,8 +277,14 @@ export default defineMessages({
       paletteHint: "Ctrl + K per andare ovunque",
     },
     badge: {
-      news: { one: "{label}, {count} novità", other: "{label}, {count} novità" },
-      unread: { one: "{label}, {count} non letto", other: "{label}, {count} non letti" },
+      news: {
+        one: "{label}, {count} novità",
+        other: "{label}, {count} novità",
+      },
+      unread: {
+        one: "{label}, {count} non letto",
+        other: "{label}, {count} non letti",
+      },
     },
     palette: {
       label: "Tavolozza dei comandi",
@@ -268,7 +302,8 @@ export default defineMessages({
       privacy: "Privacy e cookie",
       terms: "Condizioni d'uso",
       updated: "Ultimo aggiornamento: {date}",
-      frenchPrevails: "Traduzione fornita a titolo informativo: solo la versione francese di questo testo ha valore legale.",
+      frenchPrevails:
+        "Traduzione fornita a titolo informativo: solo la versione francese di questo testo ha valore legale.",
       readFrench: "Leggi la versione francese",
     },
     errors: {
@@ -306,8 +341,14 @@ export default defineMessages({
       paletteHint: "Ctrl + K para ir a qualquer lado",
     },
     badge: {
-      news: { one: "{label}, {count} novidade", other: "{label}, {count} novidades" },
-      unread: { one: "{label}, {count} não lida", other: "{label}, {count} não lidas" },
+      news: {
+        one: "{label}, {count} novidade",
+        other: "{label}, {count} novidades",
+      },
+      unread: {
+        one: "{label}, {count} não lida",
+        other: "{label}, {count} não lidas",
+      },
     },
     palette: {
       label: "Paleta de comandos",
@@ -325,7 +366,8 @@ export default defineMessages({
       privacy: "Privacidade e cookies",
       terms: "Condições de utilização",
       updated: "Última atualização: {date}",
-      frenchPrevails: "Tradução fornecida a título informativo: só a versão francesa deste texto tem valor jurídico.",
+      frenchPrevails:
+        "Tradução fornecida a título informativo: só a versão francesa deste texto tem valor jurídico.",
       readFrench: "Ler a versão francesa",
     },
     errors: {
@@ -363,8 +405,14 @@ export default defineMessages({
       paletteHint: "Ctrl + K: bárhová eljuthatsz",
     },
     badge: {
-      news: { one: "{label}, {count} újdonság", other: "{label}, {count} újdonság" },
-      unread: { one: "{label}, {count} olvasatlan", other: "{label}, {count} olvasatlan" },
+      news: {
+        one: "{label}, {count} újdonság",
+        other: "{label}, {count} újdonság",
+      },
+      unread: {
+        one: "{label}, {count} olvasatlan",
+        other: "{label}, {count} olvasatlan",
+      },
     },
     palette: {
       label: "Parancspaletta",
@@ -382,7 +430,8 @@ export default defineMessages({
       privacy: "Adatvédelem és sütik",
       terms: "Felhasználási feltételek",
       updated: "Utolsó frissítés: {date}",
-      frenchPrevails: "A fordítás csak tájékoztató jellegű: jogilag kizárólag a szöveg francia változata irányadó.",
+      frenchPrevails:
+        "A fordítás csak tájékoztató jellegű: jogilag kizárólag a szöveg francia változata irányadó.",
       readFrench: "A francia változat elolvasása",
     },
     errors: {
@@ -439,7 +488,8 @@ export default defineMessages({
       privacy: "プライバシーとCookie",
       terms: "利用規約",
       updated: "最終更新日：{date}",
-      frenchPrevails: "この翻訳は参考情報です。法的効力を持つのはフランス語版のみです。",
+      frenchPrevails:
+        "この翻訳は参考情報です。法的効力を持つのはフランス語版のみです。",
       readFrench: "フランス語版を読む",
     },
     errors: {
@@ -534,8 +584,22 @@ export default defineMessages({
       paletteHint: "Ctrl + K للانتقال إلى أي مكان",
     },
     badge: {
-      news: { zero: "{label}", one: "{label}، جديد واحد", two: "{label}، جديدان", few: "{label}، {count} جديدة", many: "{label}، {count} جديدًا", other: "{label}، {count} جديد" },
-      unread: { zero: "{label}", one: "{label}، واحدة غير مقروءة", two: "{label}، اثنتان غير مقروءتين", few: "{label}، {count} غير مقروءة", many: "{label}، {count} غير مقروءة", other: "{label}، {count} غير مقروءة" },
+      news: {
+        zero: "{label}",
+        one: "{label}، جديد واحد",
+        two: "{label}، جديدان",
+        few: "{label}، {count} جديدة",
+        many: "{label}، {count} جديدًا",
+        other: "{label}، {count} جديد",
+      },
+      unread: {
+        zero: "{label}",
+        one: "{label}، واحدة غير مقروءة",
+        two: "{label}، اثنتان غير مقروءتين",
+        few: "{label}، {count} غير مقروءة",
+        many: "{label}، {count} غير مقروءة",
+        other: "{label}، {count} غير مقروءة",
+      },
     },
     palette: {
       label: "لوحة الأوامر",
@@ -553,7 +617,8 @@ export default defineMessages({
       privacy: "الخصوصية وملفات تعريف الارتباط",
       terms: "شروط الاستخدام",
       updated: "آخر تحديث: {date}",
-      frenchPrevails: "ترجمة مقدَّمة للعلم فقط: النسخة الفرنسية من هذا النص هي وحدها الملزمة قانونًا.",
+      frenchPrevails:
+        "ترجمة مقدَّمة للعلم فقط: النسخة الفرنسية من هذا النص هي وحدها الملزمة قانونًا.",
       readFrench: "قراءة النسخة الفرنسية",
     },
     errors: {

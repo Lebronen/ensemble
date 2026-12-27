@@ -8,8 +8,8 @@ import {
 } from "react";
 import { useFetcher } from "react-router";
 import { buttonClass } from "~/components/page";
-import { cn } from "~/lib/utils";
 import { useI18n } from "~/lib/i18n";
+import { cn } from "~/lib/utils";
 
 /**
  * Une étape du tutoriel : un texte court et, s'il y en a un, l'élément de la page à montrer

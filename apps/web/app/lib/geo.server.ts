@@ -158,7 +158,9 @@ const PREFERRED_WEIGHT = 30;
 
 /** Écritures où un seul caractère peut déjà nommer une ville (« 京 »). */
 export const isIdeographic = (text: string) =>
-  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(text);
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(
+    text,
+  );
 
 /** Pays d'une langue quand le navigateur n'en précise pas (« ja » → Japon). */
 const LOCALE_COUNTRY: Partial<Record<Locale, string>> = {

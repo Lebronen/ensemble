@@ -34,9 +34,11 @@ export default defineMessages({
     adPhotosOnly: "Seules les photos sont acceptées sur une annonce.",
     emptyFile: "Le fichier est vide.",
     tooBigFor: "Fichier trop lourd ({max} Mo maximum pour ce type de média).",
-    limitReached: "Vous avez atteint la limite de {max} pour ce type de média. Supprimez-en un d'abord.",
+    limitReached:
+      "Vous avez atteint la limite de {max} pour ce type de média. Supprimez-en un d'abord.",
     badFormat: "Format non reconnu. Formats acceptés : {formats}.",
-    unreadableImage: "Cette image n'a pas pu être lue. Essayez un autre fichier.",
+    unreadableImage:
+      "Cette image n'a pas pu être lue. Essayez un autre fichier.",
     uploadFailed: "L'envoi a échoué. Réessayez.",
     limitShort: "Limite atteinte pour ce type de média.",
     photoOf: "{name} ({index} sur {total})",
@@ -76,7 +78,8 @@ export default defineMessages({
     adPhotosOnly: "Only photos are allowed on a listing.",
     emptyFile: "The file is empty.",
     tooBigFor: "File too large ({max} MB maximum for this type of media).",
-    limitReached: "You've reached the limit of {max} for this type of media. Delete one first.",
+    limitReached:
+      "You've reached the limit of {max} for this type of media. Delete one first.",
     badFormat: "Unrecognised format. Accepted formats: {formats}.",
     unreadableImage: "This image couldn't be read. Try another file.",
     uploadFailed: "Upload failed. Please try again.",
@@ -112,15 +115,19 @@ export default defineMessages({
     signIn: "Inicia sesión para continuar.",
     fileTooLarge20: "Archivo demasiado grande (20 MB máximo).",
     invalid: "Solicitud no válida.",
-    tooManyUploads: "Demasiados envíos. Vuelve a intentarlo dentro de una hora.",
+    tooManyUploads:
+      "Demasiados envíos. Vuelve a intentarlo dentro de una hora.",
     deleteFailed: "No se ha podido eliminar.",
     updateFailed: "No se ha podido modificar.",
     adPhotosOnly: "En un anuncio solo se aceptan fotos.",
     emptyFile: "El archivo está vacío.",
-    tooBigFor: "Archivo demasiado grande ({max} MB máximo para este tipo de archivo).",
-    limitReached: "Has alcanzado el límite de {max} para este tipo de archivo. Elimina uno primero.",
+    tooBigFor:
+      "Archivo demasiado grande ({max} MB máximo para este tipo de archivo).",
+    limitReached:
+      "Has alcanzado el límite de {max} para este tipo de archivo. Elimina uno primero.",
     badFormat: "Formato no reconocido. Formatos aceptados: {formats}.",
-    unreadableImage: "No se ha podido leer esta imagen. Prueba con otro archivo.",
+    unreadableImage:
+      "No se ha podido leer esta imagen. Prueba con otro archivo.",
     uploadFailed: "El envío ha fallado. Inténtalo de nuevo.",
     limitShort: "Límite alcanzado para este tipo de archivo.",
     photoOf: "{name} ({index} de {total})",
@@ -140,7 +147,8 @@ export default defineMessages({
     uploading: "Wird hochgeladen … {percent} %",
     processing: "Wird verarbeitet …",
     emptyPhoto: "Füge ein Foto von dir hinzu",
-    emptyAudio: "Füge einen Ausschnitt hinzu oder nimm eine Sprachnachricht auf",
+    emptyAudio:
+      "Füge einen Ausschnitt hinzu oder nimm eine Sprachnachricht auf",
     emptyVideo: "Füge ein Video hinzu, auf dem du spielst",
     main: "Hauptfoto",
     makeMain: "Als Hauptfoto festlegen",
@@ -148,7 +156,8 @@ export default defineMessages({
     delete: "Löschen",
     stop: "Stoppen ({time} / 2:00)",
     record: "Sprachnachricht aufnehmen",
-    micDenied: "Mikrofon nicht verfügbar. Erlaube den Zugriff in deinem Browser.",
+    micDenied:
+      "Mikrofon nicht verfügbar. Erlaube den Zugriff in deinem Browser.",
     unexpected: "Unerwartete Antwort des Servers.",
     network: "Keine Verbindung. Bitte versuche es erneut.",
     signIn: "Melde dich an, um fortzufahren.",
@@ -160,9 +169,11 @@ export default defineMessages({
     adPhotosOnly: "Bei einer Anzeige sind nur Fotos erlaubt.",
     emptyFile: "Die Datei ist leer.",
     tooBigFor: "Datei zu groß (maximal {max} MB für diese Medienart).",
-    limitReached: "Du hast das Limit von {max} für diese Medienart erreicht. Lösche zuerst eines.",
+    limitReached:
+      "Du hast das Limit von {max} für diese Medienart erreicht. Lösche zuerst eines.",
     badFormat: "Format nicht erkannt. Erlaubte Formate: {formats}.",
-    unreadableImage: "Dieses Bild konnte nicht gelesen werden. Versuche eine andere Datei.",
+    unreadableImage:
+      "Dieses Bild konnte nicht gelesen werden. Versuche eine andere Datei.",
     uploadFailed: "Upload fehlgeschlagen. Bitte versuche es erneut.",
     limitShort: "Limit für diese Medienart erreicht.",
     photoOf: "{name} ({index} von {total})",
@@ -201,10 +212,13 @@ export default defineMessages({
     updateFailed: "Impossibile modificare.",
     adPhotosOnly: "In un annuncio sono ammesse solo foto.",
     emptyFile: "Il file è vuoto.",
-    tooBigFor: "File troppo pesante (massimo {max} MB per questo tipo di contenuto).",
-    limitReached: "Hai raggiunto il limite di {max} per questo tipo di contenuto. Eliminane prima uno.",
+    tooBigFor:
+      "File troppo pesante (massimo {max} MB per questo tipo di contenuto).",
+    limitReached:
+      "Hai raggiunto il limite di {max} per questo tipo di contenuto. Eliminane prima uno.",
     badFormat: "Formato non riconosciuto. Formati ammessi: {formats}.",
-    unreadableImage: "Impossibile leggere questa immagine. Prova un altro file.",
+    unreadableImage:
+      "Impossibile leggere questa immagine. Prova un altro file.",
     uploadFailed: "Caricamento non riuscito. Riprova.",
     limitShort: "Limite raggiunto per questo tipo di contenuto.",
     photoOf: "{name} ({index} di {total})",
@@ -243,10 +257,13 @@ export default defineMessages({
     updateFailed: "Não foi possível alterar.",
     adPhotosOnly: "Num anúncio só são aceites fotos.",
     emptyFile: "O ficheiro está vazio.",
-    tooBigFor: "Ficheiro demasiado grande (máximo {max} MB para este tipo de ficheiro).",
-    limitReached: "Atingiu o limite de {max} para este tipo de ficheiro. Elimine um primeiro.",
+    tooBigFor:
+      "Ficheiro demasiado grande (máximo {max} MB para este tipo de ficheiro).",
+    limitReached:
+      "Atingiu o limite de {max} para este tipo de ficheiro. Elimine um primeiro.",
     badFormat: "Formato não reconhecido. Formatos aceites: {formats}.",
-    unreadableImage: "Não foi possível ler esta imagem. Experimente outro ficheiro.",
+    unreadableImage:
+      "Não foi possível ler esta imagem. Experimente outro ficheiro.",
     uploadFailed: "O envio falhou. Tente novamente.",
     limitShort: "Limite atingido para este tipo de ficheiro.",
     photoOf: "{name} ({index} de {total})",
@@ -286,7 +303,8 @@ export default defineMessages({
     adPhotosOnly: "Hirdetéshez csak fotó tölthető fel.",
     emptyFile: "A fájl üres.",
     tooBigFor: "Túl nagy fájl (ennél a médiatípusnál legfeljebb {max} MB).",
-    limitReached: "Elérted a(z) {max} darabos korlátot ennél a médiatípusnál. Előbb törölj egyet.",
+    limitReached:
+      "Elérted a(z) {max} darabos korlátot ennél a médiatípusnál. Előbb törölj egyet.",
     badFormat: "Ismeretlen formátum. Elfogadott formátumok: {formats}.",
     unreadableImage: "Ezt a képet nem sikerült beolvasni. Próbálj másik fájlt.",
     uploadFailed: "A feltöltés nem sikerült. Próbáld újra.",
@@ -322,15 +340,18 @@ export default defineMessages({
     signIn: "続けるにはログインしてください。",
     fileTooLarge20: "ファイルが大きすぎます（上限 20 MB）。",
     invalid: "無効なリクエストです。",
-    tooManyUploads: "アップロードが多すぎます。1時間後にもう一度お試しください。",
+    tooManyUploads:
+      "アップロードが多すぎます。1時間後にもう一度お試しください。",
     deleteFailed: "削除できませんでした。",
     updateFailed: "変更できませんでした。",
     adPhotosOnly: "投稿に追加できるのは写真だけです。",
     emptyFile: "ファイルが空です。",
     tooBigFor: "ファイルが大きすぎます（この種類のメディアは {max} MB まで）。",
-    limitReached: "この種類のメディアの上限（{max}件）に達しました。先に1つ削除してください。",
+    limitReached:
+      "この種類のメディアの上限（{max}件）に達しました。先に1つ削除してください。",
     badFormat: "対応していない形式です。対応形式：{formats}",
-    unreadableImage: "この画像を読み込めませんでした。別のファイルをお試しください。",
+    unreadableImage:
+      "この画像を読み込めませんでした。別のファイルをお試しください。",
     uploadFailed: "アップロードに失敗しました。もう一度お試しください。",
     limitShort: "この種類のメディアの上限に達しました。",
     photoOf: "{name}（{index} / {total}）",
@@ -412,7 +433,8 @@ export default defineMessages({
     adPhotosOnly: "لا يُقبل في الإعلان إلا الصور.",
     emptyFile: "الملف فارغ.",
     tooBigFor: "الملف كبير جدًا (الحد الأقصى لهذا النوع {max} ميغابايت).",
-    limitReached: "لقد بلغت الحد الأقصى ({max}) لهذا النوع من الوسائط. احذف ملفًا أولًا.",
+    limitReached:
+      "لقد بلغت الحد الأقصى ({max}) لهذا النوع من الوسائط. احذف ملفًا أولًا.",
     badFormat: "صيغة غير معروفة. الصيغ المقبولة: {formats}.",
     unreadableImage: "تعذّرت قراءة هذه الصورة. جرّب ملفًا آخر.",
     uploadFailed: "فشل الرفع. حاول مرة أخرى.",

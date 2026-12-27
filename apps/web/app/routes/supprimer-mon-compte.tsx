@@ -1,17 +1,18 @@
+import { messageKey } from "@app/shared/i18n";
 import { data, Form, Link, redirect } from "react-router";
 import { Alert, AuthShell } from "~/components/form";
 import { deleteAccountFiles } from "~/lib/account-files.server";
 import { text } from "~/lib/forms";
+import { metaI18n, useI18n } from "~/lib/i18n";
+import { getI18n } from "~/lib/i18n.server";
 import { HOUR, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/supprimer-mon-compte";
-import { messageKey } from "@app/shared/i18n";
-import { getI18n } from "~/lib/i18n.server";
-import { metaI18n, useI18n } from "~/lib/i18n";
 
 /** Mot à taper pour confirmer, dans la langue de la personne (« SUPPRIMER » est toujours accepté). */
-const confirmationWords = (word: string) => new Set([word.toUpperCase(), "SUPPRIMER"]);
+const confirmationWords = (word: string) =>
+  new Set([word.toUpperCase(), "SUPPRIMER"]);
 
 export const meta: Route.MetaFunction = ({ matches }) => [
   { title: metaI18n(matches).t("profile.deleteAccount") },
@@ -39,10 +40,7 @@ export async function action({ request }: Route.ActionArgs) {
     );
   }
   if (!withinLimits([[`delete:${user.id}`, 5, HOUR]])) {
-    return data(
-      { error: "profile.delete.tooMany" },
-      { status: 429, headers },
-    );
+    return data({ error: "profile.delete.tooMany" }, { status: 429, headers });
   }
 
   // Les fichiers ne sont pas supprimés en cascade par la base : on les efface d'abord.
@@ -54,10 +52,7 @@ export async function action({ request }: Route.ActionArgs) {
       error.code,
       error.message,
     );
-    return data(
-      { error: "profile.delete.failed" },
-      { status: 500, headers },
-    );
+    return data({ error: "profile.delete.failed" }, { status: 500, headers });
   }
   // Le compte n'existe plus : on efface aussi les cookies de session de ce navigateur.
   await supabase.auth.signOut({ scope: "local" });

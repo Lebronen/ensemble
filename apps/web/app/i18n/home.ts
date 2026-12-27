@@ -4,9 +4,11 @@ import { defineMessages } from "./define";
 export default defineMessages({
   fr: {
     metaTitle: "Ensemble : trouvez avec qui jouer",
-    metaDescription: "Ensemble met en relation musiciens, groupes et lieux près de chez vous : trouvez un batteur, un pianiste, un groupe ou une scène.",
+    metaDescription:
+      "Ensemble met en relation musiciens, groupes et lieux près de chez vous : trouvez un batteur, un pianiste, un groupe ou une scène.",
     tagline: "Trouvez avec qui jouer.",
-    description: "Ensemble met en relation musiciens, groupes et lieux près de chez vous. Un groupe de rock cherche un batteur, une violoniste un pianiste pour de la musique de chambre, un bar un artiste pour ses soirées : tout passe par des annonces, classées selon votre profil.",
+    description:
+      "Ensemble met en relation musiciens, groupes et lieux près de chez vous. Un groupe de rock cherche un batteur, une violoniste un pianiste pour de la musique de chambre, un bar un artiste pour ses soirées : tout passe par des annonces, classées selon votre profil.",
     accountDeleted: "Votre compte et toutes vos données ont été supprimés.",
     signUp: "Créer un compte",
     signIn: "Se connecter",
@@ -27,7 +29,8 @@ export default defineMessages({
     soon: "Bientôt : les concerts et événements, les conservatoires et les magasins d'instruments.",
     member: {
       hello: "Bonjour {name} !",
-      intro: "Parcourez les annonces classées pour vous, publiez la vôtre ou retrouvez vos conversations.",
+      intro:
+        "Parcourez les annonces classées pour vous, publiez la vôtre ou retrouvez vos conversations.",
       feed: {
         title: "Fil d'annonces",
         text: "Les annonces les plus pertinentes pour vous, en premier.",
@@ -42,7 +45,10 @@ export default defineMessages({
       },
       messages: {
         title: "Messages",
-        unread: { one: "{count} message non lu.", other: "{count} messages non lus." },
+        unread: {
+          one: "{count} message non lu.",
+          other: "{count} messages non lus.",
+        },
         text: "Vos conversations avec les musiciens que vous avez rencontrés.",
       },
       bands: {
@@ -106,9 +112,11 @@ export default defineMessages({
   },
   en: {
     metaTitle: "Ensemble: find people to play with",
-    metaDescription: "Ensemble connects musicians, bands and venues near you: find a drummer, a pianist, a band or a stage.",
+    metaDescription:
+      "Ensemble connects musicians, bands and venues near you: find a drummer, a pianist, a band or a stage.",
     tagline: "Find people to play with.",
-    description: "Ensemble connects musicians, bands and venues near you. A rock band needs a drummer, a violinist a pianist for chamber music, a bar an artist for its evenings: it all happens through listings, ranked to match your profile.",
+    description:
+      "Ensemble connects musicians, bands and venues near you. A rock band needs a drummer, a violinist a pianist for chamber music, a bar an artist for its evenings: it all happens through listings, ranked to match your profile.",
     accountDeleted: "Your account and all your data have been deleted.",
     signUp: "Create an account",
     signIn: "Sign in",
@@ -129,7 +137,8 @@ export default defineMessages({
     soon: "Coming soon: gigs and events, music schools and instrument shops.",
     member: {
       hello: "Hi {name}!",
-      intro: "Browse the listings ranked for you, post your own or pick up your conversations.",
+      intro:
+        "Browse the listings ranked for you, post your own or pick up your conversations.",
       feed: {
         title: "Listings feed",
         text: "The listings most relevant to you, first.",
@@ -144,7 +153,10 @@ export default defineMessages({
       },
       messages: {
         title: "Messages",
-        unread: { one: "{count} unread message.", other: "{count} unread messages." },
+        unread: {
+          one: "{count} unread message.",
+          other: "{count} unread messages.",
+        },
         text: "Your conversations with the musicians you've met.",
       },
       bands: {
@@ -208,9 +220,11 @@ export default defineMessages({
   },
   es: {
     metaTitle: "Ensemble: encuentra con quién tocar",
-    metaDescription: "Ensemble pone en contacto a músicos, grupos y locales cerca de ti: encuentra un batería, un pianista, un grupo o un escenario.",
+    metaDescription:
+      "Ensemble pone en contacto a músicos, grupos y locales cerca de ti: encuentra un batería, un pianista, un grupo o un escenario.",
     tagline: "Encuentra con quién tocar.",
-    description: "Ensemble pone en contacto a músicos, grupos y locales cerca de ti. Un grupo de rock busca batería, una violinista un pianista para música de cámara, un bar un artista para sus noches: todo funciona con anuncios, ordenados según tu perfil.",
+    description:
+      "Ensemble pone en contacto a músicos, grupos y locales cerca de ti. Un grupo de rock busca batería, una violinista un pianista para música de cámara, un bar un artista para sus noches: todo funciona con anuncios, ordenados según tu perfil.",
     accountDeleted: "Tu cuenta y todos tus datos se han eliminado.",
     signUp: "Crear una cuenta",
     signIn: "Iniciar sesión",
@@ -231,7 +245,8 @@ export default defineMessages({
     soon: "Próximamente: conciertos y eventos, conservatorios y tiendas de instrumentos.",
     member: {
       hello: "¡Hola, {name}!",
-      intro: "Explora los anuncios ordenados para ti, publica el tuyo o retoma tus conversaciones.",
+      intro:
+        "Explora los anuncios ordenados para ti, publica el tuyo o retoma tus conversaciones.",
       feed: {
         title: "Listado de anuncios",
         text: "Primero, los anuncios que más te interesan.",
@@ -246,7 +261,10 @@ export default defineMessages({
       },
       messages: {
         title: "Mensajes",
-        unread: { one: "{count} mensaje sin leer.", other: "{count} mensajes sin leer." },
+        unread: {
+          one: "{count} mensaje sin leer.",
+          other: "{count} mensajes sin leer.",
+        },
         text: "Tus conversaciones con los músicos que has conocido.",
       },
       bands: {
@@ -310,9 +328,11 @@ export default defineMessages({
   },
   de: {
     metaTitle: "Ensemble: Finde Leute zum Musikmachen",
-    metaDescription: "Ensemble bringt Musiker, Bands und Locations in deiner Nähe zusammen: Finde einen Schlagzeuger, eine Pianistin, eine Band oder eine Bühne.",
+    metaDescription:
+      "Ensemble bringt Musiker, Bands und Locations in deiner Nähe zusammen: Finde einen Schlagzeuger, eine Pianistin, eine Band oder eine Bühne.",
     tagline: "Finde Leute zum Musikmachen.",
-    description: "Ensemble bringt Musiker, Bands und Locations in deiner Nähe zusammen. Eine Rockband sucht einen Schlagzeuger, eine Geigerin einen Pianisten für Kammermusik, eine Bar einen Künstler für ihre Abende: Alles läuft über Anzeigen, sortiert nach deinem Profil.",
+    description:
+      "Ensemble bringt Musiker, Bands und Locations in deiner Nähe zusammen. Eine Rockband sucht einen Schlagzeuger, eine Geigerin einen Pianisten für Kammermusik, eine Bar einen Künstler für ihre Abende: Alles läuft über Anzeigen, sortiert nach deinem Profil.",
     accountDeleted: "Dein Konto und alle deine Daten wurden gelöscht.",
     signUp: "Konto erstellen",
     signIn: "Anmelden",
@@ -333,7 +353,8 @@ export default defineMessages({
     soon: "Bald: Konzerte und Veranstaltungen, Musikschulen und Musikgeschäfte.",
     member: {
       hello: "Hallo {name}!",
-      intro: "Stöbere in den für dich sortierten Anzeigen, veröffentliche deine eigene oder setze deine Unterhaltungen fort.",
+      intro:
+        "Stöbere in den für dich sortierten Anzeigen, veröffentliche deine eigene oder setze deine Unterhaltungen fort.",
       feed: {
         title: "Anzeigen-Feed",
         text: "Die für dich relevantesten Anzeigen zuerst.",
@@ -348,7 +369,10 @@ export default defineMessages({
       },
       messages: {
         title: "Nachrichten",
-        unread: { one: "{count} ungelesene Nachricht.", other: "{count} ungelesene Nachrichten." },
+        unread: {
+          one: "{count} ungelesene Nachricht.",
+          other: "{count} ungelesene Nachrichten.",
+        },
         text: "Deine Unterhaltungen mit den Musikern, die du kennengelernt hast.",
       },
       bands: {
@@ -412,9 +436,11 @@ export default defineMessages({
   },
   it: {
     metaTitle: "Ensemble: trova con chi suonare",
-    metaDescription: "Ensemble mette in contatto musicisti, band e locali vicino a te: trova un batterista, una pianista, una band o un palco.",
+    metaDescription:
+      "Ensemble mette in contatto musicisti, band e locali vicino a te: trova un batterista, una pianista, una band o un palco.",
     tagline: "Trova con chi suonare.",
-    description: "Ensemble mette in contatto musicisti, band e locali vicino a te. Una band rock cerca un batterista, una violinista un pianista per la musica da camera, un bar un artista per le sue serate: tutto passa dagli annunci, ordinati in base al tuo profilo.",
+    description:
+      "Ensemble mette in contatto musicisti, band e locali vicino a te. Una band rock cerca un batterista, una violinista un pianista per la musica da camera, un bar un artista per le sue serate: tutto passa dagli annunci, ordinati in base al tuo profilo.",
     accountDeleted: "Il tuo account e tutti i tuoi dati sono stati eliminati.",
     signUp: "Crea un account",
     signIn: "Accedi",
@@ -435,7 +461,8 @@ export default defineMessages({
     soon: "Presto: concerti ed eventi, conservatori e negozi di strumenti.",
     member: {
       hello: "Ciao {name}!",
-      intro: "Sfoglia gli annunci ordinati per te, pubblica il tuo o riprendi le tue conversazioni.",
+      intro:
+        "Sfoglia gli annunci ordinati per te, pubblica il tuo o riprendi le tue conversazioni.",
       feed: {
         title: "Feed degli annunci",
         text: "Prima gli annunci più adatti a te.",
@@ -450,7 +477,10 @@ export default defineMessages({
       },
       messages: {
         title: "Messaggi",
-        unread: { one: "{count} messaggio non letto.", other: "{count} messaggi non letti." },
+        unread: {
+          one: "{count} messaggio non letto.",
+          other: "{count} messaggi non letti.",
+        },
         text: "Le tue conversazioni con i musicisti che hai conosciuto.",
       },
       bands: {
@@ -514,9 +544,11 @@ export default defineMessages({
   },
   pt: {
     metaTitle: "Ensemble: encontre com quem tocar",
-    metaDescription: "O Ensemble põe em contacto músicos, bandas e espaços perto de si: encontre um baterista, uma pianista, uma banda ou um palco.",
+    metaDescription:
+      "O Ensemble põe em contacto músicos, bandas e espaços perto de si: encontre um baterista, uma pianista, uma banda ou um palco.",
     tagline: "Encontre com quem tocar.",
-    description: "O Ensemble põe em contacto músicos, bandas e espaços perto de si. Uma banda de rock procura um baterista, uma violinista um pianista para música de câmara, um bar um artista para as suas noites: tudo passa por anúncios, ordenados de acordo com o seu perfil.",
+    description:
+      "O Ensemble põe em contacto músicos, bandas e espaços perto de si. Uma banda de rock procura um baterista, uma violinista um pianista para música de câmara, um bar um artista para as suas noites: tudo passa por anúncios, ordenados de acordo com o seu perfil.",
     accountDeleted: "A sua conta e todos os seus dados foram eliminados.",
     signUp: "Criar uma conta",
     signIn: "Iniciar sessão",
@@ -537,7 +569,8 @@ export default defineMessages({
     soon: "Em breve: concertos e eventos, conservatórios e lojas de instrumentos.",
     member: {
       hello: "Olá, {name}!",
-      intro: "Veja os anúncios ordenados para si, publique o seu ou retome as suas conversas.",
+      intro:
+        "Veja os anúncios ordenados para si, publique o seu ou retome as suas conversas.",
       feed: {
         title: "Feed de anúncios",
         text: "Primeiro, os anúncios mais relevantes para si.",
@@ -552,7 +585,10 @@ export default defineMessages({
       },
       messages: {
         title: "Mensagens",
-        unread: { one: "{count} mensagem não lida.", other: "{count} mensagens não lidas." },
+        unread: {
+          one: "{count} mensagem não lida.",
+          other: "{count} mensagens não lidas.",
+        },
         text: "As suas conversas com os músicos que conheceu.",
       },
       bands: {
@@ -616,9 +652,11 @@ export default defineMessages({
   },
   hu: {
     metaTitle: "Ensemble: találd meg, kivel zenélj",
-    metaDescription: "Az Ensemble összeköti a közeledben lévő zenészeket, zenekarokat és helyszíneket: találj dobost, zongoristát, zenekart vagy színpadot.",
+    metaDescription:
+      "Az Ensemble összeköti a közeledben lévő zenészeket, zenekarokat és helyszíneket: találj dobost, zongoristát, zenekart vagy színpadot.",
     tagline: "Találd meg, kivel zenélj.",
-    description: "Az Ensemble összeköti a közeledben lévő zenészeket, zenekarokat és helyszíneket. Egy rockzenekar dobost keres, egy hegedűművész zongoristát kamarazenéhez, egy bár előadót az estéihez: minden hirdetéseken keresztül történik, a profilodhoz igazított sorrendben.",
+    description:
+      "Az Ensemble összeköti a közeledben lévő zenészeket, zenekarokat és helyszíneket. Egy rockzenekar dobost keres, egy hegedűművész zongoristát kamarazenéhez, egy bár előadót az estéihez: minden hirdetéseken keresztül történik, a profilodhoz igazított sorrendben.",
     accountDeleted: "A fiókodat és minden adatodat töröltük.",
     signUp: "Fiók létrehozása",
     signIn: "Bejelentkezés",
@@ -639,7 +677,8 @@ export default defineMessages({
     soon: "Hamarosan: koncertek és események, zeneiskolák és hangszerboltok.",
     member: {
       hello: "Szia, {name}!",
-      intro: "Böngészd a neked rendezett hirdetéseket, adj fel sajátot, vagy folytasd a beszélgetéseidet.",
+      intro:
+        "Böngészd a neked rendezett hirdetéseket, adj fel sajátot, vagy folytasd a beszélgetéseidet.",
       feed: {
         title: "Hirdetések",
         text: "Elöl a számodra legfontosabb hirdetések.",
@@ -654,7 +693,10 @@ export default defineMessages({
       },
       messages: {
         title: "Üzenetek",
-        unread: { one: "{count} olvasatlan üzenet.", other: "{count} olvasatlan üzenet." },
+        unread: {
+          one: "{count} olvasatlan üzenet.",
+          other: "{count} olvasatlan üzenet.",
+        },
         text: "Beszélgetéseid a zenészekkel, akikkel megismerkedtél.",
       },
       bands: {
@@ -718,9 +760,11 @@ export default defineMessages({
   },
   ja: {
     metaTitle: "Ensemble：一緒に演奏する仲間を見つけよう",
-    metaDescription: "Ensembleは、近くのミュージシャン、バンド、会場をつなぎます。ドラマー、ピアニスト、バンド、ステージを見つけましょう。",
+    metaDescription:
+      "Ensembleは、近くのミュージシャン、バンド、会場をつなぎます。ドラマー、ピアニスト、バンド、ステージを見つけましょう。",
     tagline: "一緒に演奏する仲間を見つけよう。",
-    description: "Ensembleは、近くのミュージシャン、バンド、会場をつなぎます。ロックバンドがドラマーを、バイオリニストが室内楽のピアニストを、バーが夜のステージの出演者を探す――すべてはあなたのプロフィールに合わせて並べられた投稿から始まります。",
+    description:
+      "Ensembleは、近くのミュージシャン、バンド、会場をつなぎます。ロックバンドがドラマーを、バイオリニストが室内楽のピアニストを、バーが夜のステージの出演者を探す――すべてはあなたのプロフィールに合わせて並べられた投稿から始まります。",
     accountDeleted: "アカウントとすべてのデータを削除しました。",
     signUp: "アカウントを作成",
     signIn: "ログイン",
@@ -741,7 +785,8 @@ export default defineMessages({
     soon: "近日公開：ライブ・イベント、音楽学校・楽器店。",
     member: {
       hello: "こんにちは、{name}さん！",
-      intro: "あなた向けに並べた投稿を見たり、自分で投稿したり、会話の続きをしたりできます。",
+      intro:
+        "あなた向けに並べた投稿を見たり、自分で投稿したり、会話の続きをしたりできます。",
       feed: {
         title: "投稿フィード",
         text: "あなたに合う投稿から順に表示します。",
@@ -820,9 +865,11 @@ export default defineMessages({
   },
   zh: {
     metaTitle: "Ensemble：找到一起玩音乐的人",
-    metaDescription: "Ensemble 连接你身边的乐手、乐队和演出场所：找到鼓手、钢琴手、乐队或舞台。",
+    metaDescription:
+      "Ensemble 连接你身边的乐手、乐队和演出场所：找到鼓手、钢琴手、乐队或舞台。",
     tagline: "找到一起玩音乐的人。",
-    description: "Ensemble 连接你身边的乐手、乐队和演出场所。摇滚乐队要找鼓手，小提琴手要为室内乐找钢琴伴奏，酒吧要为晚上的活动找演出者：一切都通过信息完成，并按你的资料排序。",
+    description:
+      "Ensemble 连接你身边的乐手、乐队和演出场所。摇滚乐队要找鼓手，小提琴手要为室内乐找钢琴伴奏，酒吧要为晚上的活动找演出者：一切都通过信息完成，并按你的资料排序。",
     accountDeleted: "你的账户和所有数据已被删除。",
     signUp: "创建账户",
     signIn: "登录",
@@ -922,9 +969,11 @@ export default defineMessages({
   },
   ar: {
     metaTitle: "Ensemble: اعثر على من تعزف معه",
-    metaDescription: "يربط Ensemble بين الموسيقيين والفرق والأماكن القريبة منك: اعثر على عازف طبول أو عازفة بيانو أو فرقة أو مسرح.",
+    metaDescription:
+      "يربط Ensemble بين الموسيقيين والفرق والأماكن القريبة منك: اعثر على عازف طبول أو عازفة بيانو أو فرقة أو مسرح.",
     tagline: "اعثر على من تعزف معه.",
-    description: "يربط Ensemble بين الموسيقيين والفرق والأماكن القريبة منك. فرقة روك تبحث عن عازف طبول، وعازفة كمان تبحث عن عازف بيانو لموسيقى الحجرة، ومقهى يبحث عن فنان لأمسياته: كل شيء يتم عبر إعلانات مرتبة حسب ملفك الشخصي.",
+    description:
+      "يربط Ensemble بين الموسيقيين والفرق والأماكن القريبة منك. فرقة روك تبحث عن عازف طبول، وعازفة كمان تبحث عن عازف بيانو لموسيقى الحجرة، ومقهى يبحث عن فنان لأمسياته: كل شيء يتم عبر إعلانات مرتبة حسب ملفك الشخصي.",
     accountDeleted: "تم حذف حسابك وجميع بياناتك.",
     signUp: "إنشاء حساب",
     signIn: "تسجيل الدخول",
@@ -960,7 +1009,14 @@ export default defineMessages({
       },
       messages: {
         title: "الرسائل",
-        unread: { zero: "لا رسائل غير مقروءة.", one: "رسالة واحدة غير مقروءة.", two: "رسالتان غير مقروءتين.", few: "{count} رسائل غير مقروءة.", many: "{count} رسالة غير مقروءة.", other: "{count} رسالة غير مقروءة." },
+        unread: {
+          zero: "لا رسائل غير مقروءة.",
+          one: "رسالة واحدة غير مقروءة.",
+          two: "رسالتان غير مقروءتين.",
+          few: "{count} رسائل غير مقروءة.",
+          many: "{count} رسالة غير مقروءة.",
+          other: "{count} رسالة غير مقروءة.",
+        },
         text: "محادثاتك مع الموسيقيين الذين تعرّفت عليهم.",
       },
       bands: {

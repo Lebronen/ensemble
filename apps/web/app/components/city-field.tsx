@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { cn } from "~/lib/utils";
 import { useI18n } from "~/lib/i18n";
+import { cn } from "~/lib/utils";
 
 type Suggestion = { code: string; label: string };
 
@@ -41,7 +41,9 @@ export function CityField({
     // Deux lettres au moins, ou un seul caractère chinois, japonais ou coréen (« 京 »).
     if (
       query.length < 2 &&
-      !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(query)
+      !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(
+        query,
+      )
     ) {
       setSuggestions([]);
       return;

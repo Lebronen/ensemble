@@ -2,9 +2,9 @@ import { REPORT_DETAILS_MAX_LENGTH, REPORT_REASONS } from "@app/shared";
 import { Ban, Flag, MoreVertical, UserX } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useFetcher } from "react-router";
+import { useI18n } from "~/lib/i18n";
 import { cn } from "~/lib/utils";
 import type { SafetyResult } from "~/routes/api-safety";
-import { useI18n } from "~/lib/i18n";
 
 type Person = { id: string; firstName: string };
 
@@ -104,7 +104,8 @@ export function SafetyMenu({
             className={cn(item, "text-red-300")}
             onClick={() => (setOpen(false), setDialog("report"))}
           >
-            <Flag size={16} aria-hidden /> {t("messages.safety.reportMenu", name)}
+            <Flag size={16} aria-hidden />{" "}
+            {t("messages.safety.reportMenu", name)}
           </button>
         </div>
       )}
@@ -149,7 +150,9 @@ function ConfirmAction({
       title={t(`messages.safety.${intent}.title`, { name: person.firstName })}
       onClose={onClose}
     >
-      <p className="text-sm text-muted">{t(`messages.safety.${intent}.body`)}</p>
+      <p className="text-sm text-muted">
+        {t(`messages.safety.${intent}.body`)}
+      </p>
       {fetcher.data && !fetcher.data.ok && (
         <p role="alert" className="mt-3 text-sm text-red-400">
           {msg(fetcher.data.error)}
@@ -174,7 +177,9 @@ function ConfirmAction({
           disabled={fetcher.state !== "idle"}
           className="rounded-md bg-red-500 px-4 py-2 text-sm font-medium text-white hover:bg-red-400 disabled:opacity-60"
         >
-          {fetcher.state !== "idle" ? "…" : t(`messages.safety.${intent}.button`)}
+          {fetcher.state !== "idle"
+            ? "…"
+            : t(`messages.safety.${intent}.button`)}
         </button>
       </fetcher.Form>
     </Modal>

@@ -7,9 +7,9 @@ import {
 import { Mic, Plus, Square, Star, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useRevalidator } from "react-router";
+import { useI18n } from "~/lib/i18n";
 import { cn } from "~/lib/utils";
 import type { MediaResponse } from "~/routes/api-media";
-import { useI18n } from "~/lib/i18n";
 
 export type ManagedMedia = { id: string; kind: MediaKind; mime: string };
 
@@ -31,8 +31,7 @@ function send(
           error: "media.unexpected",
         },
       );
-    xhr.onerror = () =>
-      resolve({ ok: false, error: "media.network" });
+    xhr.onerror = () => resolve({ ok: false, error: "media.network" });
     xhr.send(form);
   });
 }

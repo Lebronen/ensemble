@@ -8,11 +8,11 @@ import {
   SubmitButton,
 } from "~/components/form";
 import { type FormResult, text } from "~/lib/forms";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { isPasswordPwned } from "~/lib/pwned.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/reinitialiser-mot-de-passe";
-import { metaI18n, useI18n } from "~/lib/i18n";
 
 export const meta: Route.MetaFunction = ({ matches }) => [
   { title: metaI18n(matches).t("auth.reset.title") },

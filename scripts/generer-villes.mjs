@@ -33,7 +33,18 @@ const read = (name) => {
 const COVERED_BY_INSEE = new Set(["FR", "GP", "MQ", "GF", "RE", "YT"]);
 /** Types de lieux retenus : villes et villages, pas les quartiers ni les lieux abandonnés. */
 const KEPT_FEATURES = new Set([
-  "PPL", "PPLA", "PPLA2", "PPLA3", "PPLA4", "PPLA5", "PPLC", "PPLG", "PPLS", "PPLF", "PPLR", "PPLL",
+  "PPL",
+  "PPLA",
+  "PPLA2",
+  "PPLA3",
+  "PPLA4",
+  "PPLA5",
+  "PPLC",
+  "PPLG",
+  "PPLS",
+  "PPLF",
+  "PPLR",
+  "PPLL",
 ]);
 const MIN_POPULATION = 1000;
 const ALT_NAMES_POPULATION = 100000;
@@ -65,7 +76,8 @@ const rows = [];
 for (const line of read("cities1000.txt").split("\n")) {
   const f = line.split("\t");
   if (f.length < 15) continue;
-  const [id, name, ascii, alternates, lat, lon, , feature, country, , admin1] = f;
+  const [id, name, ascii, alternates, lat, lon, , feature, country, , admin1] =
+    f;
   const population = Number(f[14]) || 0;
   if (COVERED_BY_INSEE.has(country) || !KEPT_FEATURES.has(feature)) continue;
   if (population < MIN_POPULATION) continue;
@@ -92,7 +104,8 @@ for (const line of read("cities1000.txt").split("\n")) {
 }
 rows.sort((a, b) => b[4] - a[4]);
 
-const header = "id\tnom\tpays\tregion\tpopulation\tlatitude\tlongitude\tautres_noms";
+const header =
+  "id\tnom\tpays\tregion\tpopulation\tlatitude\tlongitude\tautres_noms";
 writeFileSync(
   new URL("apps/web/app/data/villes.tsv", root),
   `${header}\n${rows.map((r) => r.join("\t")).join("\n")}\n`,

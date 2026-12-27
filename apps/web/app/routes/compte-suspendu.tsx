@@ -1,8 +1,8 @@
 import { Link } from "react-router";
 import { AuthShell } from "~/components/form";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { PERMANENT_UNTIL } from "~/lib/moderation";
 import type { Route } from "./+types/compte-suspendu";
-import { metaI18n, useI18n } from "~/lib/i18n";
 
 export const meta: Route.MetaFunction = ({ matches }) => [
   { title: metaI18n(matches).t("auth.suspended.title") },

@@ -41,10 +41,7 @@ export async function action({ request }: Route.ActionArgs) {
 
   if (intent === "report") {
     if (!withinLimits([[`report:${user.id}`, 10, HOUR]]))
-      return fail(
-        "messages.safety.tooManyReports",
-        429,
-      );
+      return fail("messages.safety.tooManyReports", 429);
     const parsed = reportSchema.safeParse({
       reason: text(formData, "reason"),
       details: text(formData, "details"),

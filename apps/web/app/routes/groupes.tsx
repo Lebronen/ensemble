@@ -17,11 +17,11 @@ import {
   UUID,
 } from "~/lib/bands.server";
 import { text } from "~/lib/forms";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { MINUTE, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/groupes";
-import { metaI18n, useI18n } from "~/lib/i18n";
 
 export const meta: Route.MetaFunction = ({ matches }) => [
   { title: metaI18n(matches).t("bands.title") },
@@ -93,10 +93,7 @@ export async function action({ request }: Route.ActionArgs) {
   if (!UUID.test(band) || !["accept", "decline"].includes(intent))
     return data({ error: "bands.invalid" }, { status: 400, headers });
   if (!withinLimits([[`bands:${user.id}`, 60, 10 * MINUTE]]))
-    return data(
-      { error: "bands.tooMany" },
-      { status: 429, headers },
-    );
+    return data({ error: "bands.tooMany" }, { status: 429, headers });
   const { error } = await supabase.rpc("answer_band_invitation", {
     p_band: band,
     p_accept: intent === "accept",
@@ -181,10 +178,7 @@ export default function Bands({
       )}
 
       {events.length > 0 && (
-        <Section
-          title={t("bands.news")}
-          description={t("bands.newsDesc")}
-        >
+        <Section title={t("bands.news")} description={t("bands.newsDesc")}>
           <ul className="divide-y divide-line rounded-xl border border-line bg-panel">
             {events.map((e) => (
               <li

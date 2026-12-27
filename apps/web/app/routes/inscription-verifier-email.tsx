@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { AuthShell } from "~/components/form";
-import type { Route } from "./+types/inscription-verifier-email";
 import { metaI18n, useI18n } from "~/lib/i18n";
+import type { Route } from "./+types/inscription-verifier-email";
 
 export const meta: Route.MetaFunction = ({ matches }) => [
   { title: metaI18n(matches).t("auth.checkEmail.title") },

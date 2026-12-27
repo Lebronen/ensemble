@@ -5,6 +5,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { data, Link, useFetcher, useNavigate } from "react-router";
 import { ReportDialog, SafetyMenu } from "~/components/safety";
 import { text } from "~/lib/forms";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { mainPhotos } from "~/lib/media.server";
 import { MINUTE, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
@@ -12,7 +13,6 @@ import { requireUser } from "~/lib/supabase.server";
 import { cn } from "~/lib/utils";
 import type { Route } from "./+types/conversation";
 import { Avatar } from "./messages";
-import { metaI18n, useI18n } from "~/lib/i18n";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -140,9 +140,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   if (error) {
     console.error("Envoi du message impossible :", error.code, error.message);
     const message =
-      error.code === "42501"
-        ? "messages.conv.blocked"
-        : "messages.conv.failed";
+      error.code === "42501" ? "messages.conv.blocked" : "messages.conv.failed";
     return data<SendResult>(
       { ok: false, error: message },
       { status: 400, headers },
@@ -216,7 +214,10 @@ export default function Conversation({ loaderData }: Route.ComponentProps) {
           <Megaphone size={16} className="shrink-0 text-accent" />
           <span className="shrink-0 text-muted">{t("messages.conv.ad")}</span>
           <span className="min-w-0 truncate font-medium">{ad.title}</span>
-          <ChevronRight size={16} className="ms-auto shrink-0 text-muted rtl:rotate-180" />
+          <ChevronRight
+            size={16}
+            className="ms-auto shrink-0 text-muted rtl:rotate-180"
+          />
         </Link>
       ) : (
         ad && (

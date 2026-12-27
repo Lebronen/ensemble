@@ -1,8 +1,8 @@
+import { LOCALES } from "@app/shared/i18n";
 import { Command } from "cmdk";
+import { Languages } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useSubmit } from "react-router";
-import { LOCALES } from "@app/shared/i18n";
-import { Languages } from "lucide-react";
 import { useChangeLocale } from "~/components/language-select";
 import { useI18n } from "~/lib/i18n";
 import type { NavItem } from "~/lib/navigation";

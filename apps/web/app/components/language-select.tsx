@@ -1,4 +1,4 @@
-import { type Locale, LOCALES } from "@app/shared/i18n";
+import { LOCALES, type Locale } from "@app/shared/i18n";
 import { Languages } from "lucide-react";
 import { Form, useLocation, useSubmit } from "react-router";
 import { useI18n } from "~/lib/i18n";

@@ -28,8 +28,7 @@ export async function action({ request }: Route.ActionArgs) {
   if (!user) return fail("media.signIn", 401);
 
   const length = Number(request.headers.get("Content-Length") ?? "0");
-  if (length > MAX_REQUEST_BYTES)
-    return fail("media.fileTooLarge20", 413);
+  if (length > MAX_REQUEST_BYTES) return fail("media.fileTooLarge20", 413);
 
   const formData = await request.formData();
   const intent = text(formData, "intent");

@@ -273,7 +273,10 @@ export default defineMessages({
       enregistrement: "Grabar",
       carriere: "Dedicarme profesionalmente",
     },
-    repertoire: { reprises: "Versiones", compositions: "Composiciones propias" },
+    repertoire: {
+      reprises: "Versiones",
+      compositions: "Composiciones propias",
+    },
     availability: {
       semaine_journee: "Entre semana, de día",
       semaine_soir: "Entre semana, por la tarde-noche",
@@ -701,7 +704,10 @@ export default defineMessages({
       enregistrement: "Felvételeket készíteni",
       carriere: "Ebből szeretnék élni",
     },
-    repertoire: { reprises: "Feldolgozások", compositions: "Saját szerzemények" },
+    repertoire: {
+      reprises: "Feldolgozások",
+      compositions: "Saját szerzemények",
+    },
     availability: {
       semaine_journee: "Hétköznap napközben",
       semaine_soir: "Hétköznap este",
@@ -1022,7 +1028,10 @@ export default defineMessages({
       enregistrement: "التسجيل",
       carriere: "احتراف الموسيقى",
     },
-    repertoire: { reprises: "أعمال لفنانين آخرين", compositions: "أعمال أصلية" },
+    repertoire: {
+      reprises: "أعمال لفنانين آخرين",
+      compositions: "أعمال أصلية",
+    },
     availability: {
       semaine_journee: "أيام الأسبوع، نهارًا",
       semaine_soir: "أيام الأسبوع، مساءً",

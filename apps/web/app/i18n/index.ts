@@ -4,20 +4,20 @@ import {
   type Locale,
   mergeCatalogs,
 } from "@app/shared/i18n";
-import common from "./common";
-import moderation from "./moderation";
-import emails from "./emails";
-import home from "./home";
-import messages from "./messages";
-import bands from "./bands";
-import reasons from "./reasons";
 import ads from "./ads";
-import db from "./db";
-import media from "./media";
-import profile from "./profile";
 import auth from "./auth";
+import bands from "./bands";
+import common from "./common";
+import db from "./db";
+import emails from "./emails";
 import errors from "./errors";
+import home from "./home";
+import media from "./media";
+import messages from "./messages";
+import moderation from "./moderation";
 import options from "./options";
+import profile from "./profile";
+import reasons from "./reasons";
 
 /**
  * Toutes les parties du site, chacune dans son fichier : `t("common.save")` lit la clé `save` de
@@ -72,7 +72,11 @@ const cache = new Map<Locale, Catalog>();
 export function catalogFor(locale: Locale): Catalog {
   let catalog = cache.get(locale);
   if (!catalog) {
-    catalog = mergeCatalogs(catalogOf("fr"), catalogOf("en"), catalogOf(locale));
+    catalog = mergeCatalogs(
+      catalogOf("fr"),
+      catalogOf("en"),
+      catalogOf(locale),
+    );
     cache.set(locale, catalog);
   }
   return catalog;

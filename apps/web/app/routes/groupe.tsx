@@ -19,12 +19,12 @@ import {
   UUID,
 } from "~/lib/bands.server";
 import { text } from "~/lib/forms";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { mediaByBand } from "~/lib/media.server";
 import { MINUTE, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/groupe";
-import { metaI18n, useI18n } from "~/lib/i18n";
 
 type FeedRow = {
   id: string;
@@ -35,7 +35,9 @@ type FeedRow = {
 };
 
 export const meta: Route.MetaFunction = ({ data, matches }) => [
-  { title: data ? data.band.name : metaI18n(matches).t("bands.band.metaTitle") },
+  {
+    title: data ? data.band.name : metaI18n(matches).t("bands.band.metaTitle"),
+  },
 ];
 
 export async function loader({ request, params }: Route.LoaderArgs) {
@@ -83,10 +85,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   if (!UUID.test(bandId)) throw data("Groupe introuvable", { status: 404 });
   const intent = text(await request.formData(), "intent");
   if (!withinLimits([[`bands:${user.id}`, 60, 10 * MINUTE]]))
-    return data(
-      { error: "bands.tooMany" },
-      { status: 429, headers },
-    );
+    return data({ error: "bands.tooMany" }, { status: 429, headers });
 
   if (intent === "leave") {
     const { error } = await supabase.rpc("leave_band", { p_band: bandId });
@@ -126,7 +125,8 @@ export default function Band({ loaderData, actionData }: Route.ComponentProps) {
         to="/groupes"
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"
       >
-        <ArrowLeft size={14} className="rtl:rotate-180" /> {t("bands.band.back")}
+        <ArrowLeft size={14} className="rtl:rotate-180" />{" "}
+        {t("bands.band.back")}
       </Link>
       <PageHeader
         title={band.name}
@@ -233,8 +233,7 @@ export default function Band({ loaderData, actionData }: Route.ComponentProps) {
                   {m.instruments.length > 0 && (
                     <span className="text-muted">
                       {" "}
-                      ·{" "}
-                      {lower(m.instruments)}
+                      · {lower(m.instruments)}
                     </span>
                   )}
                 </li>
@@ -266,8 +265,7 @@ export default function Band({ loaderData, actionData }: Route.ComponentProps) {
                   <span className="font-medium">{ad.title}</span>
                   <span className="text-sm text-muted">
                     {" "}
-                    ·{" "}
-                    {lower(ad.seeking)}
+                    · {lower(ad.seeking)}
                   </span>
                 </Link>
               </li>

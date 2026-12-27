@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { z } from "zod";
+import { AdKind } from "~/components/ad-feed-item";
 import { Alert, TextAreaField } from "~/components/form";
 import { MediaManager } from "~/components/media-manager";
 import {
@@ -35,6 +36,7 @@ import { ProfileMedia } from "~/components/profile-media";
 import { RESPONSE_STATUS_LABELS } from "~/lib/ads";
 import { rpcError, UUID } from "~/lib/bands.server";
 import { text } from "~/lib/forms";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { deleteAdFiles, mainPhotos, mediaByAd } from "~/lib/media.server";
 import { alertModerators } from "~/lib/moderation.server";
 import { HOUR, MINUTE, withinLimits } from "~/lib/rate-limit.server";
@@ -42,8 +44,6 @@ import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/annonce";
 import { Avatar } from "./messages";
-import { AdKind } from "~/components/ad-feed-item";
-import { metaI18n, useI18n } from "~/lib/i18n";
 
 type DetailRow = {
   id: string;
@@ -324,7 +324,8 @@ export default function Ad({ loaderData, actionData }: Route.ComponentProps) {
         to="/annonces"
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"
       >
-        <ArrowLeft size={14} className="rtl:rotate-180" /> {t("ads.detail.back")}
+        <ArrowLeft size={14} className="rtl:rotate-180" />{" "}
+        {t("ads.detail.back")}
       </Link>
       <PageHeader
         title={ad.title}
@@ -345,8 +346,7 @@ export default function Ad({ loaderData, actionData }: Route.ComponentProps) {
             {ad.city && (
               <span className="inline-flex items-center gap-1">
                 <MapPin size={14} /> {ad.city}
-                {ad.distance_km !== null &&
-                  ` · ${fmt.km(ad.distance_km)}`}
+                {ad.distance_km !== null && ` · ${fmt.km(ad.distance_km)}`}
               </span>
             )}
             <span>
@@ -548,9 +548,7 @@ function Manage({
         <Form
           method="post"
           onSubmit={(e) => {
-            if (
-              !window.confirm(t("ads.detail.deleteConfirm"))
-            )
+            if (!window.confirm(t("ads.detail.deleteConfirm")))
               e.preventDefault();
           }}
         >
@@ -725,7 +723,9 @@ function ReportAd({ result, busy }: { result?: Result; busy: boolean }) {
           maxLength={1000}
           errors={result?.errors?.details}
         />
-        {result?.message && <p className="text-red-400">{msg(result.message)}</p>}
+        {result?.message && (
+          <p className="text-red-400">{msg(result.message)}</p>
+        )}
         <button type="submit" disabled={busy} className={buttonClass.danger}>
           <Flag size={16} /> {t("ads.report.submit")}
         </button>

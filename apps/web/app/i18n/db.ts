@@ -18,7 +18,8 @@ export default defineMessages({
     maxBands: "Vous administrez déjà 5 groupes",
     useLeave: "Utilisez « Quitter le groupe »",
     tooManyMembers: "Trop de membres",
-    adminMustBeActive: "Seul un membre inscrit et actif peut être administrateur",
+    adminMustBeActive:
+      "Seul un membre inscrit et actif peut être administrateur",
     profileNotFound: "Profil introuvable",
     messageNotFound: "Message introuvable",
     maxOpenAds: "Limite de 10 annonces ouvertes atteinte",
@@ -66,7 +67,8 @@ export default defineMessages({
     maxBands: "Ya administras 5 grupos",
     useLeave: "Usa «Dejar el grupo»",
     tooManyMembers: "Demasiados miembros",
-    adminMustBeActive: "Solo un miembro registrado y activo puede ser administrador",
+    adminMustBeActive:
+      "Solo un miembro registrado y activo puede ser administrador",
     profileNotFound: "Perfil no encontrado",
     messageNotFound: "Mensaje no encontrado",
     maxOpenAds: "Has alcanzado el límite de 10 anuncios abiertos",
@@ -79,7 +81,8 @@ export default defineMessages({
     notSignedIn: "Nicht angemeldet",
     bandAdminsOnly: "Nur für Band-Admins",
     mediaLimit: "Medienlimit erreicht",
-    termsNotAccepted: "Bedingungen nicht akzeptiert oder Volljährigkeit nicht bestätigt",
+    termsNotAccepted:
+      "Bedingungen nicht akzeptiert oder Volljährigkeit nicht bestätigt",
     inviteContactsOnly: "Du kannst nur deine Kontakte einladen",
     responseNotFound: "Antwort nicht gefunden",
     invalidAction: "Ungültige Aktion",
@@ -90,7 +93,8 @@ export default defineMessages({
     maxBands: "Du verwaltest bereits 5 Bands",
     useLeave: "Nutze „Band verlassen“",
     tooManyMembers: "Zu viele Mitglieder",
-    adminMustBeActive: "Nur ein registriertes, aktives Mitglied kann Admin sein",
+    adminMustBeActive:
+      "Nur ein registriertes, aktives Mitglied kann Admin sein",
     profileNotFound: "Profil nicht gefunden",
     messageNotFound: "Nachricht nicht gefunden",
     maxOpenAds: "Limit von 10 offenen Anzeigen erreicht",
@@ -114,7 +118,8 @@ export default defineMessages({
     maxBands: "Amministri già 5 band",
     useLeave: "Usa «Lascia la band»",
     tooManyMembers: "Troppi membri",
-    adminMustBeActive: "Solo un membro registrato e attivo può essere amministratore",
+    adminMustBeActive:
+      "Solo un membro registrato e attivo può essere amministratore",
     profileNotFound: "Profilo non trovato",
     messageNotFound: "Messaggio non trovato",
     maxOpenAds: "Limite di 10 annunci aperti raggiunto",
@@ -151,7 +156,8 @@ export default defineMessages({
     notSignedIn: "Nem vagy bejelentkezve",
     bandAdminsOnly: "Csak a zenekar adminisztrátorainak",
     mediaLimit: "Elérted a médiafájlok korlátját",
-    termsNotAccepted: "A feltételek nincsenek elfogadva, vagy a nagykorúság nincs megerősítve",
+    termsNotAccepted:
+      "A feltételek nincsenek elfogadva, vagy a nagykorúság nincs megerősítve",
     inviteContactsOnly: "Csak a kapcsolataidat hívhatod meg",
     responseNotFound: "A válasz nem található",
     invalidAction: "Érvénytelen művelet",
@@ -175,7 +181,8 @@ export default defineMessages({
     notSignedIn: "ログインしていません",
     bandAdminsOnly: "バンドの管理者のみ",
     mediaLimit: "メディアの上限に達しました",
-    termsNotAccepted: "利用規約に同意していないか、成人であることが確認されていません",
+    termsNotAccepted:
+      "利用規約に同意していないか、成人であることが確認されていません",
     inviteContactsOnly: "招待できるのは連絡先の相手だけです",
     responseNotFound: "応募が見つかりません",
     invalidAction: "無効な操作です",

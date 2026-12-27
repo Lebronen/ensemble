@@ -54,9 +54,7 @@ export function negotiateLocale(header: string | null | undefined): Locale {
     .split(",")
     .map((part, index) => {
       const [tag, ...params] = part.trim().split(";");
-      const q = params
-        .map((p) => p.trim())
-        .find((p) => p.startsWith("q="));
+      const q = params.map((p) => p.trim()).find((p) => p.startsWith("q="));
       const quality = q ? Number(q.slice(2)) : 1;
       return {
         lang: (tag ?? "").toLowerCase().split("-")[0] ?? "",
@@ -94,7 +92,10 @@ export type Catalog = { [key: string]: MessageValue | Catalog };
 export type Params = Record<string, string | number>;
 
 const isPlural = (v: unknown): v is Plural =>
-  typeof v === "object" && v !== null && "other" in v && typeof (v as Plural).other === "string";
+  typeof v === "object" &&
+  v !== null &&
+  "other" in v &&
+  typeof (v as Plural).other === "string";
 
 /** Remplace {nom} par la valeur correspondante ; {nom} reste tel quel si la valeur manque. */
 export function interpolate(text: string, params?: Params): string {
@@ -107,7 +108,8 @@ export function interpolate(text: string, params?: Params): string {
 function lookup(catalog: Catalog, key: string): MessageValue | undefined {
   let node: MessageValue | Catalog | undefined = catalog;
   for (const part of key.split(".")) {
-    if (typeof node !== "object" || node === null || isPlural(node)) return undefined;
+    if (typeof node !== "object" || node === null || isPlural(node))
+      return undefined;
     node = (node as Catalog)[part];
   }
   return typeof node === "string" || isPlural(node) ? node : undefined;
@@ -131,7 +133,8 @@ export function createTranslator(locale: Locale, catalogs: Catalog[]) {
     }
     return key;
   };
-  const has = (key: string) => catalogs.some((c) => lookup(c, key) !== undefined);
+  const has = (key: string) =>
+    catalogs.some((c) => lookup(c, key) !== undefined);
   return { t, has };
 }
 
@@ -143,7 +146,10 @@ export function mergeCatalogs(...catalogs: (Catalog | undefined)[]): Catalog {
     for (const [k, v] of Object.entries(catalog)) {
       const prev = out[k];
       out[k] =
-        typeof v === "object" && !isPlural(v) && typeof prev === "object" && !isPlural(prev)
+        typeof v === "object" &&
+        !isPlural(v) &&
+        typeof prev === "object" &&
+        !isPlural(prev)
           ? mergeCatalogs(prev as Catalog, v as Catalog)
           : v;
     }
@@ -163,7 +169,10 @@ export function decodeMessage(text: string): { key: string; params?: Params } {
   const bar = text.indexOf("|");
   if (bar < 0) return { key: text };
   try {
-    return { key: text.slice(0, bar), params: JSON.parse(text.slice(bar + 1)) as Params };
+    return {
+      key: text.slice(0, bar),
+      params: JSON.parse(text.slice(bar + 1)) as Params,
+    };
   } catch {
     return { key: text };
   }

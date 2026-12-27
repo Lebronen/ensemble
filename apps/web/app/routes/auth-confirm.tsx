@@ -1,10 +1,10 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { Form, redirect } from "react-router";
 import { AuthShell, SubmitButton } from "~/components/form";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { assertSameOrigin, safeRedirect } from "~/lib/security.server";
 import { createSupabase } from "~/lib/supabase.server";
 import type { Route } from "./+types/auth-confirm";
-import { metaI18n, useI18n } from "~/lib/i18n";
 
 const ALLOWED_TYPES: EmailOtpType[] = [
   "email",

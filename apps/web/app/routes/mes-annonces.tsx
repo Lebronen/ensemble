@@ -8,9 +8,9 @@ import {
   Section,
 } from "~/components/page";
 import { RESPONSE_STATUS_LABELS } from "~/lib/ads";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/mes-annonces";
-import { metaI18n, useI18n } from "~/lib/i18n";
 
 type MyAdRow = {
   id: string;
@@ -152,7 +152,8 @@ export default function MyAds({ loaderData }: Route.ComponentProps) {
         to="/annonces"
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"
       >
-        <ArrowLeft size={14} className="rtl:rotate-180" /> {t("ads.detail.back")}
+        <ArrowLeft size={14} className="rtl:rotate-180" />{" "}
+        {t("ads.detail.back")}
       </Link>
       <PageHeader
         title={t("ads.mine.title")}
@@ -163,10 +164,7 @@ export default function MyAds({ loaderData }: Route.ComponentProps) {
         }
       />
 
-      <Section
-        title={t("ads.mine.ads")}
-        description={t("ads.mine.adsDesc")}
-      >
+      <Section title={t("ads.mine.ads")} description={t("ads.mine.adsDesc")}>
         {ads.length === 0 ? (
           <EmptyState>{t("ads.mine.noAds")}</EmptyState>
         ) : (
@@ -196,9 +194,7 @@ export default function MyAds({ loaderData }: Route.ComponentProps) {
                         {t("ads.mine.pending", { count: a.pending })}
                       </Pill>
                     )}
-                    <Pill>
-                      {t("ads.mine.total", { count: a.total })}
-                    </Pill>
+                    <Pill>{t("ads.mine.total", { count: a.total })}</Pill>
                   </div>
                 </Link>
               </li>

@@ -266,10 +266,7 @@ const profileFields = {
     .min(1, E("goalsRequired")),
   repertoire: z
     .array(z.enum(ids(REPERTOIRE), E("unknownChoice")))
-    .min(
-      1,
-      E("repertoireRequired"),
-    ),
+    .min(1, E("repertoireRequired")),
   availability: z
     .array(z.enum(ids(AVAILABILITY), E("unknownChoice")))
     .min(1, E("availabilityRequired")),
@@ -315,14 +312,8 @@ export const signUpSchema = z
     email: emailSchema,
     password: passwordSchema,
     passwordConfirm: z.string(),
-    adult: z.literal(
-      true,
-      E("adultRequired", { age: MINIMUM_AGE }),
-    ),
-    acceptTerms: z.literal(
-      true,
-      E("termsRequired"),
-    ),
+    adult: z.literal(true, E("adultRequired", { age: MINIMUM_AGE })),
+    acceptTerms: z.literal(true, E("termsRequired")),
   })
   .superRefine((value, ctx) => {
     checkInstrumentLevels(value, ctx);
@@ -454,10 +445,7 @@ export const bandSchema = z.object({
 });
 
 export const createBandSchema = bandSchema.extend({
-  myInstruments: instrumentsField.min(
-    1,
-    E("myInstrumentsRequired"),
-  ),
+  myInstruments: instrumentsField.min(1, E("myInstrumentsRequired")),
 });
 
 /** Membre sans compte : un nom et ses instruments. */
@@ -588,10 +576,7 @@ export const adSchema = z
       .union([z.literal(""), z.uuid(E("unknownChoice"))])
       .transform((v) => (v === "" ? null : v)),
     category: z.enum(ids(AD_CATEGORIES), E("categoryRequired")),
-    direction: z.enum(
-      ["offer", "request"],
-      E("directionRequired"),
-    ),
+    direction: z.enum(["offer", "request"], E("directionRequired")),
     title: z
       .string()
       .trim()
@@ -728,9 +713,6 @@ export const suspensionSchema = z.object({
   reason: z
     .string()
     .trim()
-    .min(
-      10,
-      E("suspensionReasonTooShort", { min: 10 }),
-    )
+    .min(10, E("suspensionReasonTooShort", { min: 10 }))
     .max(1000, E("maxChars", { max: 1000 })),
 });

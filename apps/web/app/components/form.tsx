@@ -131,7 +131,9 @@ export function PasswordField({
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-label={
-            visible ? t("common.form.hidePassword") : t("common.form.showPassword")
+            visible
+              ? t("common.form.hidePassword")
+              : t("common.form.showPassword")
           }
           aria-controls={id}
           aria-pressed={visible}

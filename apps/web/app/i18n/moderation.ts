@@ -4,7 +4,10 @@ import { defineMessages } from "./define";
 export default defineMessages({
   fr: {
     title: "Modération",
-    toReview: { one: "{count} signalement à traiter.", other: "{count} signalements à traiter." },
+    toReview: {
+      one: "{count} signalement à traiter.",
+      other: "{count} signalements à traiter.",
+    },
     classified: "Signalement classé.",
     view: "Affichage",
     tabOpen: "À traiter",
@@ -88,7 +91,10 @@ export default defineMessages({
   },
   en: {
     title: "Moderation",
-    toReview: { one: "{count} report to review.", other: "{count} reports to review." },
+    toReview: {
+      one: "{count} report to review.",
+      other: "{count} reports to review.",
+    },
     classified: "Report closed.",
     view: "View",
     tabOpen: "To review",

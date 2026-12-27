@@ -1,10 +1,5 @@
-import {
-  BAND,
-  bestLevel,
-  type InstrumentLevels,
-  LEVELS,
-} from "./index";
 import { messageKey } from "./i18n";
+import { BAND, bestLevel, type InstrumentLevels, LEVELS } from "./index";
 
 /**
  * Classement des annonces et des réponses aux annonces.
@@ -192,9 +187,7 @@ export function adRelevance(
       return {
         relevance,
         reason:
-          rank >= 2
-            ? R("wantsLessons", { instruments: ids(mine) })
-            : null,
+          rank >= 2 ? R("wantsLessons", { instruments: ids(mine) }) : null,
       };
     }
     case "prestations":

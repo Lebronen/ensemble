@@ -57,8 +57,10 @@ export default defineMessages({
     band_unadmin: {
       subjectOne: "Vous n'êtes plus administrateur de {band}",
       subjectMany: "Vous n'êtes plus administrateur de certains groupes",
-      lineOne: "{name} vous a retiré le rôle d'administrateur du groupe {band}. Vous en restez membre.",
-      lineMany: "Vous n'êtes plus administrateur de {bands}. Vous en restez membre.",
+      lineOne:
+        "{name} vous a retiré le rôle d'administrateur du groupe {band}. Vous en restez membre.",
+      lineMany:
+        "Vous n'êtes plus administrateur de {bands}. Vous en restez membre.",
     },
     band_removed: {
       subjectOne: "Vous ne faites plus partie de {band}",
@@ -73,14 +75,22 @@ export default defineMessages({
       lineMany: "{bands} ont été supprimés.",
     },
     footer: {
-      message: "Vous recevez cet e-mail car vous avez demandé à être prévenu quand vous avez un message non lu.",
-      ad_response: "Vous recevez cet e-mail car vous avez demandé à être prévenu quand quelqu'un répond à vos annonces.",
-      ad_accepted: "Vous recevez cet e-mail car vous avez demandé à être prévenu quand votre réponse à une annonce est acceptée.",
-      band_invite: "Vous recevez cet e-mail car vous avez demandé à être prévenu quand on vous invite dans un groupe.",
-      band_admin: "Vous recevez cet e-mail car vous avez demandé à être prévenu quand votre rôle change dans un de vos groupes.",
-      band_unadmin: "Vous recevez cet e-mail car vous avez demandé à être prévenu quand votre rôle change dans un de vos groupes.",
-      band_removed: "Vous recevez cet e-mail car vous avez demandé à être prévenu quand on vous retire d'un groupe.",
-      band_deleted: "Vous recevez cet e-mail car vous avez demandé à être prévenu quand un de vos groupes est supprimé.",
+      message:
+        "Vous recevez cet e-mail car vous avez demandé à être prévenu quand vous avez un message non lu.",
+      ad_response:
+        "Vous recevez cet e-mail car vous avez demandé à être prévenu quand quelqu'un répond à vos annonces.",
+      ad_accepted:
+        "Vous recevez cet e-mail car vous avez demandé à être prévenu quand votre réponse à une annonce est acceptée.",
+      band_invite:
+        "Vous recevez cet e-mail car vous avez demandé à être prévenu quand on vous invite dans un groupe.",
+      band_admin:
+        "Vous recevez cet e-mail car vous avez demandé à être prévenu quand votre rôle change dans un de vos groupes.",
+      band_unadmin:
+        "Vous recevez cet e-mail car vous avez demandé à être prévenu quand votre rôle change dans un de vos groupes.",
+      band_removed:
+        "Vous recevez cet e-mail car vous avez demandé à être prévenu quand on vous retire d'un groupe.",
+      band_deleted:
+        "Vous recevez cet e-mail car vous avez demandé à être prévenu quand un de vos groupes est supprimé.",
     },
     inactive: {
       subject: "Votre compte Ensemble sera bientôt supprimé",
@@ -97,10 +107,13 @@ export default defineMessages({
     suspended: {
       subjectClosed: "Votre compte Ensemble est fermé",
       subject: "Votre compte Ensemble est suspendu",
-      closed: "Après examen d'un signalement, l'équipe de modération a fermé définitivement votre compte, pour non-respect des conditions d'utilisation.",
-      until: "Après examen d'un signalement, l'équipe de modération a suspendu votre compte jusqu'au {date}, pour non-respect des conditions d'utilisation.",
+      closed:
+        "Après examen d'un signalement, l'équipe de modération a fermé définitivement votre compte, pour non-respect des conditions d'utilisation.",
+      until:
+        "Après examen d'un signalement, l'équipe de modération a suspendu votre compte jusqu'au {date}, pour non-respect des conditions d'utilisation.",
       reason: "Motif : {reason}",
-      details: "Pendant la suspension, vos annonces et votre profil ne sont plus visibles et vous ne pouvez pas vous connecter. Pour contester cette décision, répondez à cet e-mail.",
+      details:
+        "Pendant la suspension, vos annonces et votre profil ne sont plus visibles et vous ne pouvez pas vous connecter. Pour contester cette décision, répondez à cet e-mail.",
     },
   },
   en: {
@@ -158,7 +171,8 @@ export default defineMessages({
     band_unadmin: {
       subjectOne: "You're no longer an admin of {band}",
       subjectMany: "You're no longer an admin of some bands",
-      lineOne: "{name} removed your admin role in the band {band}. You're still a member.",
+      lineOne:
+        "{name} removed your admin role in the band {band}. You're still a member.",
       lineMany: "You're no longer an admin of {bands}. You're still a member.",
     },
     band_removed: {
@@ -174,14 +188,22 @@ export default defineMessages({
       lineMany: "{bands} have been deleted.",
     },
     footer: {
-      message: "You're receiving this email because you asked to be told when you have an unread message.",
-      ad_response: "You're receiving this email because you asked to be told when someone replies to your listings.",
-      ad_accepted: "You're receiving this email because you asked to be told when your reply to a listing is accepted.",
-      band_invite: "You're receiving this email because you asked to be told when you're invited to a band.",
-      band_admin: "You're receiving this email because you asked to be told when your role changes in one of your bands.",
-      band_unadmin: "You're receiving this email because you asked to be told when your role changes in one of your bands.",
-      band_removed: "You're receiving this email because you asked to be told when you're removed from a band.",
-      band_deleted: "You're receiving this email because you asked to be told when one of your bands is deleted.",
+      message:
+        "You're receiving this email because you asked to be told when you have an unread message.",
+      ad_response:
+        "You're receiving this email because you asked to be told when someone replies to your listings.",
+      ad_accepted:
+        "You're receiving this email because you asked to be told when your reply to a listing is accepted.",
+      band_invite:
+        "You're receiving this email because you asked to be told when you're invited to a band.",
+      band_admin:
+        "You're receiving this email because you asked to be told when your role changes in one of your bands.",
+      band_unadmin:
+        "You're receiving this email because you asked to be told when your role changes in one of your bands.",
+      band_removed:
+        "You're receiving this email because you asked to be told when you're removed from a band.",
+      band_deleted:
+        "You're receiving this email because you asked to be told when one of your bands is deleted.",
     },
     inactive: {
       subject: "Your Ensemble account will soon be deleted",
@@ -198,10 +220,13 @@ export default defineMessages({
     suspended: {
       subjectClosed: "Your Ensemble account has been closed",
       subject: "Your Ensemble account has been suspended",
-      closed: "After reviewing a report, the moderation team has permanently closed your account for breaching the terms of use.",
-      until: "After reviewing a report, the moderation team has suspended your account until {date} for breaching the terms of use.",
+      closed:
+        "After reviewing a report, the moderation team has permanently closed your account for breaching the terms of use.",
+      until:
+        "After reviewing a report, the moderation team has suspended your account until {date} for breaching the terms of use.",
       reason: "Reason: {reason}",
-      details: "During the suspension, your listings and profile are hidden and you cannot sign in. To contest this decision, reply to this email.",
+      details:
+        "During the suspension, your listings and profile are hidden and you cannot sign in. To contest this decision, reply to this email.",
     },
   },
   es: {
@@ -259,7 +284,8 @@ export default defineMessages({
     band_unadmin: {
       subjectOne: "Ya no eres administrador de {band}",
       subjectMany: "Ya no eres administrador de algunos grupos",
-      lineOne: "{name} te ha retirado el rol de administrador del grupo {band}. Sigues siendo miembro.",
+      lineOne:
+        "{name} te ha retirado el rol de administrador del grupo {band}. Sigues siendo miembro.",
       lineMany: "Ya no eres administrador de {bands}. Sigues siendo miembro.",
     },
     band_removed: {
@@ -275,14 +301,22 @@ export default defineMessages({
       lineMany: "Se han eliminado {bands}.",
     },
     footer: {
-      message: "Recibes este correo porque pediste que te avisáramos cuando tuvieras un mensaje sin leer.",
-      ad_response: "Recibes este correo porque pediste que te avisáramos cuando alguien respondiera a tus anuncios.",
-      ad_accepted: "Recibes este correo porque pediste que te avisáramos cuando se aceptara tu respuesta a un anuncio.",
-      band_invite: "Recibes este correo porque pediste que te avisáramos cuando te invitaran a un grupo.",
-      band_admin: "Recibes este correo porque pediste que te avisáramos cuando cambiara tu rol en uno de tus grupos.",
-      band_unadmin: "Recibes este correo porque pediste que te avisáramos cuando cambiara tu rol en uno de tus grupos.",
-      band_removed: "Recibes este correo porque pediste que te avisáramos cuando te retiraran de un grupo.",
-      band_deleted: "Recibes este correo porque pediste que te avisáramos cuando se eliminara uno de tus grupos.",
+      message:
+        "Recibes este correo porque pediste que te avisáramos cuando tuvieras un mensaje sin leer.",
+      ad_response:
+        "Recibes este correo porque pediste que te avisáramos cuando alguien respondiera a tus anuncios.",
+      ad_accepted:
+        "Recibes este correo porque pediste que te avisáramos cuando se aceptara tu respuesta a un anuncio.",
+      band_invite:
+        "Recibes este correo porque pediste que te avisáramos cuando te invitaran a un grupo.",
+      band_admin:
+        "Recibes este correo porque pediste que te avisáramos cuando cambiara tu rol en uno de tus grupos.",
+      band_unadmin:
+        "Recibes este correo porque pediste que te avisáramos cuando cambiara tu rol en uno de tus grupos.",
+      band_removed:
+        "Recibes este correo porque pediste que te avisáramos cuando te retiraran de un grupo.",
+      band_deleted:
+        "Recibes este correo porque pediste que te avisáramos cuando se eliminara uno de tus grupos.",
     },
     inactive: {
       subject: "Tu cuenta de Ensemble se eliminará pronto",
@@ -299,10 +333,13 @@ export default defineMessages({
     suspended: {
       subjectClosed: "Tu cuenta de Ensemble se ha cerrado",
       subject: "Tu cuenta de Ensemble está suspendida",
-      closed: "Tras revisar una denuncia, el equipo de moderación ha cerrado definitivamente tu cuenta por incumplir las condiciones de uso.",
-      until: "Tras revisar una denuncia, el equipo de moderación ha suspendido tu cuenta hasta el {date} por incumplir las condiciones de uso.",
+      closed:
+        "Tras revisar una denuncia, el equipo de moderación ha cerrado definitivamente tu cuenta por incumplir las condiciones de uso.",
+      until:
+        "Tras revisar una denuncia, el equipo de moderación ha suspendido tu cuenta hasta el {date} por incumplir las condiciones de uso.",
       reason: "Motivo: {reason}",
-      details: "Durante la suspensión, tus anuncios y tu perfil están ocultos y no puedes iniciar sesión. Para impugnar esta decisión, responde a este correo.",
+      details:
+        "Durante la suspensión, tus anuncios y tu perfil están ocultos y no puedes iniciar sesión. Para impugnar esta decisión, responde a este correo.",
     },
   },
   de: {
@@ -346,7 +383,8 @@ export default defineMessages({
     band_invite: {
       subjectOne: "Einladung in die Band {band}",
       subjectMany: "Bands laden dich ein",
-      lineOne: "{name} lädt dich ein, auf Ensemble der Band {band} beizutreten.",
+      lineOne:
+        "{name} lädt dich ein, auf Ensemble der Band {band} beizutreten.",
       lineMany: "Du wurdest eingeladen, {bands} beizutreten.",
       cta: "Einladung ansehen",
     },
@@ -360,7 +398,8 @@ export default defineMessages({
     band_unadmin: {
       subjectOne: "Du bist nicht mehr Admin von {band}",
       subjectMany: "Du bist nicht mehr Admin einiger Bands",
-      lineOne: "{name} hat dir die Admin-Rolle in der Band {band} entzogen. Du bleibst Mitglied.",
+      lineOne:
+        "{name} hat dir die Admin-Rolle in der Band {band} entzogen. Du bleibst Mitglied.",
       lineMany: "Du bist nicht mehr Admin von {bands}. Du bleibst Mitglied.",
     },
     band_removed: {
@@ -376,14 +415,22 @@ export default defineMessages({
       lineMany: "{bands} wurden gelöscht.",
     },
     footer: {
-      message: "Du erhältst diese E-Mail, weil du benachrichtigt werden wolltest, wenn du eine ungelesene Nachricht hast.",
-      ad_response: "Du erhältst diese E-Mail, weil du benachrichtigt werden wolltest, wenn jemand auf deine Anzeigen antwortet.",
-      ad_accepted: "Du erhältst diese E-Mail, weil du benachrichtigt werden wolltest, wenn deine Antwort auf eine Anzeige angenommen wird.",
-      band_invite: "Du erhältst diese E-Mail, weil du benachrichtigt werden wolltest, wenn du in eine Band eingeladen wirst.",
-      band_admin: "Du erhältst diese E-Mail, weil du benachrichtigt werden wolltest, wenn sich deine Rolle in einer deiner Bands ändert.",
-      band_unadmin: "Du erhältst diese E-Mail, weil du benachrichtigt werden wolltest, wenn sich deine Rolle in einer deiner Bands ändert.",
-      band_removed: "Du erhältst diese E-Mail, weil du benachrichtigt werden wolltest, wenn du aus einer Band entfernt wirst.",
-      band_deleted: "Du erhältst diese E-Mail, weil du benachrichtigt werden wolltest, wenn eine deiner Bands gelöscht wird.",
+      message:
+        "Du erhältst diese E-Mail, weil du benachrichtigt werden wolltest, wenn du eine ungelesene Nachricht hast.",
+      ad_response:
+        "Du erhältst diese E-Mail, weil du benachrichtigt werden wolltest, wenn jemand auf deine Anzeigen antwortet.",
+      ad_accepted:
+        "Du erhältst diese E-Mail, weil du benachrichtigt werden wolltest, wenn deine Antwort auf eine Anzeige angenommen wird.",
+      band_invite:
+        "Du erhältst diese E-Mail, weil du benachrichtigt werden wolltest, wenn du in eine Band eingeladen wirst.",
+      band_admin:
+        "Du erhältst diese E-Mail, weil du benachrichtigt werden wolltest, wenn sich deine Rolle in einer deiner Bands ändert.",
+      band_unadmin:
+        "Du erhältst diese E-Mail, weil du benachrichtigt werden wolltest, wenn sich deine Rolle in einer deiner Bands ändert.",
+      band_removed:
+        "Du erhältst diese E-Mail, weil du benachrichtigt werden wolltest, wenn du aus einer Band entfernt wirst.",
+      band_deleted:
+        "Du erhältst diese E-Mail, weil du benachrichtigt werden wolltest, wenn eine deiner Bands gelöscht wird.",
     },
     inactive: {
       subject: "Dein Ensemble-Konto wird bald gelöscht",
@@ -400,10 +447,13 @@ export default defineMessages({
     suspended: {
       subjectClosed: "Dein Ensemble-Konto wurde geschlossen",
       subject: "Dein Ensemble-Konto wurde gesperrt",
-      closed: "Nach Prüfung einer Meldung hat das Moderationsteam dein Konto wegen Verstoßes gegen die Nutzungsbedingungen dauerhaft geschlossen.",
-      until: "Nach Prüfung einer Meldung hat das Moderationsteam dein Konto wegen Verstoßes gegen die Nutzungsbedingungen bis zum {date} gesperrt.",
+      closed:
+        "Nach Prüfung einer Meldung hat das Moderationsteam dein Konto wegen Verstoßes gegen die Nutzungsbedingungen dauerhaft geschlossen.",
+      until:
+        "Nach Prüfung einer Meldung hat das Moderationsteam dein Konto wegen Verstoßes gegen die Nutzungsbedingungen bis zum {date} gesperrt.",
       reason: "Grund: {reason}",
-      details: "Während der Sperre sind deine Anzeigen und dein Profil ausgeblendet und du kannst dich nicht anmelden. Um diese Entscheidung anzufechten, antworte auf diese E-Mail.",
+      details:
+        "Während der Sperre sind deine Anzeigen und dein Profil ausgeblendet und du kannst dich nicht anmelden. Um diese Entscheidung anzufechten, antworte auf diese E-Mail.",
     },
   },
   it: {
@@ -461,7 +511,8 @@ export default defineMessages({
     band_unadmin: {
       subjectOne: "Non sei più amministratore di {band}",
       subjectMany: "Non sei più amministratore di alcune band",
-      lineOne: "{name} ti ha tolto il ruolo di amministratore della band {band}. Resti un membro.",
+      lineOne:
+        "{name} ti ha tolto il ruolo di amministratore della band {band}. Resti un membro.",
       lineMany: "Non sei più amministratore di {bands}. Resti un membro.",
     },
     band_removed: {
@@ -477,14 +528,22 @@ export default defineMessages({
       lineMany: "{bands} sono state eliminate.",
     },
     footer: {
-      message: "Ricevi questa e-mail perché hai chiesto di essere avvisato quando hai un messaggio non letto.",
-      ad_response: "Ricevi questa e-mail perché hai chiesto di essere avvisato quando qualcuno risponde ai tuoi annunci.",
-      ad_accepted: "Ricevi questa e-mail perché hai chiesto di essere avvisato quando la tua risposta a un annuncio viene accettata.",
-      band_invite: "Ricevi questa e-mail perché hai chiesto di essere avvisato quando vieni invitato in una band.",
-      band_admin: "Ricevi questa e-mail perché hai chiesto di essere avvisato quando il tuo ruolo cambia in una delle tue band.",
-      band_unadmin: "Ricevi questa e-mail perché hai chiesto di essere avvisato quando il tuo ruolo cambia in una delle tue band.",
-      band_removed: "Ricevi questa e-mail perché hai chiesto di essere avvisato quando vieni rimosso da una band.",
-      band_deleted: "Ricevi questa e-mail perché hai chiesto di essere avvisato quando una delle tue band viene eliminata.",
+      message:
+        "Ricevi questa e-mail perché hai chiesto di essere avvisato quando hai un messaggio non letto.",
+      ad_response:
+        "Ricevi questa e-mail perché hai chiesto di essere avvisato quando qualcuno risponde ai tuoi annunci.",
+      ad_accepted:
+        "Ricevi questa e-mail perché hai chiesto di essere avvisato quando la tua risposta a un annuncio viene accettata.",
+      band_invite:
+        "Ricevi questa e-mail perché hai chiesto di essere avvisato quando vieni invitato in una band.",
+      band_admin:
+        "Ricevi questa e-mail perché hai chiesto di essere avvisato quando il tuo ruolo cambia in una delle tue band.",
+      band_unadmin:
+        "Ricevi questa e-mail perché hai chiesto di essere avvisato quando il tuo ruolo cambia in una delle tue band.",
+      band_removed:
+        "Ricevi questa e-mail perché hai chiesto di essere avvisato quando vieni rimosso da una band.",
+      band_deleted:
+        "Ricevi questa e-mail perché hai chiesto di essere avvisato quando una delle tue band viene eliminata.",
     },
     inactive: {
       subject: "Il tuo account Ensemble sarà presto eliminato",
@@ -501,10 +560,13 @@ export default defineMessages({
     suspended: {
       subjectClosed: "Il tuo account Ensemble è stato chiuso",
       subject: "Il tuo account Ensemble è stato sospeso",
-      closed: "Dopo aver esaminato una segnalazione, il team di moderazione ha chiuso definitivamente il tuo account per violazione delle condizioni d'uso.",
-      until: "Dopo aver esaminato una segnalazione, il team di moderazione ha sospeso il tuo account fino al {date} per violazione delle condizioni d'uso.",
+      closed:
+        "Dopo aver esaminato una segnalazione, il team di moderazione ha chiuso definitivamente il tuo account per violazione delle condizioni d'uso.",
+      until:
+        "Dopo aver esaminato una segnalazione, il team di moderazione ha sospeso il tuo account fino al {date} per violazione delle condizioni d'uso.",
       reason: "Motivo: {reason}",
-      details: "Durante la sospensione, i tuoi annunci e il tuo profilo non sono visibili e non puoi accedere. Per contestare questa decisione, rispondi a questa e-mail.",
+      details:
+        "Durante la sospensione, i tuoi annunci e il tuo profilo non sono visibili e non puoi accedere. Per contestare questa decisione, rispondi a questa e-mail.",
     },
   },
   pt: {
@@ -562,7 +624,8 @@ export default defineMessages({
     band_unadmin: {
       subjectOne: "Já não é administrador de {band}",
       subjectMany: "Já não é administrador de algumas bandas",
-      lineOne: "{name} retirou-lhe o papel de administrador da banda {band}. Continua a ser membro.",
+      lineOne:
+        "{name} retirou-lhe o papel de administrador da banda {band}. Continua a ser membro.",
       lineMany: "Já não é administrador de {bands}. Continua a ser membro.",
     },
     band_removed: {
@@ -578,14 +641,22 @@ export default defineMessages({
       lineMany: "{bands} foram eliminadas.",
     },
     footer: {
-      message: "Recebe este e-mail porque pediu para ser avisado quando tem uma mensagem não lida.",
-      ad_response: "Recebe este e-mail porque pediu para ser avisado quando alguém responde aos seus anúncios.",
-      ad_accepted: "Recebe este e-mail porque pediu para ser avisado quando a sua resposta a um anúncio é aceite.",
-      band_invite: "Recebe este e-mail porque pediu para ser avisado quando é convidado para uma banda.",
-      band_admin: "Recebe este e-mail porque pediu para ser avisado quando o seu papel muda numa das suas bandas.",
-      band_unadmin: "Recebe este e-mail porque pediu para ser avisado quando o seu papel muda numa das suas bandas.",
-      band_removed: "Recebe este e-mail porque pediu para ser avisado quando é retirado de uma banda.",
-      band_deleted: "Recebe este e-mail porque pediu para ser avisado quando uma das suas bandas é eliminada.",
+      message:
+        "Recebe este e-mail porque pediu para ser avisado quando tem uma mensagem não lida.",
+      ad_response:
+        "Recebe este e-mail porque pediu para ser avisado quando alguém responde aos seus anúncios.",
+      ad_accepted:
+        "Recebe este e-mail porque pediu para ser avisado quando a sua resposta a um anúncio é aceite.",
+      band_invite:
+        "Recebe este e-mail porque pediu para ser avisado quando é convidado para uma banda.",
+      band_admin:
+        "Recebe este e-mail porque pediu para ser avisado quando o seu papel muda numa das suas bandas.",
+      band_unadmin:
+        "Recebe este e-mail porque pediu para ser avisado quando o seu papel muda numa das suas bandas.",
+      band_removed:
+        "Recebe este e-mail porque pediu para ser avisado quando é retirado de uma banda.",
+      band_deleted:
+        "Recebe este e-mail porque pediu para ser avisado quando uma das suas bandas é eliminada.",
     },
     inactive: {
       subject: "A sua conta Ensemble será eliminada em breve",
@@ -602,10 +673,13 @@ export default defineMessages({
     suspended: {
       subjectClosed: "A sua conta Ensemble foi fechada",
       subject: "A sua conta Ensemble foi suspensa",
-      closed: "Após analisar uma denúncia, a equipa de moderação fechou definitivamente a sua conta por incumprimento das condições de utilização.",
-      until: "Após analisar uma denúncia, a equipa de moderação suspendeu a sua conta até {date} por incumprimento das condições de utilização.",
+      closed:
+        "Após analisar uma denúncia, a equipa de moderação fechou definitivamente a sua conta por incumprimento das condições de utilização.",
+      until:
+        "Após analisar uma denúncia, a equipa de moderação suspendeu a sua conta até {date} por incumprimento das condições de utilização.",
       reason: "Motivo: {reason}",
-      details: "Durante a suspensão, os seus anúncios e o seu perfil ficam ocultos e não pode iniciar sessão. Para contestar esta decisão, responda a este e-mail.",
+      details:
+        "Durante a suspensão, os seus anúncios e o seu perfil ficam ocultos e não pode iniciar sessão. Para contestar esta decisão, responda a este e-mail.",
     },
   },
   hu: {
@@ -649,7 +723,8 @@ export default defineMessages({
     band_invite: {
       subjectOne: "Meghívás a(z) {band} zenekarba",
       subjectMany: "Zenekarok hívnak meg",
-      lineOne: "{name} meghívott, hogy csatlakozz a(z) {band} zenekarhoz az Ensemble-ön.",
+      lineOne:
+        "{name} meghívott, hogy csatlakozz a(z) {band} zenekarhoz az Ensemble-ön.",
       lineMany: "Meghívtak, hogy csatlakozz ide: {bands}.",
       cta: "Meghívás megtekintése",
     },
@@ -663,7 +738,8 @@ export default defineMessages({
     band_unadmin: {
       subjectOne: "Már nem vagy adminisztrátor: {band}",
       subjectMany: "Már nem vagy adminisztrátor néhány zenekarban",
-      lineOne: "{name} visszavonta az adminisztrátori szerepedet a(z) {band} zenekarban. Tag maradsz.",
+      lineOne:
+        "{name} visszavonta az adminisztrátori szerepedet a(z) {band} zenekarban. Tag maradsz.",
       lineMany: "Már nem vagy adminisztrátor itt: {bands}. Tag maradsz.",
     },
     band_removed: {
@@ -679,14 +755,22 @@ export default defineMessages({
       lineMany: "Törölték: {bands}.",
     },
     footer: {
-      message: "Azért kapod ezt az e-mailt, mert kérted, hogy szóljunk, ha olvasatlan üzeneted van.",
-      ad_response: "Azért kapod ezt az e-mailt, mert kérted, hogy szóljunk, ha valaki válaszol a hirdetéseidre.",
-      ad_accepted: "Azért kapod ezt az e-mailt, mert kérted, hogy szóljunk, ha elfogadják egy hirdetésre adott válaszodat.",
-      band_invite: "Azért kapod ezt az e-mailt, mert kérted, hogy szóljunk, ha meghívnak egy zenekarba.",
-      band_admin: "Azért kapod ezt az e-mailt, mert kérted, hogy szóljunk, ha megváltozik a szereped valamelyik zenekarodban.",
-      band_unadmin: "Azért kapod ezt az e-mailt, mert kérted, hogy szóljunk, ha megváltozik a szereped valamelyik zenekarodban.",
-      band_removed: "Azért kapod ezt az e-mailt, mert kérted, hogy szóljunk, ha eltávolítanak egy zenekarból.",
-      band_deleted: "Azért kapod ezt az e-mailt, mert kérted, hogy szóljunk, ha törlik valamelyik zenekarodat.",
+      message:
+        "Azért kapod ezt az e-mailt, mert kérted, hogy szóljunk, ha olvasatlan üzeneted van.",
+      ad_response:
+        "Azért kapod ezt az e-mailt, mert kérted, hogy szóljunk, ha valaki válaszol a hirdetéseidre.",
+      ad_accepted:
+        "Azért kapod ezt az e-mailt, mert kérted, hogy szóljunk, ha elfogadják egy hirdetésre adott válaszodat.",
+      band_invite:
+        "Azért kapod ezt az e-mailt, mert kérted, hogy szóljunk, ha meghívnak egy zenekarba.",
+      band_admin:
+        "Azért kapod ezt az e-mailt, mert kérted, hogy szóljunk, ha megváltozik a szereped valamelyik zenekarodban.",
+      band_unadmin:
+        "Azért kapod ezt az e-mailt, mert kérted, hogy szóljunk, ha megváltozik a szereped valamelyik zenekarodban.",
+      band_removed:
+        "Azért kapod ezt az e-mailt, mert kérted, hogy szóljunk, ha eltávolítanak egy zenekarból.",
+      band_deleted:
+        "Azért kapod ezt az e-mailt, mert kérted, hogy szóljunk, ha törlik valamelyik zenekarodat.",
     },
     inactive: {
       subject: "Ensemble-fiókodat hamarosan töröljük",
@@ -703,10 +787,13 @@ export default defineMessages({
     suspended: {
       subjectClosed: "Ensemble-fiókodat megszüntettük",
       subject: "Ensemble-fiókodat felfüggesztettük",
-      closed: "Egy bejelentés kivizsgálása után a moderátorok a felhasználási feltételek megsértése miatt véglegesen megszüntették a fiókodat.",
-      until: "Egy bejelentés kivizsgálása után a moderátorok a felhasználási feltételek megsértése miatt {date}-ig felfüggesztették a fiókodat.",
+      closed:
+        "Egy bejelentés kivizsgálása után a moderátorok a felhasználási feltételek megsértése miatt véglegesen megszüntették a fiókodat.",
+      until:
+        "Egy bejelentés kivizsgálása után a moderátorok a felhasználási feltételek megsértése miatt {date}-ig felfüggesztették a fiókodat.",
       reason: "Indoklás: {reason}",
-      details: "A felfüggesztés alatt a hirdetéseid és a profilod nem láthatók, és nem tudsz bejelentkezni. Ha vitatnád a döntést, válaszolj erre az e-mailre.",
+      details:
+        "A felfüggesztés alatt a hirdetéseid és a profilod nem láthatók, és nem tudsz bejelentkezni. Ha vitatnád a döntést, válaszolj erre az e-mailre.",
     },
   },
   ja: {
@@ -764,7 +851,8 @@ export default defineMessages({
     band_unadmin: {
       subjectOne: "{band}の管理者ではなくなりました",
       subjectMany: "いくつかのバンドの管理者ではなくなりました",
-      lineOne: "{name}さんがバンド{band}でのあなたの管理者権限を外しました。メンバーとしては残ります。",
+      lineOne:
+        "{name}さんがバンド{band}でのあなたの管理者権限を外しました。メンバーとしては残ります。",
       lineMany: "{bands}の管理者ではなくなりました。メンバーとしては残ります。",
     },
     band_removed: {
@@ -780,14 +868,22 @@ export default defineMessages({
       lineMany: "{bands}が削除されました。",
     },
     footer: {
-      message: "未読メッセージがあるときに通知を希望されたため、このメールをお送りしています。",
-      ad_response: "投稿に応募があったときに通知を希望されたため、このメールをお送りしています。",
-      ad_accepted: "応募が承認されたときに通知を希望されたため、このメールをお送りしています。",
-      band_invite: "バンドに招待されたときに通知を希望されたため、このメールをお送りしています。",
-      band_admin: "バンドでの役割が変わったときに通知を希望されたため、このメールをお送りしています。",
-      band_unadmin: "バンドでの役割が変わったときに通知を希望されたため、このメールをお送りしています。",
-      band_removed: "バンドから外されたときに通知を希望されたため、このメールをお送りしています。",
-      band_deleted: "所属バンドが削除されたときに通知を希望されたため、このメールをお送りしています。",
+      message:
+        "未読メッセージがあるときに通知を希望されたため、このメールをお送りしています。",
+      ad_response:
+        "投稿に応募があったときに通知を希望されたため、このメールをお送りしています。",
+      ad_accepted:
+        "応募が承認されたときに通知を希望されたため、このメールをお送りしています。",
+      band_invite:
+        "バンドに招待されたときに通知を希望されたため、このメールをお送りしています。",
+      band_admin:
+        "バンドでの役割が変わったときに通知を希望されたため、このメールをお送りしています。",
+      band_unadmin:
+        "バンドでの役割が変わったときに通知を希望されたため、このメールをお送りしています。",
+      band_removed:
+        "バンドから外されたときに通知を希望されたため、このメールをお送りしています。",
+      band_deleted:
+        "所属バンドが削除されたときに通知を希望されたため、このメールをお送りしています。",
     },
     inactive: {
       subject: "Ensembleのアカウントがまもなく削除されます",
@@ -804,10 +900,13 @@ export default defineMessages({
     suspended: {
       subjectClosed: "Ensembleのアカウントが閉鎖されました",
       subject: "Ensembleのアカウントが停止されました",
-      closed: "通報を確認した結果、利用規約違反のため、モデレーションチームはあなたのアカウントを完全に閉鎖しました。",
-      until: "通報を確認した結果、利用規約違反のため、モデレーションチームはあなたのアカウントを{date}まで停止しました。",
+      closed:
+        "通報を確認した結果、利用規約違反のため、モデレーションチームはあなたのアカウントを完全に閉鎖しました。",
+      until:
+        "通報を確認した結果、利用規約違反のため、モデレーションチームはあなたのアカウントを{date}まで停止しました。",
       reason: "理由：{reason}",
-      details: "停止期間中は、あなたの投稿とプロフィールは表示されず、ログインもできません。この決定に異議がある場合は、このメールに返信してください。",
+      details:
+        "停止期間中は、あなたの投稿とプロフィールは表示されず、ログインもできません。この決定に異議がある場合は、このメールに返信してください。",
     },
   },
   zh: {
@@ -883,10 +982,13 @@ export default defineMessages({
     footer: {
       message: "你收到这封邮件，是因为你要求在有未读消息时收到通知。",
       ad_response: "你收到这封邮件，是因为你要求在有人回复你的信息时收到通知。",
-      ad_accepted: "你收到这封邮件，是因为你要求在你对信息的回复被接受时收到通知。",
+      ad_accepted:
+        "你收到这封邮件，是因为你要求在你对信息的回复被接受时收到通知。",
       band_invite: "你收到这封邮件，是因为你要求在被邀请加入乐队时收到通知。",
-      band_admin: "你收到这封邮件，是因为你要求在你在乐队中的角色变化时收到通知。",
-      band_unadmin: "你收到这封邮件，是因为你要求在你在乐队中的角色变化时收到通知。",
+      band_admin:
+        "你收到这封邮件，是因为你要求在你在乐队中的角色变化时收到通知。",
+      band_unadmin:
+        "你收到这封邮件，是因为你要求在你在乐队中的角色变化时收到通知。",
       band_removed: "你收到这封邮件，是因为你要求在被移出乐队时收到通知。",
       band_deleted: "你收到这封邮件，是因为你要求在你的乐队被删除时收到通知。",
     },
@@ -906,9 +1008,11 @@ export default defineMessages({
       subjectClosed: "你的 Ensemble 账户已被关闭",
       subject: "你的 Ensemble 账户已被暂停",
       closed: "经审核一项举报，管理团队因你违反使用条款已永久关闭你的账户。",
-      until: "经审核一项举报，管理团队因你违反使用条款已将你的账户暂停至 {date}。",
+      until:
+        "经审核一项举报，管理团队因你违反使用条款已将你的账户暂停至 {date}。",
       reason: "原因：{reason}",
-      details: "暂停期间，你的信息和个人资料不会显示，你也无法登录。如需提出异议，请回复此邮件。",
+      details:
+        "暂停期间，你的信息和个人资料不会显示，你也无法登录。如需提出异议，请回复此邮件。",
     },
   },
   ar: {
@@ -982,12 +1086,17 @@ export default defineMessages({
       lineMany: "تم حذف {bands}.",
     },
     footer: {
-      message: "تتلقى هذه الرسالة لأنك طلبت إشعارك عندما تكون لديك رسالة غير مقروءة.",
-      ad_response: "تتلقى هذه الرسالة لأنك طلبت إشعارك عندما يرد أحد على إعلاناتك.",
-      ad_accepted: "تتلقى هذه الرسالة لأنك طلبت إشعارك عندما يُقبل ردّك على إعلان.",
+      message:
+        "تتلقى هذه الرسالة لأنك طلبت إشعارك عندما تكون لديك رسالة غير مقروءة.",
+      ad_response:
+        "تتلقى هذه الرسالة لأنك طلبت إشعارك عندما يرد أحد على إعلاناتك.",
+      ad_accepted:
+        "تتلقى هذه الرسالة لأنك طلبت إشعارك عندما يُقبل ردّك على إعلان.",
       band_invite: "تتلقى هذه الرسالة لأنك طلبت إشعارك عندما تُدعى إلى فرقة.",
-      band_admin: "تتلقى هذه الرسالة لأنك طلبت إشعارك عندما يتغير دورك في إحدى فرقك.",
-      band_unadmin: "تتلقى هذه الرسالة لأنك طلبت إشعارك عندما يتغير دورك في إحدى فرقك.",
+      band_admin:
+        "تتلقى هذه الرسالة لأنك طلبت إشعارك عندما يتغير دورك في إحدى فرقك.",
+      band_unadmin:
+        "تتلقى هذه الرسالة لأنك طلبت إشعارك عندما يتغير دورك في إحدى فرقك.",
       band_removed: "تتلقى هذه الرسالة لأنك طلبت إشعارك عندما تُخرج من فرقة.",
       band_deleted: "تتلقى هذه الرسالة لأنك طلبت إشعارك عندما تُحذف إحدى فرقك.",
     },
@@ -1006,10 +1115,13 @@ export default defineMessages({
     suspended: {
       subjectClosed: "تم إغلاق حسابك على Ensemble",
       subject: "تم تعليق حسابك على Ensemble",
-      closed: "بعد مراجعة بلاغ، أغلق فريق الإشراف حسابك نهائيًا بسبب مخالفة شروط الاستخدام.",
-      until: "بعد مراجعة بلاغ، علّق فريق الإشراف حسابك حتى {date} بسبب مخالفة شروط الاستخدام.",
+      closed:
+        "بعد مراجعة بلاغ، أغلق فريق الإشراف حسابك نهائيًا بسبب مخالفة شروط الاستخدام.",
+      until:
+        "بعد مراجعة بلاغ، علّق فريق الإشراف حسابك حتى {date} بسبب مخالفة شروط الاستخدام.",
       reason: "السبب: {reason}",
-      details: "خلال فترة التعليق تُخفى إعلاناتك وملفك الشخصي ولا يمكنك تسجيل الدخول. للاعتراض على هذا القرار، ردّ على هذه الرسالة.",
+      details:
+        "خلال فترة التعليق تُخفى إعلاناتك وملفك الشخصي ولا يمكنك تسجيل الدخول. للاعتراض على هذا القرار، ردّ على هذه الرسالة.",
     },
   },
 });

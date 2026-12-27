@@ -2,14 +2,15 @@ import {
   DEFAULT_TIME_ZONE,
   isLocale,
   isTimeZone,
-  type Locale,
   LOCALE_COOKIE,
+  type Locale,
   negotiateLocale,
   TIME_ZONE_COOKIE,
 } from "@app/shared/i18n";
 import { catalogFor } from "~/i18n";
 
 export { catalogFor };
+
 import { makeI18n } from "./i18n";
 
 function readCookie(request: Request, name: string): string | null {

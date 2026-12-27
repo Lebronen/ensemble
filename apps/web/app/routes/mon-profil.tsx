@@ -25,6 +25,7 @@ import {
   TextAreaField,
   TextField,
 } from "~/components/form";
+import { LanguageSelect } from "~/components/language-select";
 import { MediaManager } from "~/components/media-manager";
 import {
   InstrumentsField,
@@ -34,13 +35,12 @@ import {
 import { NotificationSettings } from "~/components/notification-settings";
 import { type FormResult, list, text } from "~/lib/forms";
 import { getCommune, toPoint } from "~/lib/geo.server";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { mediaByProfile } from "~/lib/media.server";
 import { MINUTE, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/mon-profil";
-import { LanguageSelect } from "~/components/language-select";
-import { metaI18n, useI18n } from "~/lib/i18n";
 
 export const meta: Route.MetaFunction = ({ matches }) => [
   { title: metaI18n(matches).t("profile.title") },
@@ -243,13 +243,9 @@ export default function MyProfile({
   return (
     <AuthShell title={t("profile.hello", { name: profile.first_name })}>
       {notice && !actionData && <Alert tone="success">{t(notice)}</Alert>}
-      {actionData?.saved && (
-        <Alert tone="success">{t("profile.saved")}</Alert>
-      )}
+      {actionData?.saved && <Alert tone="success">{t("profile.saved")}</Alert>}
       {actionData?.formError && <Alert>{actionData.formError}</Alert>}
-      {!profile.city && !actionData && (
-        <Alert>{t("profile.addCity")}</Alert>
-      )}
+      {!profile.city && !actionData && <Alert>{t("profile.addCity")}</Alert>}
       {profile.genres.length === 0 && !actionData && (
         <Alert>{t("profile.completeMusical")}</Alert>
       )}
@@ -355,7 +351,10 @@ export default function MyProfile({
               ))}
             </select>
             {errors.searchRadius && (
-              <FieldErrors id="searchRadius-errors" errors={errors.searchRadius} />
+              <FieldErrors
+                id="searchRadius-errors"
+                errors={errors.searchRadius}
+              />
             )}
           </div>
         </Section>

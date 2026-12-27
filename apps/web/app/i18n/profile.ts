@@ -5,7 +5,8 @@ export default defineMessages({
   fr: {
     musical: {
       instrumentsLegend: "Vos instruments et votre niveau",
-      instrumentsHint: "Choisissez vos instruments, puis votre niveau sur chacun.",
+      instrumentsHint:
+        "Choisissez vos instruments, puis votre niveau sur chacun.",
       genres: "Vos styles",
       genresHint: "8 maximum.",
       goals: "Vos objectifs",
@@ -38,29 +39,38 @@ export default defineMessages({
     tooMany: "Trop de modifications. Réessayez dans quelques minutes.",
     cityNotFound: "Ville introuvable. Réessayez dans un instant.",
     saveFailed: "Le profil n'a pas pu être enregistré. Réessayez.",
-    passwordChanged: "Votre mot de passe a été modifié. Vos autres appareils ont été déconnectés.",
+    passwordChanged:
+      "Votre mot de passe a été modifié. Vos autres appareils ont été déconnectés.",
     hello: "Bonjour {name}",
     saved: "Vos modifications sont enregistrées.",
-    addCity: "Indiquez votre ville pour qu'on vous propose des musiciens près de chez vous.",
-    completeMusical: "Complétez votre pratique musicale (styles, niveau, objectifs) pour recevoir des suggestions plus justes.",
+    addCity:
+      "Indiquez votre ville pour qu'on vous propose des musiciens près de chez vous.",
+    completeMusical:
+      "Complétez votre pratique musicale (styles, niveau, objectifs) pour recevoir des suggestions plus justes.",
     section: {
       profile: "Mon profil",
-      profileDesc: "Seuls le prénom et la ville sont visibles par les autres membres, pas le nom.",
+      profileDesc:
+        "Seuls le prénom et la ville sont visibles par les autres membres, pas le nom.",
       musical: "Ma pratique musicale",
-      musicalDesc: "Utilisée pour vous proposer des musiciens qui vous ressemblent.",
+      musicalDesc:
+        "Utilisée pour vous proposer des musiciens qui vous ressemblent.",
       search: "Ma recherche",
-      searchDesc: "Visible sur votre profil ; le rayon sert de filtre par défaut aux annonces.",
+      searchDesc:
+        "Visible sur votre profil ; le rayon sert de filtre par défaut aux annonces.",
       media: "Photos, vocaux et vidéos",
-      mediaDesc: "Visibles par les membres connectés. Les informations cachées des photos (dont la position GPS) sont retirées.",
+      mediaDesc:
+        "Visibles par les membres connectés. Les informations cachées des photos (dont la position GPS) sont retirées.",
       notifications: "Notifications par e-mail",
-      notificationsDesc: "Envoyées à {email}. Chaque e-mail contient aussi un lien pour se désabonner.",
+      notificationsDesc:
+        "Envoyées à {email}. Chaque e-mail contient aussi un lien pour se désabonner.",
       account: "Mon compte",
       language: "Langue",
       languageDesc: "Langue de l'interface et des e-mails que vous recevez.",
       data: "Mes données",
       dataDesc: "Vos droits RGPD, sans avoir à nous écrire.",
       blocked: "Personnes bloquées",
-      blockedDesc: "Elles ne voient plus votre profil et ne peuvent plus vous écrire.",
+      blockedDesc:
+        "Elles ne voient plus votre profil et ne peuvent plus vous écrire.",
     },
     cityHint: "Seule la ville est utilisée, jamais votre adresse.",
     radius: "Rayon de recherche par défaut",
@@ -80,12 +90,16 @@ export default defineMessages({
       tooMany: "Trop de tentatives. Réessayez plus tard.",
       failed: "La suppression a échoué. Réessayez ou contactez-nous.",
       intro: "La suppression est immédiate et définitive. Elle efface :",
-      item1: "votre compte, votre profil, votre adresse e-mail, vos photos, vocaux et vidéos ;",
-      item2: "toutes vos conversations, y compris chez les personnes avec qui vous avez échangé ;",
+      item1:
+        "votre compte, votre profil, votre adresse e-mail, vos photos, vocaux et vidéos ;",
+      item2:
+        "toutes vos conversations, y compris chez les personnes avec qui vous avez échangé ;",
       item3: "vos annonces et vos réponses aux annonces ;",
-      item4: "votre place dans vos groupes (un groupe dont vous êtes le dernier membre inscrit est supprimé) ;",
+      item4:
+        "votre place dans vos groupes (un groupe dont vous êtes le dernier membre inscrit est supprimé) ;",
       item5: "les personnes que vous avez bloquées.",
-      reports: "Les signalements qui vous concernent sont conservés un an, sans lien avec votre compte. Pensez à <download>télécharger vos données</download> avant.",
+      reports:
+        "Les signalements qui vous concernent sont conservés un an, sans lien avec votre compte. Pensez à <download>télécharger vos données</download> avant.",
       typeLabel: "Tapez <word>{word}</word> pour confirmer",
       submit: "Supprimer définitivement mon compte",
     },
@@ -94,7 +108,8 @@ export default defineMessages({
       metaTitle: "Se désabonner des e-mails",
       title: "Se désabonner",
       done: {
-        messages: "C'est fait : vous ne recevrez plus d'e-mails pour vos messages non lus.",
+        messages:
+          "C'est fait : vous ne recevrez plus d'e-mails pour vos messages non lus.",
         ads: "C'est fait : vous ne recevrez plus d'e-mails pour les annonces.",
         bands: "C'est fait : vous ne recevrez plus d'e-mails pour vos groupes.",
         all: "C'est fait : vous ne recevrez plus d'e-mails de notification.",
@@ -105,8 +120,10 @@ export default defineMessages({
         bands: "Ne plus recevoir d'e-mails pour vos groupes ?",
         all: "Ne plus recevoir d'e-mails de notification ?",
       },
-      changeMind: "Vous pouvez changer d'avis à tout moment dans <profile>Mon profil</profile>.",
-      invalid: "Ce lien n'est plus valide. Gérez vos notifications depuis Mon profil.",
+      changeMind:
+        "Vous pouvez changer d'avis à tout moment dans <profile>Mon profil</profile>.",
+      invalid:
+        "Ce lien n'est plus valide. Gérez vos notifications depuis Mon profil.",
       submit: "Me désabonner",
       all: "Ne plus recevoir aucun e-mail de notification",
     },
@@ -151,22 +168,28 @@ export default defineMessages({
     tooMany: "Too many changes. Try again in a few minutes.",
     cityNotFound: "City not found. Try again in a moment.",
     saveFailed: "Your profile couldn't be saved. Please try again.",
-    passwordChanged: "Your password has been changed. Your other devices have been signed out.",
+    passwordChanged:
+      "Your password has been changed. Your other devices have been signed out.",
     hello: "Hi {name}",
     saved: "Your changes have been saved.",
     addCity: "Enter your city so we can suggest musicians near you.",
-    completeMusical: "Complete your musical profile (styles, level, goals) to get better suggestions.",
+    completeMusical:
+      "Complete your musical profile (styles, level, goals) to get better suggestions.",
     section: {
       profile: "My profile",
-      profileDesc: "Only your first name and city are visible to other members, not your last name.",
+      profileDesc:
+        "Only your first name and city are visible to other members, not your last name.",
       musical: "My music",
       musicalDesc: "Used to suggest musicians who are like you.",
       search: "What I'm looking for",
-      searchDesc: "Shown on your profile; the radius is the default filter for listings.",
+      searchDesc:
+        "Shown on your profile; the radius is the default filter for listings.",
       media: "Photos, voice notes and videos",
-      mediaDesc: "Visible to signed-in members. Hidden photo information (including GPS location) is removed.",
+      mediaDesc:
+        "Visible to signed-in members. Hidden photo information (including GPS location) is removed.",
       notifications: "Email notifications",
-      notificationsDesc: "Sent to {email}. Every email also contains an unsubscribe link.",
+      notificationsDesc:
+        "Sent to {email}. Every email also contains an unsubscribe link.",
       account: "My account",
       language: "Language",
       languageDesc: "Language of the interface and of the emails you receive.",
@@ -193,12 +216,15 @@ export default defineMessages({
       tooMany: "Too many attempts. Try again later.",
       failed: "Deletion failed. Try again or contact us.",
       intro: "Deletion is immediate and permanent. It erases:",
-      item1: "your account, your profile, your email address, your photos, voice notes and videos;",
+      item1:
+        "your account, your profile, your email address, your photos, voice notes and videos;",
       item2: "all your conversations, including for the people you talked to;",
       item3: "your listings and your replies to listings;",
-      item4: "your place in your bands (a band whose last registered member you are is deleted);",
+      item4:
+        "your place in your bands (a band whose last registered member you are is deleted);",
       item5: "the people you've blocked.",
-      reports: "Reports concerning you are kept for one year, unlinked from your account. Remember to <download>download your data</download> first.",
+      reports:
+        "Reports concerning you are kept for one year, unlinked from your account. Remember to <download>download your data</download> first.",
       typeLabel: "Type <word>{word}</word> to confirm",
       submit: "Permanently delete my account",
     },
@@ -207,7 +233,8 @@ export default defineMessages({
       metaTitle: "Unsubscribe from emails",
       title: "Unsubscribe",
       done: {
-        messages: "Done: you'll no longer receive emails about unread messages.",
+        messages:
+          "Done: you'll no longer receive emails about unread messages.",
         ads: "Done: you'll no longer receive emails about listings.",
         bands: "Done: you'll no longer receive emails about your bands.",
         all: "Done: you'll no longer receive any notification emails.",
@@ -218,8 +245,10 @@ export default defineMessages({
         bands: "Stop receiving emails about your bands?",
         all: "Stop receiving notification emails?",
       },
-      changeMind: "You can change your mind at any time in <profile>My profile</profile>.",
-      invalid: "This link is no longer valid. Manage your notifications from My profile.",
+      changeMind:
+        "You can change your mind at any time in <profile>My profile</profile>.",
+      invalid:
+        "This link is no longer valid. Manage your notifications from My profile.",
       submit: "Unsubscribe me",
       all: "Stop all notification emails",
     },
@@ -255,7 +284,8 @@ export default defineMessages({
       saved: "Guardado.",
       save: "Guardar",
       signIn: "Inicia sesión para continuar.",
-      tooMany: "Demasiados cambios. Vuelve a intentarlo dentro de unos minutos.",
+      tooMany:
+        "Demasiados cambios. Vuelve a intentarlo dentro de unos minutos.",
       failed: "No se ha podido guardar. Inténtalo de nuevo.",
     },
     title: "Mi perfil",
@@ -264,22 +294,29 @@ export default defineMessages({
     tooMany: "Demasiados cambios. Vuelve a intentarlo dentro de unos minutos.",
     cityNotFound: "Ciudad no encontrada. Vuelve a intentarlo en un momento.",
     saveFailed: "No se ha podido guardar el perfil. Inténtalo de nuevo.",
-    passwordChanged: "Tu contraseña ha cambiado. Se ha cerrado la sesión en tus otros dispositivos.",
+    passwordChanged:
+      "Tu contraseña ha cambiado. Se ha cerrado la sesión en tus otros dispositivos.",
     hello: "Hola, {name}",
     saved: "Tus cambios se han guardado.",
-    addCity: "Indica tu ciudad para que podamos proponerte músicos cerca de ti.",
-    completeMusical: "Completa tu perfil musical (estilos, nivel, objetivos) para recibir sugerencias más acertadas.",
+    addCity:
+      "Indica tu ciudad para que podamos proponerte músicos cerca de ti.",
+    completeMusical:
+      "Completa tu perfil musical (estilos, nivel, objetivos) para recibir sugerencias más acertadas.",
     section: {
       profile: "Mi perfil",
-      profileDesc: "Los demás miembros solo ven tu nombre y tu ciudad, no tus apellidos.",
+      profileDesc:
+        "Los demás miembros solo ven tu nombre y tu ciudad, no tus apellidos.",
       musical: "Mi práctica musical",
       musicalDesc: "Se usa para proponerte músicos que se parecen a ti.",
       search: "Lo que busco",
-      searchDesc: "Visible en tu perfil; el radio es el filtro por defecto de los anuncios.",
+      searchDesc:
+        "Visible en tu perfil; el radio es el filtro por defecto de los anuncios.",
       media: "Fotos, notas de voz y vídeos",
-      mediaDesc: "Visibles para los miembros conectados. Se eliminan los datos ocultos de las fotos (incluida la ubicación GPS).",
+      mediaDesc:
+        "Visibles para los miembros conectados. Se eliminan los datos ocultos de las fotos (incluida la ubicación GPS).",
       notifications: "Notificaciones por correo",
-      notificationsDesc: "Se envían a {email}. Cada correo incluye también un enlace para darse de baja.",
+      notificationsDesc:
+        "Se envían a {email}. Cada correo incluye también un enlace para darse de baja.",
       account: "Mi cuenta",
       language: "Idioma",
       languageDesc: "Idioma de la interfaz y de los correos que recibes.",
@@ -306,12 +343,16 @@ export default defineMessages({
       tooMany: "Demasiados intentos. Inténtalo más tarde.",
       failed: "No se ha podido eliminar. Inténtalo de nuevo o contáctanos.",
       intro: "La eliminación es inmediata y definitiva. Borra:",
-      item1: "tu cuenta, tu perfil, tu correo electrónico, tus fotos, notas de voz y vídeos;",
-      item2: "todas tus conversaciones, también para las personas con las que hablaste;",
+      item1:
+        "tu cuenta, tu perfil, tu correo electrónico, tus fotos, notas de voz y vídeos;",
+      item2:
+        "todas tus conversaciones, también para las personas con las que hablaste;",
       item3: "tus anuncios y tus respuestas a anuncios;",
-      item4: "tu lugar en tus grupos (un grupo del que eres el último miembro registrado se elimina);",
+      item4:
+        "tu lugar en tus grupos (un grupo del que eres el último miembro registrado se elimina);",
       item5: "las personas que has bloqueado.",
-      reports: "Las denuncias que te afectan se conservan un año, sin vínculo con tu cuenta. No olvides <download>descargar tus datos</download> antes.",
+      reports:
+        "Las denuncias que te afectan se conservan un año, sin vínculo con tu cuenta. No olvides <download>descargar tus datos</download> antes.",
       typeLabel: "Escribe <word>{word}</word> para confirmar",
       submit: "Eliminar definitivamente mi cuenta",
     },
@@ -331,8 +372,10 @@ export default defineMessages({
         bands: "¿Dejar de recibir correos sobre tus grupos?",
         all: "¿Dejar de recibir correos de notificación?",
       },
-      changeMind: "Puedes cambiar de opinión en cualquier momento en <profile>Mi perfil</profile>.",
-      invalid: "Este enlace ya no es válido. Gestiona tus notificaciones desde Mi perfil.",
+      changeMind:
+        "Puedes cambiar de opinión en cualquier momento en <profile>Mi perfil</profile>.",
+      invalid:
+        "Este enlace ya no es válido. Gestiona tus notificaciones desde Mi perfil.",
       submit: "Darme de baja",
       all: "No recibir ningún correo de notificación",
     },
@@ -344,7 +387,8 @@ export default defineMessages({
   de: {
     musical: {
       instrumentsLegend: "Deine Instrumente und dein Niveau",
-      instrumentsHint: "Wähle deine Instrumente und dann dein Niveau auf jedem.",
+      instrumentsHint:
+        "Wähle deine Instrumente und dann dein Niveau auf jedem.",
       genres: "Deine Stilrichtungen",
       genresHint: "Höchstens 8.",
       goals: "Deine Ziele",
@@ -376,30 +420,39 @@ export default defineMessages({
     fixFields: "Einige Felder müssen korrigiert werden.",
     tooMany: "Zu viele Änderungen. Versuche es in ein paar Minuten erneut.",
     cityNotFound: "Stadt nicht gefunden. Versuche es gleich noch einmal.",
-    saveFailed: "Dein Profil konnte nicht gespeichert werden. Bitte versuche es erneut.",
-    passwordChanged: "Dein Passwort wurde geändert. Deine anderen Geräte wurden abgemeldet.",
+    saveFailed:
+      "Dein Profil konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    passwordChanged:
+      "Dein Passwort wurde geändert. Deine anderen Geräte wurden abgemeldet.",
     hello: "Hallo {name}",
     saved: "Deine Änderungen wurden gespeichert.",
-    addCity: "Gib deine Stadt an, damit wir dir Musiker in deiner Nähe vorschlagen können.",
-    completeMusical: "Vervollständige dein musikalisches Profil (Stilrichtungen, Niveau, Ziele), um passendere Vorschläge zu erhalten.",
+    addCity:
+      "Gib deine Stadt an, damit wir dir Musiker in deiner Nähe vorschlagen können.",
+    completeMusical:
+      "Vervollständige dein musikalisches Profil (Stilrichtungen, Niveau, Ziele), um passendere Vorschläge zu erhalten.",
     section: {
       profile: "Mein Profil",
-      profileDesc: "Andere Mitglieder sehen nur deinen Vornamen und deine Stadt, nicht deinen Nachnamen.",
+      profileDesc:
+        "Andere Mitglieder sehen nur deinen Vornamen und deine Stadt, nicht deinen Nachnamen.",
       musical: "Meine Musik",
       musicalDesc: "Damit schlagen wir dir Musiker vor, die zu dir passen.",
       search: "Was ich suche",
-      searchDesc: "Wird in deinem Profil angezeigt; der Umkreis ist der Standardfilter für Anzeigen.",
+      searchDesc:
+        "Wird in deinem Profil angezeigt; der Umkreis ist der Standardfilter für Anzeigen.",
       media: "Fotos, Sprachnachrichten und Videos",
-      mediaDesc: "Für angemeldete Mitglieder sichtbar. Versteckte Fotoinformationen (einschließlich GPS-Standort) werden entfernt.",
+      mediaDesc:
+        "Für angemeldete Mitglieder sichtbar. Versteckte Fotoinformationen (einschließlich GPS-Standort) werden entfernt.",
       notifications: "E-Mail-Benachrichtigungen",
-      notificationsDesc: "Werden an {email} gesendet. Jede E-Mail enthält auch einen Abmeldelink.",
+      notificationsDesc:
+        "Werden an {email} gesendet. Jede E-Mail enthält auch einen Abmeldelink.",
       account: "Mein Konto",
       language: "Sprache",
       languageDesc: "Sprache der Oberfläche und der E-Mails, die du erhältst.",
       data: "Meine Daten",
       dataDesc: "Deine DSGVO-Rechte, ohne uns schreiben zu müssen.",
       blocked: "Blockierte Personen",
-      blockedDesc: "Sie sehen dein Profil nicht mehr und können dir nicht mehr schreiben.",
+      blockedDesc:
+        "Sie sehen dein Profil nicht mehr und können dir nicht mehr schreiben.",
     },
     cityHint: "Nur deine Stadt wird verwendet, nie deine Adresse.",
     radius: "Standard-Suchumkreis",
@@ -417,14 +470,19 @@ export default defineMessages({
       confirmWord: "LÖSCHEN",
       typeToConfirm: "Gib {word} ein, um zu bestätigen.",
       tooMany: "Zu viele Versuche. Versuche es später erneut.",
-      failed: "Löschen fehlgeschlagen. Versuche es erneut oder kontaktiere uns.",
+      failed:
+        "Löschen fehlgeschlagen. Versuche es erneut oder kontaktiere uns.",
       intro: "Das Löschen erfolgt sofort und endgültig. Es entfernt:",
-      item1: "dein Konto, dein Profil, deine E-Mail-Adresse, deine Fotos, Sprachnachrichten und Videos;",
-      item2: "alle deine Unterhaltungen, auch bei den Personen, mit denen du geschrieben hast;",
+      item1:
+        "dein Konto, dein Profil, deine E-Mail-Adresse, deine Fotos, Sprachnachrichten und Videos;",
+      item2:
+        "alle deine Unterhaltungen, auch bei den Personen, mit denen du geschrieben hast;",
       item3: "deine Anzeigen und deine Antworten auf Anzeigen;",
-      item4: "deinen Platz in deinen Bands (eine Band, deren letztes registriertes Mitglied du bist, wird gelöscht);",
+      item4:
+        "deinen Platz in deinen Bands (eine Band, deren letztes registriertes Mitglied du bist, wird gelöscht);",
       item5: "die Personen, die du blockiert hast.",
-      reports: "Meldungen, die dich betreffen, werden ein Jahr lang ohne Verbindung zu deinem Konto aufbewahrt. Denk daran, vorher <download>deine Daten herunterzuladen</download>.",
+      reports:
+        "Meldungen, die dich betreffen, werden ein Jahr lang ohne Verbindung zu deinem Konto aufbewahrt. Denk daran, vorher <download>deine Daten herunterzuladen</download>.",
       typeLabel: "Gib <word>{word}</word> ein, um zu bestätigen",
       submit: "Mein Konto endgültig löschen",
     },
@@ -433,7 +491,8 @@ export default defineMessages({
       metaTitle: "Von E-Mails abmelden",
       title: "Abmelden",
       done: {
-        messages: "Erledigt: Du erhältst keine E-Mails mehr zu ungelesenen Nachrichten.",
+        messages:
+          "Erledigt: Du erhältst keine E-Mails mehr zu ungelesenen Nachrichten.",
         ads: "Erledigt: Du erhältst keine E-Mails mehr zu Anzeigen.",
         bands: "Erledigt: Du erhältst keine E-Mails mehr zu deinen Bands.",
         all: "Erledigt: Du erhältst keine Benachrichtigungs-E-Mails mehr.",
@@ -444,8 +503,10 @@ export default defineMessages({
         bands: "Keine E-Mails mehr zu deinen Bands erhalten?",
         all: "Keine Benachrichtigungs-E-Mails mehr erhalten?",
       },
-      changeMind: "Du kannst es dir jederzeit unter <profile>Mein Profil</profile> anders überlegen.",
-      invalid: "Dieser Link ist nicht mehr gültig. Verwalte deine Benachrichtigungen unter „Mein Profil“.",
+      changeMind:
+        "Du kannst es dir jederzeit unter <profile>Mein Profil</profile> anders überlegen.",
+      invalid:
+        "Dieser Link ist nicht mehr gültig. Verwalte deine Benachrichtigungen unter „Mein Profil“.",
       submit: "Abmelden",
       all: "Keine Benachrichtigungs-E-Mails mehr",
     },
@@ -457,7 +518,8 @@ export default defineMessages({
   it: {
     musical: {
       instrumentsLegend: "I tuoi strumenti e il tuo livello",
-      instrumentsHint: "Scegli i tuoi strumenti, poi il tuo livello su ciascuno.",
+      instrumentsHint:
+        "Scegli i tuoi strumenti, poi il tuo livello su ciascuno.",
       genres: "I tuoi generi",
       genresHint: "Massimo 8.",
       goals: "I tuoi obiettivi",
@@ -490,22 +552,29 @@ export default defineMessages({
     tooMany: "Troppe modifiche. Riprova tra qualche minuto.",
     cityNotFound: "Città non trovata. Riprova tra un attimo.",
     saveFailed: "Impossibile salvare il profilo. Riprova.",
-    passwordChanged: "La tua password è stata cambiata. Gli altri dispositivi sono stati disconnessi.",
+    passwordChanged:
+      "La tua password è stata cambiata. Gli altri dispositivi sono stati disconnessi.",
     hello: "Ciao {name}",
     saved: "Le tue modifiche sono state salvate.",
-    addCity: "Indica la tua città per ricevere proposte di musicisti vicini a te.",
-    completeMusical: "Completa il tuo profilo musicale (generi, livello, obiettivi) per ricevere suggerimenti più precisi.",
+    addCity:
+      "Indica la tua città per ricevere proposte di musicisti vicini a te.",
+    completeMusical:
+      "Completa il tuo profilo musicale (generi, livello, obiettivi) per ricevere suggerimenti più precisi.",
     section: {
       profile: "Il mio profilo",
-      profileDesc: "Gli altri membri vedono solo il tuo nome e la tua città, non il cognome.",
+      profileDesc:
+        "Gli altri membri vedono solo il tuo nome e la tua città, non il cognome.",
       musical: "La mia musica",
       musicalDesc: "Serve a proporti musicisti simili a te.",
       search: "Cosa cerco",
-      searchDesc: "Visibile sul tuo profilo; il raggio è il filtro predefinito degli annunci.",
+      searchDesc:
+        "Visibile sul tuo profilo; il raggio è il filtro predefinito degli annunci.",
       media: "Foto, note vocali e video",
-      mediaDesc: "Visibili ai membri connessi. Le informazioni nascoste delle foto (compresa la posizione GPS) vengono rimosse.",
+      mediaDesc:
+        "Visibili ai membri connessi. Le informazioni nascoste delle foto (compresa la posizione GPS) vengono rimosse.",
       notifications: "Notifiche via e-mail",
-      notificationsDesc: "Inviate a {email}. Ogni e-mail contiene anche un link per annullare l'iscrizione.",
+      notificationsDesc:
+        "Inviate a {email}. Ogni e-mail contiene anche un link per annullare l'iscrizione.",
       account: "Il mio account",
       language: "Lingua",
       languageDesc: "Lingua dell'interfaccia e delle e-mail che ricevi.",
@@ -532,12 +601,16 @@ export default defineMessages({
       tooMany: "Troppi tentativi. Riprova più tardi.",
       failed: "Eliminazione non riuscita. Riprova o contattaci.",
       intro: "L'eliminazione è immediata e definitiva. Cancella:",
-      item1: "il tuo account, il tuo profilo, il tuo indirizzo e-mail, le tue foto, note vocali e video;",
-      item2: "tutte le tue conversazioni, anche per le persone con cui hai scritto;",
+      item1:
+        "il tuo account, il tuo profilo, il tuo indirizzo e-mail, le tue foto, note vocali e video;",
+      item2:
+        "tutte le tue conversazioni, anche per le persone con cui hai scritto;",
       item3: "i tuoi annunci e le tue risposte agli annunci;",
-      item4: "il tuo posto nelle tue band (una band di cui sei l'ultimo membro registrato viene eliminata);",
+      item4:
+        "il tuo posto nelle tue band (una band di cui sei l'ultimo membro registrato viene eliminata);",
       item5: "le persone che hai bloccato.",
-      reports: "Le segnalazioni che ti riguardano sono conservate per un anno, senza collegamento al tuo account. Ricorda di <download>scaricare i tuoi dati</download> prima.",
+      reports:
+        "Le segnalazioni che ti riguardano sono conservate per un anno, senza collegamento al tuo account. Ricorda di <download>scaricare i tuoi dati</download> prima.",
       typeLabel: "Digita <word>{word}</word> per confermare",
       submit: "Elimina definitivamente il mio account",
     },
@@ -557,8 +630,10 @@ export default defineMessages({
         bands: "Non ricevere più e-mail sulle tue band?",
         all: "Non ricevere più e-mail di notifica?",
       },
-      changeMind: "Puoi cambiare idea in qualsiasi momento in <profile>Il mio profilo</profile>.",
-      invalid: "Questo link non è più valido. Gestisci le notifiche da Il mio profilo.",
+      changeMind:
+        "Puoi cambiare idea in qualsiasi momento in <profile>Il mio profilo</profile>.",
+      invalid:
+        "Questo link non è più valido. Gestisci le notifiche da Il mio profilo.",
       submit: "Annulla la mia iscrizione",
       all: "Non ricevere più nessuna e-mail di notifica",
     },
@@ -570,7 +645,8 @@ export default defineMessages({
   pt: {
     musical: {
       instrumentsLegend: "Os seus instrumentos e o seu nível",
-      instrumentsHint: "Escolha os seus instrumentos e depois o seu nível em cada um.",
+      instrumentsHint:
+        "Escolha os seus instrumentos e depois o seu nível em cada um.",
       genres: "Os seus estilos",
       genresHint: "8 no máximo.",
       goals: "Os seus objetivos",
@@ -603,22 +679,28 @@ export default defineMessages({
     tooMany: "Demasiadas alterações. Tente novamente daqui a alguns minutos.",
     cityNotFound: "Cidade não encontrada. Tente novamente daqui a pouco.",
     saveFailed: "Não foi possível guardar o perfil. Tente novamente.",
-    passwordChanged: "A sua palavra-passe foi alterada. A sessão foi terminada nos seus outros dispositivos.",
+    passwordChanged:
+      "A sua palavra-passe foi alterada. A sessão foi terminada nos seus outros dispositivos.",
     hello: "Olá, {name}",
     saved: "As suas alterações foram guardadas.",
     addCity: "Indique a sua cidade para lhe sugerirmos músicos perto de si.",
-    completeMusical: "Complete o seu perfil musical (estilos, nível, objetivos) para receber sugestões mais certeiras.",
+    completeMusical:
+      "Complete o seu perfil musical (estilos, nível, objetivos) para receber sugestões mais certeiras.",
     section: {
       profile: "O meu perfil",
-      profileDesc: "Os outros membros só veem o seu nome próprio e a sua cidade, não o apelido.",
+      profileDesc:
+        "Os outros membros só veem o seu nome próprio e a sua cidade, não o apelido.",
       musical: "A minha prática musical",
       musicalDesc: "Usada para lhe sugerir músicos parecidos consigo.",
       search: "O que procuro",
-      searchDesc: "Visível no seu perfil; o raio é o filtro predefinido dos anúncios.",
+      searchDesc:
+        "Visível no seu perfil; o raio é o filtro predefinido dos anúncios.",
       media: "Fotos, notas de voz e vídeos",
-      mediaDesc: "Visíveis para os membros com sessão iniciada. Os dados ocultos das fotos (incluindo a localização GPS) são removidos.",
+      mediaDesc:
+        "Visíveis para os membros com sessão iniciada. Os dados ocultos das fotos (incluindo a localização GPS) são removidos.",
       notifications: "Notificações por e-mail",
-      notificationsDesc: "Enviadas para {email}. Cada e-mail contém também uma ligação para cancelar a subscrição.",
+      notificationsDesc:
+        "Enviadas para {email}. Cada e-mail contém também uma ligação para cancelar a subscrição.",
       account: "A minha conta",
       language: "Idioma",
       languageDesc: "Idioma da interface e dos e-mails que recebe.",
@@ -645,12 +727,15 @@ export default defineMessages({
       tooMany: "Demasiadas tentativas. Tente mais tarde.",
       failed: "A eliminação falhou. Tente novamente ou contacte-nos.",
       intro: "A eliminação é imediata e definitiva. Apaga:",
-      item1: "a sua conta, o seu perfil, o seu endereço de e-mail, as suas fotos, notas de voz e vídeos;",
+      item1:
+        "a sua conta, o seu perfil, o seu endereço de e-mail, as suas fotos, notas de voz e vídeos;",
       item2: "todas as suas conversas, também para as pessoas com quem falou;",
       item3: "os seus anúncios e as suas respostas a anúncios;",
-      item4: "o seu lugar nas suas bandas (uma banda da qual é o último membro registado é eliminada);",
+      item4:
+        "o seu lugar nas suas bandas (uma banda da qual é o último membro registado é eliminada);",
       item5: "as pessoas que bloqueou.",
-      reports: "As denúncias que lhe dizem respeito são guardadas durante um ano, sem ligação à sua conta. Lembre-se de <download>descarregar os seus dados</download> antes.",
+      reports:
+        "As denúncias que lhe dizem respeito são guardadas durante um ano, sem ligação à sua conta. Lembre-se de <download>descarregar os seus dados</download> antes.",
       typeLabel: "Escreva <word>{word}</word> para confirmar",
       submit: "Eliminar definitivamente a minha conta",
     },
@@ -659,7 +744,8 @@ export default defineMessages({
       metaTitle: "Cancelar a subscrição dos e-mails",
       title: "Cancelar subscrição",
       done: {
-        messages: "Feito: deixará de receber e-mails sobre mensagens não lidas.",
+        messages:
+          "Feito: deixará de receber e-mails sobre mensagens não lidas.",
         ads: "Feito: deixará de receber e-mails sobre anúncios.",
         bands: "Feito: deixará de receber e-mails sobre as suas bandas.",
         all: "Feito: deixará de receber qualquer e-mail de notificação.",
@@ -670,8 +756,10 @@ export default defineMessages({
         bands: "Deixar de receber e-mails sobre as suas bandas?",
         all: "Deixar de receber e-mails de notificação?",
       },
-      changeMind: "Pode mudar de ideias a qualquer momento em <profile>O meu perfil</profile>.",
-      invalid: "Esta ligação já não é válida. Gira as suas notificações em O meu perfil.",
+      changeMind:
+        "Pode mudar de ideias a qualquer momento em <profile>O meu perfil</profile>.",
+      invalid:
+        "Esta ligação já não é válida. Gira as suas notificações em O meu perfil.",
       submit: "Cancelar a minha subscrição",
       all: "Não receber nenhum e-mail de notificação",
     },
@@ -683,7 +771,8 @@ export default defineMessages({
   hu: {
     musical: {
       instrumentsLegend: "Hangszereid és a szinted",
-      instrumentsHint: "Válaszd ki a hangszereidet, majd mindegyiknél a szintedet.",
+      instrumentsHint:
+        "Válaszd ki a hangszereidet, majd mindegyiknél a szintedet.",
       genres: "Stílusaid",
       genresHint: "Legfeljebb 8.",
       goals: "Céljaid",
@@ -716,22 +805,29 @@ export default defineMessages({
     tooMany: "Túl sok módosítás. Próbáld újra néhány perc múlva.",
     cityNotFound: "A település nem található. Próbáld újra kicsit később.",
     saveFailed: "Nem sikerült menteni a profilt. Próbáld újra.",
-    passwordChanged: "A jelszavad megváltozott. A többi eszközödön kijelentkeztettünk.",
+    passwordChanged:
+      "A jelszavad megváltozott. A többi eszközödön kijelentkeztettünk.",
     hello: "Szia, {name}!",
     saved: "A módosításaidat mentettük.",
-    addCity: "Add meg a településedet, hogy a közeledben lévő zenészeket ajánlhassunk.",
-    completeMusical: "Egészítsd ki a zenei profilodat (stílusok, szint, célok), hogy pontosabb ajánlásokat kapj.",
+    addCity:
+      "Add meg a településedet, hogy a közeledben lévő zenészeket ajánlhassunk.",
+    completeMusical:
+      "Egészítsd ki a zenei profilodat (stílusok, szint, célok), hogy pontosabb ajánlásokat kapj.",
     section: {
       profile: "Profilom",
-      profileDesc: "A többi tag csak a keresztnevedet és a településedet látja, a vezetéknevedet nem.",
+      profileDesc:
+        "A többi tag csak a keresztnevedet és a településedet látja, a vezetéknevedet nem.",
       musical: "Zenei profilom",
       musicalDesc: "Ennek alapján ajánlunk hozzád hasonló zenészeket.",
       search: "Amit keresek",
-      searchDesc: "Megjelenik a profilodon; a sugár a hirdetések alapértelmezett szűrője.",
+      searchDesc:
+        "Megjelenik a profilodon; a sugár a hirdetések alapértelmezett szűrője.",
       media: "Fotók, hangüzenetek és videók",
-      mediaDesc: "A bejelentkezett tagok láthatják. A fotók rejtett adatait (köztük a GPS-helyet) eltávolítjuk.",
+      mediaDesc:
+        "A bejelentkezett tagok láthatják. A fotók rejtett adatait (köztük a GPS-helyet) eltávolítjuk.",
       notifications: "E-mail-értesítések",
-      notificationsDesc: "A(z) {email} címre küldjük. Minden e-mail tartalmaz leiratkozási linket is.",
+      notificationsDesc:
+        "A(z) {email} címre küldjük. Minden e-mail tartalmaz leiratkozási linket is.",
       account: "Fiókom",
       language: "Nyelv",
       languageDesc: "A felület és a kapott e-mailek nyelve.",
@@ -758,12 +854,15 @@ export default defineMessages({
       tooMany: "Túl sok próbálkozás. Próbáld újra később.",
       failed: "A törlés nem sikerült. Próbáld újra, vagy írj nekünk.",
       intro: "A törlés azonnali és végleges. Törli:",
-      item1: "a fiókodat, a profilodat, az e-mail-címedet, a fotóidat, hangüzeneteidet és videóidat;",
+      item1:
+        "a fiókodat, a profilodat, az e-mail-címedet, a fotóidat, hangüzeneteidet és videóidat;",
       item2: "az összes beszélgetésedet, azoknál is, akikkel leveleztél;",
       item3: "a hirdetéseidet és a hirdetésekre adott válaszaidat;",
-      item4: "a helyedet a zenekaraidban (az a zenekar, amelynek te vagy az utolsó regisztrált tagja, törlődik);",
+      item4:
+        "a helyedet a zenekaraidban (az a zenekar, amelynek te vagy az utolsó regisztrált tagja, törlődik);",
       item5: "a letiltott személyeket.",
-      reports: "A rád vonatkozó bejelentéseket egy évig megőrizzük, a fiókodhoz nem kapcsolva. Előtte érdemes <download>letöltened az adataidat</download>.",
+      reports:
+        "A rád vonatkozó bejelentéseket egy évig megőrizzük, a fiókodhoz nem kapcsolva. Előtte érdemes <download>letöltened az adataidat</download>.",
       typeLabel: "A megerősítéshez írd be: <word>{word}</word>",
       submit: "Fiókom végleges törlése",
     },
@@ -783,8 +882,10 @@ export default defineMessages({
         bands: "Ne kapj több e-mailt a zenekaraidról?",
         all: "Ne kapj több értesítő e-mailt?",
       },
-      changeMind: "Bármikor meggondolhatod magad a <profile>Profilom</profile> oldalon.",
-      invalid: "Ez a link már nem érvényes. Az értesítéseidet a Profilom oldalon kezelheted.",
+      changeMind:
+        "Bármikor meggondolhatod magad a <profile>Profilom</profile> oldalon.",
+      invalid:
+        "Ez a link már nem érvényes. Az értesítéseidet a Profilom oldalon kezelheted.",
       submit: "Leiratkozom",
       all: "Semmilyen értesítő e-mailt nem kérek",
     },
@@ -827,31 +928,39 @@ export default defineMessages({
     member: "メンバー",
     fixFields: "修正が必要な項目があります。",
     tooMany: "変更が多すぎます。数分後にもう一度お試しください。",
-    cityNotFound: "都市が見つかりません。少し時間をおいてもう一度お試しください。",
+    cityNotFound:
+      "都市が見つかりません。少し時間をおいてもう一度お試しください。",
     saveFailed: "プロフィールを保存できませんでした。もう一度お試しください。",
-    passwordChanged: "パスワードが変更されました。ほかのデバイスからはログアウトしました。",
+    passwordChanged:
+      "パスワードが変更されました。ほかのデバイスからはログアウトしました。",
     hello: "こんにちは、{name}さん",
     saved: "変更を保存しました。",
     addCity: "都市を入力すると、近くのミュージシャンを提案できます。",
-    completeMusical: "音楽プロフィール（ジャンル、レベル、目標）を完成させると、より的確な提案を受け取れます。",
+    completeMusical:
+      "音楽プロフィール（ジャンル、レベル、目標）を完成させると、より的確な提案を受け取れます。",
     section: {
       profile: "マイプロフィール",
-      profileDesc: "ほかのメンバーに表示されるのは名と都市だけで、姓は表示されません。",
+      profileDesc:
+        "ほかのメンバーに表示されるのは名と都市だけで、姓は表示されません。",
       musical: "音楽活動",
       musicalDesc: "あなたに近いミュージシャンを提案するために使います。",
       search: "探しているもの",
-      searchDesc: "プロフィールに表示されます。範囲は投稿の既定の絞り込みになります。",
+      searchDesc:
+        "プロフィールに表示されます。範囲は投稿の既定の絞り込みになります。",
       media: "写真・ボイスメモ・動画",
-      mediaDesc: "ログイン中のメンバーに公開されます。写真の隠れた情報（GPS位置情報を含む）は削除されます。",
+      mediaDesc:
+        "ログイン中のメンバーに公開されます。写真の隠れた情報（GPS位置情報を含む）は削除されます。",
       notifications: "メール通知",
-      notificationsDesc: "{email} に送信されます。すべてのメールに配信停止リンクが含まれます。",
+      notificationsDesc:
+        "{email} に送信されます。すべてのメールに配信停止リンクが含まれます。",
       account: "アカウント",
       language: "言語",
       languageDesc: "サイトと受信するメールの言語。",
       data: "自分のデータ",
       dataDesc: "GDPRに基づくあなたの権利を、問い合わせなしで行使できます。",
       blocked: "ブロックした人",
-      blockedDesc: "あなたのプロフィールを見ることも、メッセージを送ることもできなくなります。",
+      blockedDesc:
+        "あなたのプロフィールを見ることも、メッセージを送ることもできなくなります。",
     },
     cityHint: "使用するのは都市名だけで、住所は使いません。",
     radius: "既定の検索範囲",
@@ -869,14 +978,17 @@ export default defineMessages({
       confirmWord: "削除",
       typeToConfirm: "確認のため「{word}」と入力してください。",
       tooMany: "試行回数が多すぎます。しばらくしてからもう一度お試しください。",
-      failed: "削除できませんでした。もう一度お試しいただくか、お問い合わせください。",
+      failed:
+        "削除できませんでした。もう一度お試しいただくか、お問い合わせください。",
       intro: "削除はすぐに行われ、元に戻せません。次のものが消去されます：",
       item1: "アカウント、プロフィール、メールアドレス、写真・ボイスメモ・動画",
       item2: "すべての会話（相手側の表示も含む）",
       item3: "あなたの投稿と、投稿への応募",
-      item4: "バンドでのあなたの在籍（あなたが最後の登録メンバーであるバンドは削除されます）",
+      item4:
+        "バンドでのあなたの在籍（あなたが最後の登録メンバーであるバンドは削除されます）",
       item5: "ブロックした人の一覧",
-      reports: "あなたに関する通報は、アカウントと切り離して1年間保管されます。先に<download>データをダウンロード</download>しておきましょう。",
+      reports:
+        "あなたに関する通報は、アカウントと切り離して1年間保管されます。先に<download>データをダウンロード</download>しておきましょう。",
       typeLabel: "確認のため「<word>{word}</word>」と入力してください",
       submit: "アカウントを完全に削除",
     },
@@ -885,7 +997,8 @@ export default defineMessages({
       metaTitle: "メールの配信停止",
       title: "配信停止",
       done: {
-        messages: "完了しました。未読メッセージに関するメールは届かなくなります。",
+        messages:
+          "完了しました。未読メッセージに関するメールは届かなくなります。",
         ads: "完了しました。投稿に関するメールは届かなくなります。",
         bands: "完了しました。バンドに関するメールは届かなくなります。",
         all: "完了しました。通知メールは一切届かなくなります。",
@@ -896,8 +1009,10 @@ export default defineMessages({
         bands: "バンドに関するメールの配信を停止しますか？",
         all: "通知メールの配信を停止しますか？",
       },
-      changeMind: "<profile>マイプロフィール</profile>からいつでも変更できます。",
-      invalid: "このリンクは無効になりました。通知はマイプロフィールから管理してください。",
+      changeMind:
+        "<profile>マイプロフィール</profile>からいつでも変更できます。",
+      invalid:
+        "このリンクは無効になりました。通知はマイプロフィールから管理してください。",
       submit: "配信を停止する",
       all: "通知メールをすべて停止する",
     },
@@ -989,7 +1104,8 @@ export default defineMessages({
       item3: "你的信息以及你对信息的回复；",
       item4: "你在乐队中的成员身份（你作为最后一名注册成员的乐队将被删除）；",
       item5: "你屏蔽的人。",
-      reports: "与你有关的举报会保留一年，且与你的账户无关联。建议先<download>下载你的数据</download>。",
+      reports:
+        "与你有关的举报会保留一年，且与你的账户无关联。建议先<download>下载你的数据</download>。",
       typeLabel: "请输入“<word>{word}</word>”以确认",
       submit: "永久删除我的账户",
     },
@@ -1059,23 +1175,28 @@ export default defineMessages({
     hello: "مرحبًا {name}",
     saved: "تم حفظ تعديلاتك.",
     addCity: "أدخل مدينتك لنقترح عليك موسيقيين بالقرب منك.",
-    completeMusical: "أكمل ملفك الموسيقي (الأنماط، المستوى، الأهداف) لتحصل على اقتراحات أدق.",
+    completeMusical:
+      "أكمل ملفك الموسيقي (الأنماط، المستوى، الأهداف) لتحصل على اقتراحات أدق.",
     section: {
       profile: "ملفي الشخصي",
-      profileDesc: "لا يرى الأعضاء الآخرون سوى اسمك الأول ومدينتك، وليس اسم عائلتك.",
+      profileDesc:
+        "لا يرى الأعضاء الآخرون سوى اسمك الأول ومدينتك، وليس اسم عائلتك.",
       musical: "نشاطي الموسيقي",
       musicalDesc: "يُستخدم لاقتراح موسيقيين يشبهونك.",
       search: "ما أبحث عنه",
       searchDesc: "يظهر في ملفك الشخصي؛ النطاق هو المرشّح الافتراضي للإعلانات.",
       media: "الصور والرسائل الصوتية والفيديوهات",
-      mediaDesc: "مرئية للأعضاء المسجّلين. تُحذف المعلومات المخفية في الصور (بما فيها موقع GPS).",
+      mediaDesc:
+        "مرئية للأعضاء المسجّلين. تُحذف المعلومات المخفية في الصور (بما فيها موقع GPS).",
       notifications: "إشعارات البريد الإلكتروني",
-      notificationsDesc: "تُرسل إلى {email}. تحتوي كل رسالة أيضًا على رابط لإلغاء الاشتراك.",
+      notificationsDesc:
+        "تُرسل إلى {email}. تحتوي كل رسالة أيضًا على رابط لإلغاء الاشتراك.",
       account: "حسابي",
       language: "اللغة",
       languageDesc: "لغة الواجهة والرسائل التي تتلقاها.",
       data: "بياناتي",
-      dataDesc: "حقوقك وفق اللائحة العامة لحماية البيانات، دون الحاجة إلى مراسلتنا.",
+      dataDesc:
+        "حقوقك وفق اللائحة العامة لحماية البيانات، دون الحاجة إلى مراسلتنا.",
       blocked: "الأشخاص المحظورون",
       blockedDesc: "لم يعودوا يرون ملفك الشخصي ولا يمكنهم مراسلتك.",
     },
@@ -1097,12 +1218,14 @@ export default defineMessages({
       tooMany: "محاولات كثيرة جدًا. حاول لاحقًا.",
       failed: "تعذّر الحذف. حاول مرة أخرى أو تواصل معنا.",
       intro: "الحذف فوري ونهائي. ويمحو:",
-      item1: "حسابك وملفك الشخصي وبريدك الإلكتروني وصورك ورسائلك الصوتية وفيديوهاتك؛",
+      item1:
+        "حسابك وملفك الشخصي وبريدك الإلكتروني وصورك ورسائلك الصوتية وفيديوهاتك؛",
       item2: "كل محادثاتك، بما في ذلك لدى الأشخاص الذين تحدثت معهم؛",
       item3: "إعلاناتك وردودك على الإعلانات؛",
       item4: "مكانك في فرقك (تُحذف الفرقة التي تكون آخر عضو مسجّل فيها)؛",
       item5: "الأشخاص الذين حظرتهم.",
-      reports: "تُحفظ البلاغات المتعلقة بك لمدة عام دون ربطها بحسابك. لا تنسَ <download>تنزيل بياناتك</download> قبل ذلك.",
+      reports:
+        "تُحفظ البلاغات المتعلقة بك لمدة عام دون ربطها بحسابك. لا تنسَ <download>تنزيل بياناتك</download> قبل ذلك.",
       typeLabel: "اكتب <word>{word}</word> للتأكيد",
       submit: "حذف حسابي نهائيًا",
     },
@@ -1122,7 +1245,8 @@ export default defineMessages({
         bands: "التوقف عن تلقي رسائل بشأن فرقك؟",
         all: "التوقف عن تلقي رسائل الإشعارات؟",
       },
-      changeMind: "يمكنك تغيير رأيك في أي وقت من <profile>ملفي الشخصي</profile>.",
+      changeMind:
+        "يمكنك تغيير رأيك في أي وقت من <profile>ملفي الشخصي</profile>.",
       invalid: "لم يعد هذا الرابط صالحًا. أدِر إشعاراتك من ملفي الشخصي.",
       submit: "إلغاء اشتراكي",
       all: "إيقاف كل رسائل الإشعارات",

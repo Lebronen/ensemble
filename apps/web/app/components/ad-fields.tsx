@@ -10,9 +10,9 @@ import {
 } from "@app/shared";
 import { useId, useState } from "react";
 import { ChipGroup, FieldErrors, TextField } from "~/components/form";
-import { cn } from "~/lib/utils";
-import { useI18n } from "~/lib/i18n";
 import { useOptions } from "~/components/musical-fields";
+import { useI18n } from "~/lib/i18n";
+import { cn } from "~/lib/utils";
 
 export type AdFieldValues = {
   category?: string;
@@ -97,7 +97,10 @@ export function AdFields({
                   className="peer sr-only"
                 />
                 <span className="inline-block rounded-full border border-line px-3 py-1 text-sm text-muted transition peer-checked:border-accent peer-checked:bg-accent/15 peer-checked:text-ink peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
-                  {label(d === "offer" ? "categoryOffer" : "categoryRequest", current.id)}
+                  {label(
+                    d === "offer" ? "categoryOffer" : "categoryRequest",
+                    current.id,
+                  )}
                 </span>
               </label>
             ))}
@@ -156,7 +159,9 @@ export function AdFields({
             inputMode="decimal"
             autoComplete="off"
             placeholder={
-              sale ? t("ads.fields.priceExampleSale") : t("ads.fields.priceExample")
+              sale
+                ? t("ads.fields.priceExampleSale")
+                : t("ads.fields.priceExample")
             }
             required={priceRequired(category, effectiveDirection)}
             defaultValue={values.price}
@@ -182,7 +187,9 @@ export function AdFields({
               >
                 {units.map((u) => (
                   <option key={u} value={u}>
-                    {u === "total" ? t("ads.fields.unitTotal") : label("priceUnit", u)}
+                    {u === "total"
+                      ? t("ads.fields.unitTotal")
+                      : label("priceUnit", u)}
                   </option>
                 ))}
               </select>

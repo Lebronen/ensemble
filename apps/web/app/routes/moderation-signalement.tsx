@@ -4,6 +4,8 @@ import {
   reportDecisionSchema,
   suspensionSchema,
 } from "@app/shared";
+import type { Locale } from "@app/shared/i18n";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { ArrowLeft, Ban, Check, Mail, Trash2, Undo2, X } from "lucide-react";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { z } from "zod";
@@ -16,17 +18,11 @@ import {
   Select,
 } from "~/components/page";
 import { text } from "~/lib/forms";
-import {
-  localesOf,
-  sendEmail,
-  simpleEmail,
-  siteUrl,
-} from "~/lib/mail.server";
+import { metaI18n, useI18n } from "~/lib/i18n";
+import { i18nFor } from "~/lib/i18n.server";
+import { localesOf, sendEmail, simpleEmail, siteUrl } from "~/lib/mail.server";
 import { deleteAdFiles } from "~/lib/media.server";
-import {
-  PERMANENT_UNTIL,
-  SUSPENSION_OPTIONS,
-} from "~/lib/moderation";
+import { PERMANENT_UNTIL, SUSPENSION_OPTIONS } from "~/lib/moderation";
 import { requireModerator } from "~/lib/moderation.server";
 import {
   appendModeratorNote,
@@ -34,10 +30,6 @@ import {
 } from "~/lib/moderation-reports.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import type { Route } from "./+types/moderation-signalement";
-import type { Locale } from "@app/shared/i18n";
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { i18nFor } from "~/lib/i18n.server";
-import { metaI18n, useI18n } from "~/lib/i18n";
 
 type Intent = "decide" | "delete-content" | "warn" | "suspend" | "lift";
 type Result = {
@@ -299,7 +291,8 @@ export default function ReportPage({
         to="/moderation"
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"
       >
-        <ArrowLeft size={14} className="rtl:rotate-180" /> {t("moderation.back")}
+        <ArrowLeft size={14} className="rtl:rotate-180" />{" "}
+        {t("moderation.back")}
       </Link>
       <PageHeader
         title={reason}
@@ -337,7 +330,9 @@ export default function ReportPage({
               <span className="text-muted">
                 {" "}
                 ·{" "}
-                {t("moderation.report.total", { count: report.reports_against })}
+                {t("moderation.report.total", {
+                  count: report.reports_against,
+                })}
               </span>
             )}
             {suspended && (
@@ -374,7 +369,9 @@ export default function ReportPage({
               <dd>
                 {report.ad_exists ? (
                   <Link to={`/annonces/${report.ad_id}`} className="underline">
-                    {t("moderation.report.quote", { text: report.ad_title ?? "" })}
+                    {t("moderation.report.quote", {
+                      text: report.ad_title ?? "",
+                    })}
                   </Link>
                 ) : (
                   <span>

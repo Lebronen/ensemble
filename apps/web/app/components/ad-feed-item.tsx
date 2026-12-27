@@ -71,8 +71,7 @@ export function AdFeedItem({
         {ad.city && (
           <span className="inline-flex items-center gap-1">
             <MapPin size={14} /> {ad.city}
-            {ad.distanceKm !== null &&
-              ` · ${fmt.km(ad.distanceKm)}`}
+            {ad.distanceKm !== null && ` · ${fmt.km(ad.distanceKm)}`}
           </span>
         )}
       </p>
@@ -195,9 +194,7 @@ function QuickResponse({ adId }: { adId: string }) {
           {t("ads.cancel")}
         </button>
       </div>
-      <p className="text-xs text-muted">
-        {t("ads.replyHint")}
-      </p>
+      <p className="text-xs text-muted">{t("ads.replyHint")}</p>
     </fetcher.Form>
   );
 }

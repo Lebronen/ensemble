@@ -13,10 +13,10 @@ import { badgeLabel, CountBadge, useBadges } from "~/components/badge";
 import { buttonClass, EmptyState, PageHeader, Select } from "~/components/page";
 import type { AdCardData } from "~/lib/ads";
 import { adFeed, rankAdsFor } from "~/lib/ads.server";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { mediaByAd } from "~/lib/media.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/annonces";
-import { metaI18n, useI18n } from "~/lib/i18n";
 
 type Sort = "pertinence" | "recentes";
 const PAGE = 15;
@@ -204,7 +204,9 @@ export default function Ads({ loaderData }: Route.ComponentProps) {
         >
           {RADIUS_OPTIONS.map((r) => (
             <option key={String(r)} value={r === null ? "tout" : r}>
-              {r === null ? t("ads.filter.everywhere") : t("ads.filter.km", { km: r })}
+              {r === null
+                ? t("ads.filter.everywhere")
+                : t("ads.filter.km", { km: r })}
             </option>
           ))}
         </Select>

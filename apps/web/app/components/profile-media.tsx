@@ -1,8 +1,8 @@
 import { ChevronLeft, ChevronRight, Music } from "lucide-react";
 import { useState } from "react";
+import { useI18n } from "~/lib/i18n";
 import { cn } from "~/lib/utils";
 import type { ManagedMedia } from "./media-manager";
-import { useI18n } from "~/lib/i18n";
 
 /** Photos (avec défilement), vocaux et vidéos d'un profil, tels que les voient les autres membres. */
 export function ProfileMedia({
@@ -29,7 +29,11 @@ export function ProfileMedia({
             src={`/media/${photo.id}`}
             alt={
               photos.length > 1
-                ? t("media.photoOf", { name, index: index + 1, total: photos.length })
+                ? t("media.photoOf", {
+                    name,
+                    index: index + 1,
+                    total: photos.length,
+                  })
                 : name
             }
             loading="lazy"

@@ -31,13 +31,16 @@ export default defineMessages({
     yourAd: "Votre annonce : voir les réponses",
     reply: "Répondre",
     replyLabel: "Votre message à l'auteur",
-    replyPlaceholder: "Présentez-vous en quelques mots : ce que vous jouez, votre expérience, vos disponibilités…",
+    replyPlaceholder:
+      "Présentez-vous en quelques mots : ce que vous jouez, votre expérience, vos disponibilités…",
     sending: "Envoi…",
     send: "Envoyer",
     cancel: "Annuler",
-    replyHint: "S'il est intéressé, l'auteur accepte votre réponse et une conversation s'ouvre.",
+    replyHint:
+      "S'il est intéressé, l'auteur accepte votre réponse et une conversation s'ouvre.",
     title: "Annonces",
-    subtitle: "Musiciens et groupes, matériel, cours, concerts, salles : les annonces qui vous concernent le plus en premier.",
+    subtitle:
+      "Musiciens et groupes, matériel, cours, concerts, salles : les annonces qui vous concernent le plus en premier.",
     myAds: "Mes annonces",
     publish: "Publier",
     filter: {
@@ -55,31 +58,37 @@ export default defineMessages({
       km: "{km} km",
       submit: "Filtrer",
     },
-    empty: "Aucune annonce ne correspond. Élargissez le rayon ou retirez un filtre.",
+    empty:
+      "Aucune annonce ne correspond. Élargissez le rayon ou retirez un filtre.",
     loading: "Chargement…",
     allSeen: "Vous avez tout vu.",
     new: {
       title: "Publier une annonce",
-      subtitle: "Elle reste en ligne {days} jours. Les personnes intéressées vous répondent ; vous choisissez avec qui ouvrir une conversation. Vous pourrez ajouter des photos juste après.",
+      subtitle:
+        "Elle reste en ligne {days} jours. Les personnes intéressées vous répondent ; vous choisissez avec qui ouvrir une conversation. Vous pourrez ajouter des photos juste après.",
       fixFields: "Certains champs sont à corriger.",
       tooMany: "Trop d'annonces publiées. Réessayez plus tard.",
       cityNotFound: "Ville introuvable. Réessayez dans un instant.",
-      notYourBand: "Vous ne pouvez publier qu'en votre nom ou au nom d'un groupe que vous administrez.",
+      notYourBand:
+        "Vous ne pouvez publier qu'en votre nom ou au nom d'un groupe que vous administrez.",
       failed: "La publication a échoué. Réessayez.",
       as: "Publier au nom de",
       myself: "Moi-même",
       bandOption: "{name} (groupe)",
       titleField: "Titre",
-      titlePlaceholder: "Ex. : Groupe de rock cherche batteur, Vends guitare Fender Telecaster…",
+      titlePlaceholder:
+        "Ex. : Groupe de rock cherche batteur, Vends guitare Fender Telecaster…",
       body: "Votre annonce",
-      bodyPlaceholder: "Votre projet, l'état du matériel, le contenu des cours, les dates, les conditions…",
+      bodyPlaceholder:
+        "Votre projet, l'état du matériel, le contenu des cours, les dates, les conditions…",
       city: "Ville",
       pending: "Publication…",
       submit: "Publier l'annonce",
     },
     edit: {
       title: "Modifier l'annonce",
-      subtitle: "Les réponses déjà reçues sont conservées. L'annonce indiquera la date de modification ; sa date de fin ne change pas.",
+      subtitle:
+        "Les réponses déjà reçues sont conservées. L'annonce indiquera la date de modification ; sa date de fin ne change pas.",
       back: "Retour à l'annonce",
       tooMany: "Trop de modifications. Réessayez plus tard.",
       cityNotFound: "Ville introuvable.",
@@ -91,11 +100,15 @@ export default defineMessages({
       metaTitle: "Annonce",
       notFound: "Annonce introuvable",
       tooMany: "Trop d'actions. Réessayez dans quelques minutes.",
-      tooManyReports: "Vous avez envoyé beaucoup de signalements. Réessayez plus tard.",
-      reported: "Merci, l'annonce est signalée à l'équipe de modération, qui va l'examiner.",
-      tooManyReplies: "Vous avez envoyé beaucoup de réponses. Réessayez plus tard.",
+      tooManyReports:
+        "Vous avez envoyé beaucoup de signalements. Réessayez plus tard.",
+      reported:
+        "Merci, l'annonce est signalée à l'équipe de modération, qui va l'examiner.",
+      tooManyReplies:
+        "Vous avez envoyé beaucoup de réponses. Réessayez plus tard.",
       invalid: "Requête invalide.",
-      acceptedMsg: "Réponse acceptée : la conversation est ouverte dans vos messages.",
+      acceptedMsg:
+        "Réponse acceptée : la conversation est ouverte dans vos messages.",
       declinedMsg: "Réponse déclinée.",
       deleteFailed: "Suppression impossible.",
       closed: "Annonce fermée",
@@ -104,27 +117,33 @@ export default defineMessages({
       postedBy: "Publiée par {name}",
       postedOn: "le {date}",
       postedOnEdited: "le {date}, modifiée le {edited}",
-      published: "Votre annonce est en ligne. Vous pouvez y ajouter des photos plus bas.",
+      published:
+        "Votre annonce est en ligne. Vous pouvez y ajouter des photos plus bas.",
       saved: "Vos modifications sont enregistrées.",
       seeking: "Recherche : {what}",
       yourReply: "Votre réponse",
       openMessages: "Ouvrir mes messages",
-      pendingHint: "L'auteur de l'annonce va lire votre message. S'il l'accepte, une conversation s'ouvrira dans vos messages.",
+      pendingHint:
+        "L'auteur de l'annonce va lire votre message. S'il l'accepte, une conversation s'ouvrira dans vos messages.",
       replyTitle: "Répondre à l'annonce",
-      replyDesc: "Présentez-vous en quelques mots. Si l'auteur est intéressé, il accepte votre réponse et une conversation s'ouvre.",
+      replyDesc:
+        "Présentez-vous en quelques mots. Si l'auteur est intéressé, il accepte votre réponse et une conversation s'ouvre.",
       yourMessage: "Votre message",
-      messagePlaceholder: "Ce que vous jouez, votre expérience, vos disponibilités…",
+      messagePlaceholder:
+        "Ce que vous jouez, votre expérience, vos disponibilités…",
       sendReply: "Envoyer ma réponse",
       edit: "Modifier",
       close: "Fermer l'annonce",
       reopen: "Republier pour {days} jours",
-      deleteConfirm: "Supprimer définitivement cette annonce ? Les conversations déjà ouvertes restent, et le titre de l'annonce y reste visible.",
+      deleteConfirm:
+        "Supprimer définitivement cette annonce ? Les conversations déjà ouvertes restent, et le titre de l'annonce y reste visible.",
       delete: "Supprimer",
       onlineUntil: "En ligne jusqu'au {date}.",
       photos: "Photos",
       photosDesc: "La première photo s'affiche dans les listes d'annonces.",
       responses: "Réponses ({count})",
-      responsesDesc: "Les plus pertinentes en premier : instrument recherché, niveau, styles et distance.",
+      responsesDesc:
+        "Les plus pertinentes en premier : instrument recherché, niveau, styles et distance.",
       noResponses: "Pas encore de réponse.",
       instrumentLevel: "{instrument} ({level})",
       accept: "Accepter et discuter",
@@ -186,13 +205,16 @@ export default defineMessages({
     yourAd: "Your listing: see the replies",
     reply: "Reply",
     replyLabel: "Your message to the author",
-    replyPlaceholder: "Introduce yourself in a few words: what you play, your experience, your availability…",
+    replyPlaceholder:
+      "Introduce yourself in a few words: what you play, your experience, your availability…",
     sending: "Sending…",
     send: "Send",
     cancel: "Cancel",
-    replyHint: "If they're interested, the author accepts your reply and a conversation opens.",
+    replyHint:
+      "If they're interested, the author accepts your reply and a conversation opens.",
     title: "Listings",
-    subtitle: "Musicians and bands, gear, lessons, gigs, spaces: the listings most relevant to you first.",
+    subtitle:
+      "Musicians and bands, gear, lessons, gigs, spaces: the listings most relevant to you first.",
     myAds: "My listings",
     publish: "Post",
     filter: {
@@ -215,26 +237,31 @@ export default defineMessages({
     allSeen: "You've seen everything.",
     new: {
       title: "Post a listing",
-      subtitle: "It stays online for {days} days. Interested people reply to you; you choose who to open a conversation with. You can add photos right after.",
+      subtitle:
+        "It stays online for {days} days. Interested people reply to you; you choose who to open a conversation with. You can add photos right after.",
       fixFields: "Some fields need correcting.",
       tooMany: "Too many listings posted. Try again later.",
       cityNotFound: "City not found. Try again in a moment.",
-      notYourBand: "You can only post in your own name or for a band you manage.",
+      notYourBand:
+        "You can only post in your own name or for a band you manage.",
       failed: "Posting failed. Please try again.",
       as: "Post as",
       myself: "Myself",
       bandOption: "{name} (band)",
       titleField: "Title",
-      titlePlaceholder: "E.g. Rock band looking for a drummer, Fender Telecaster for sale…",
+      titlePlaceholder:
+        "E.g. Rock band looking for a drummer, Fender Telecaster for sale…",
       body: "Your listing",
-      bodyPlaceholder: "Your project, the condition of the gear, what the lessons cover, dates, terms…",
+      bodyPlaceholder:
+        "Your project, the condition of the gear, what the lessons cover, dates, terms…",
       city: "City",
       pending: "Posting…",
       submit: "Post the listing",
     },
     edit: {
       title: "Edit the listing",
-      subtitle: "Replies already received are kept. The listing will show the date it was edited; its end date doesn't change.",
+      subtitle:
+        "Replies already received are kept. The listing will show the date it was edited; its end date doesn't change.",
       back: "Back to the listing",
       tooMany: "Too many changes. Try again later.",
       cityNotFound: "City not found.",
@@ -247,7 +274,8 @@ export default defineMessages({
       notFound: "Listing not found",
       tooMany: "Too many actions. Try again in a few minutes.",
       tooManyReports: "You've sent a lot of reports. Try again later.",
-      reported: "Thank you, the listing has been reported to the moderation team, who will review it.",
+      reported:
+        "Thank you, the listing has been reported to the moderation team, who will review it.",
       tooManyReplies: "You've sent a lot of replies. Try again later.",
       invalid: "Invalid request.",
       acceptedMsg: "Reply accepted: the conversation is open in your messages.",
@@ -264,22 +292,26 @@ export default defineMessages({
       seeking: "Looking for: {what}",
       yourReply: "Your reply",
       openMessages: "Open my messages",
-      pendingHint: "The author will read your message. If they accept it, a conversation will open in your messages.",
+      pendingHint:
+        "The author will read your message. If they accept it, a conversation will open in your messages.",
       replyTitle: "Reply to the listing",
-      replyDesc: "Introduce yourself in a few words. If the author is interested, they accept your reply and a conversation opens.",
+      replyDesc:
+        "Introduce yourself in a few words. If the author is interested, they accept your reply and a conversation opens.",
       yourMessage: "Your message",
       messagePlaceholder: "What you play, your experience, your availability…",
       sendReply: "Send my reply",
       edit: "Edit",
       close: "Close the listing",
       reopen: "Repost for {days} days",
-      deleteConfirm: "Permanently delete this listing? Conversations already open remain, and the listing's title stays visible in them.",
+      deleteConfirm:
+        "Permanently delete this listing? Conversations already open remain, and the listing's title stays visible in them.",
       delete: "Delete",
       onlineUntil: "Online until {date}.",
       photos: "Photos",
       photosDesc: "The first photo is shown in listing feeds.",
       responses: "Replies ({count})",
-      responsesDesc: "Most relevant first: instrument wanted, level, styles and distance.",
+      responsesDesc:
+        "Most relevant first: instrument wanted, level, styles and distance.",
       noResponses: "No replies yet.",
       instrumentLevel: "{instrument} ({level})",
       accept: "Accept and chat",
@@ -341,13 +373,16 @@ export default defineMessages({
     yourAd: "Tu anuncio: ver las respuestas",
     reply: "Responder",
     replyLabel: "Tu mensaje para el autor",
-    replyPlaceholder: "Preséntate en pocas palabras: qué tocas, tu experiencia, tu disponibilidad…",
+    replyPlaceholder:
+      "Preséntate en pocas palabras: qué tocas, tu experiencia, tu disponibilidad…",
     sending: "Enviando…",
     send: "Enviar",
     cancel: "Cancelar",
-    replyHint: "Si le interesa, el autor acepta tu respuesta y se abre una conversación.",
+    replyHint:
+      "Si le interesa, el autor acepta tu respuesta y se abre una conversación.",
     title: "Anuncios",
-    subtitle: "Músicos y grupos, equipo, clases, conciertos, salas: primero, los anuncios que más te interesan.",
+    subtitle:
+      "Músicos y grupos, equipo, clases, conciertos, salas: primero, los anuncios que más te interesan.",
     myAds: "Mis anuncios",
     publish: "Publicar",
     filter: {
@@ -370,26 +405,31 @@ export default defineMessages({
     allSeen: "Lo has visto todo.",
     new: {
       title: "Publicar un anuncio",
-      subtitle: "Permanece en línea {days} días. Las personas interesadas te responden y tú eliges con quién abrir una conversación. Podrás añadir fotos justo después.",
+      subtitle:
+        "Permanece en línea {days} días. Las personas interesadas te responden y tú eliges con quién abrir una conversación. Podrás añadir fotos justo después.",
       fixFields: "Hay campos que corregir.",
       tooMany: "Demasiados anuncios publicados. Inténtalo más tarde.",
       cityNotFound: "Ciudad no encontrada. Vuelve a intentarlo en un momento.",
-      notYourBand: "Solo puedes publicar en tu nombre o en el de un grupo que administras.",
+      notYourBand:
+        "Solo puedes publicar en tu nombre o en el de un grupo que administras.",
       failed: "No se ha podido publicar. Inténtalo de nuevo.",
       as: "Publicar en nombre de",
       myself: "Yo mismo",
       bandOption: "{name} (grupo)",
       titleField: "Título",
-      titlePlaceholder: "Ej.: Grupo de rock busca batería, Vendo guitarra Fender Telecaster…",
+      titlePlaceholder:
+        "Ej.: Grupo de rock busca batería, Vendo guitarra Fender Telecaster…",
       body: "Tu anuncio",
-      bodyPlaceholder: "Tu proyecto, el estado del equipo, el contenido de las clases, las fechas, las condiciones…",
+      bodyPlaceholder:
+        "Tu proyecto, el estado del equipo, el contenido de las clases, las fechas, las condiciones…",
       city: "Ciudad",
       pending: "Publicando…",
       submit: "Publicar el anuncio",
     },
     edit: {
       title: "Modificar el anuncio",
-      subtitle: "Las respuestas ya recibidas se conservan. El anuncio indicará la fecha de modificación; su fecha de fin no cambia.",
+      subtitle:
+        "Las respuestas ya recibidas se conservan. El anuncio indicará la fecha de modificación; su fecha de fin no cambia.",
       back: "Volver al anuncio",
       tooMany: "Demasiados cambios. Inténtalo más tarde.",
       cityNotFound: "Ciudad no encontrada.",
@@ -400,12 +440,15 @@ export default defineMessages({
     detail: {
       metaTitle: "Anuncio",
       notFound: "Anuncio no encontrado",
-      tooMany: "Demasiadas acciones. Vuelve a intentarlo dentro de unos minutos.",
+      tooMany:
+        "Demasiadas acciones. Vuelve a intentarlo dentro de unos minutos.",
       tooManyReports: "Has enviado muchas denuncias. Inténtalo más tarde.",
-      reported: "Gracias, el anuncio se ha denunciado al equipo de moderación, que lo revisará.",
+      reported:
+        "Gracias, el anuncio se ha denunciado al equipo de moderación, que lo revisará.",
       tooManyReplies: "Has enviado muchas respuestas. Inténtalo más tarde.",
       invalid: "Solicitud no válida.",
-      acceptedMsg: "Respuesta aceptada: la conversación está abierta en tus mensajes.",
+      acceptedMsg:
+        "Respuesta aceptada: la conversación está abierta en tus mensajes.",
       declinedMsg: "Respuesta rechazada.",
       deleteFailed: "No se ha podido eliminar.",
       closed: "Anuncio cerrado",
@@ -419,22 +462,26 @@ export default defineMessages({
       seeking: "Busca: {what}",
       yourReply: "Tu respuesta",
       openMessages: "Abrir mis mensajes",
-      pendingHint: "El autor del anuncio leerá tu mensaje. Si lo acepta, se abrirá una conversación en tus mensajes.",
+      pendingHint:
+        "El autor del anuncio leerá tu mensaje. Si lo acepta, se abrirá una conversación en tus mensajes.",
       replyTitle: "Responder al anuncio",
-      replyDesc: "Preséntate en pocas palabras. Si al autor le interesa, acepta tu respuesta y se abre una conversación.",
+      replyDesc:
+        "Preséntate en pocas palabras. Si al autor le interesa, acepta tu respuesta y se abre una conversación.",
       yourMessage: "Tu mensaje",
       messagePlaceholder: "Qué tocas, tu experiencia, tu disponibilidad…",
       sendReply: "Enviar mi respuesta",
       edit: "Modificar",
       close: "Cerrar el anuncio",
       reopen: "Volver a publicar durante {days} días",
-      deleteConfirm: "¿Eliminar definitivamente este anuncio? Las conversaciones ya abiertas se mantienen, y el título del anuncio sigue visible en ellas.",
+      deleteConfirm:
+        "¿Eliminar definitivamente este anuncio? Las conversaciones ya abiertas se mantienen, y el título del anuncio sigue visible en ellas.",
       delete: "Eliminar",
       onlineUntil: "En línea hasta el {date}.",
       photos: "Fotos",
       photosDesc: "La primera foto se muestra en las listas de anuncios.",
       responses: "Respuestas ({count})",
-      responsesDesc: "Primero las más relevantes: instrumento buscado, nivel, estilos y distancia.",
+      responsesDesc:
+        "Primero las más relevantes: instrumento buscado, nivel, estilos y distancia.",
       noResponses: "Todavía no hay respuestas.",
       instrumentLevel: "{instrument} ({level})",
       accept: "Aceptar y conversar",
@@ -496,13 +543,16 @@ export default defineMessages({
     yourAd: "Deine Anzeige: Antworten ansehen",
     reply: "Antworten",
     replyLabel: "Deine Nachricht an den Verfasser",
-    replyPlaceholder: "Stell dich kurz vor: was du spielst, deine Erfahrung, wann du Zeit hast …",
+    replyPlaceholder:
+      "Stell dich kurz vor: was du spielst, deine Erfahrung, wann du Zeit hast …",
     sending: "Wird gesendet …",
     send: "Senden",
     cancel: "Abbrechen",
-    replyHint: "Wenn Interesse besteht, nimmt der Verfasser deine Antwort an und eine Unterhaltung beginnt.",
+    replyHint:
+      "Wenn Interesse besteht, nimmt der Verfasser deine Antwort an und eine Unterhaltung beginnt.",
     title: "Anzeigen",
-    subtitle: "Musiker und Bands, Equipment, Unterricht, Konzerte, Räume: die für dich relevantesten Anzeigen zuerst.",
+    subtitle:
+      "Musiker und Bands, Equipment, Unterricht, Konzerte, Räume: die für dich relevantesten Anzeigen zuerst.",
     myAds: "Meine Anzeigen",
     publish: "Veröffentlichen",
     filter: {
@@ -520,31 +570,37 @@ export default defineMessages({
       km: "{km} km",
       submit: "Filtern",
     },
-    empty: "Keine passenden Anzeigen. Vergrößere den Umkreis oder entferne einen Filter.",
+    empty:
+      "Keine passenden Anzeigen. Vergrößere den Umkreis oder entferne einen Filter.",
     loading: "Wird geladen …",
     allSeen: "Du hast alles gesehen.",
     new: {
       title: "Anzeige aufgeben",
-      subtitle: "Sie bleibt {days} Tage online. Interessierte antworten dir, und du entscheidest, mit wem du eine Unterhaltung beginnst. Fotos kannst du direkt danach hinzufügen.",
+      subtitle:
+        "Sie bleibt {days} Tage online. Interessierte antworten dir, und du entscheidest, mit wem du eine Unterhaltung beginnst. Fotos kannst du direkt danach hinzufügen.",
       fixFields: "Einige Felder müssen korrigiert werden.",
       tooMany: "Zu viele Anzeigen veröffentlicht. Versuche es später erneut.",
       cityNotFound: "Stadt nicht gefunden. Versuche es gleich noch einmal.",
-      notYourBand: "Du kannst nur in deinem Namen oder für eine Band veröffentlichen, die du verwaltest.",
+      notYourBand:
+        "Du kannst nur in deinem Namen oder für eine Band veröffentlichen, die du verwaltest.",
       failed: "Veröffentlichung fehlgeschlagen. Bitte versuche es erneut.",
       as: "Veröffentlichen als",
       myself: "Ich selbst",
       bandOption: "{name} (Band)",
       titleField: "Titel",
-      titlePlaceholder: "Z. B. Rockband sucht Schlagzeuger, Verkaufe Fender Telecaster …",
+      titlePlaceholder:
+        "Z. B. Rockband sucht Schlagzeuger, Verkaufe Fender Telecaster …",
       body: "Deine Anzeige",
-      bodyPlaceholder: "Dein Projekt, der Zustand des Equipments, der Inhalt des Unterrichts, Termine, Bedingungen …",
+      bodyPlaceholder:
+        "Dein Projekt, der Zustand des Equipments, der Inhalt des Unterrichts, Termine, Bedingungen …",
       city: "Stadt",
       pending: "Wird veröffentlicht …",
       submit: "Anzeige veröffentlichen",
     },
     edit: {
       title: "Anzeige bearbeiten",
-      subtitle: "Bereits erhaltene Antworten bleiben erhalten. Die Anzeige zeigt das Bearbeitungsdatum an; ihr Enddatum ändert sich nicht.",
+      subtitle:
+        "Bereits erhaltene Antworten bleiben erhalten. Die Anzeige zeigt das Bearbeitungsdatum an; ihr Enddatum ändert sich nicht.",
       back: "Zurück zur Anzeige",
       tooMany: "Zu viele Änderungen. Versuche es später erneut.",
       cityNotFound: "Stadt nicht gefunden.",
@@ -556,11 +612,15 @@ export default defineMessages({
       metaTitle: "Anzeige",
       notFound: "Anzeige nicht gefunden",
       tooMany: "Zu viele Aktionen. Versuche es in ein paar Minuten erneut.",
-      tooManyReports: "Du hast viele Meldungen gesendet. Versuche es später erneut.",
-      reported: "Danke, die Anzeige wurde dem Moderationsteam gemeldet, das sie prüfen wird.",
-      tooManyReplies: "Du hast viele Antworten gesendet. Versuche es später erneut.",
+      tooManyReports:
+        "Du hast viele Meldungen gesendet. Versuche es später erneut.",
+      reported:
+        "Danke, die Anzeige wurde dem Moderationsteam gemeldet, das sie prüfen wird.",
+      tooManyReplies:
+        "Du hast viele Antworten gesendet. Versuche es später erneut.",
       invalid: "Ungültige Anfrage.",
-      acceptedMsg: "Antwort angenommen: Die Unterhaltung ist in deinen Nachrichten geöffnet.",
+      acceptedMsg:
+        "Antwort angenommen: Die Unterhaltung ist in deinen Nachrichten geöffnet.",
       declinedMsg: "Antwort abgelehnt.",
       deleteFailed: "Löschen nicht möglich.",
       closed: "Anzeige geschlossen",
@@ -569,27 +629,33 @@ export default defineMessages({
       postedBy: "Veröffentlicht von {name}",
       postedOn: "am {date}",
       postedOnEdited: "am {date}, bearbeitet am {edited}",
-      published: "Deine Anzeige ist online. Weiter unten kannst du Fotos hinzufügen.",
+      published:
+        "Deine Anzeige ist online. Weiter unten kannst du Fotos hinzufügen.",
       saved: "Deine Änderungen wurden gespeichert.",
       seeking: "Sucht: {what}",
       yourReply: "Deine Antwort",
       openMessages: "Meine Nachrichten öffnen",
-      pendingHint: "Der Verfasser liest deine Nachricht. Nimmt er sie an, beginnt eine Unterhaltung in deinen Nachrichten.",
+      pendingHint:
+        "Der Verfasser liest deine Nachricht. Nimmt er sie an, beginnt eine Unterhaltung in deinen Nachrichten.",
       replyTitle: "Auf die Anzeige antworten",
-      replyDesc: "Stell dich kurz vor. Hat der Verfasser Interesse, nimmt er deine Antwort an und eine Unterhaltung beginnt.",
+      replyDesc:
+        "Stell dich kurz vor. Hat der Verfasser Interesse, nimmt er deine Antwort an und eine Unterhaltung beginnt.",
       yourMessage: "Deine Nachricht",
-      messagePlaceholder: "Was du spielst, deine Erfahrung, wann du Zeit hast …",
+      messagePlaceholder:
+        "Was du spielst, deine Erfahrung, wann du Zeit hast …",
       sendReply: "Antwort senden",
       edit: "Bearbeiten",
       close: "Anzeige schließen",
       reopen: "Für {days} Tage erneut veröffentlichen",
-      deleteConfirm: "Diese Anzeige endgültig löschen? Bereits begonnene Unterhaltungen bleiben bestehen, und der Titel der Anzeige bleibt darin sichtbar.",
+      deleteConfirm:
+        "Diese Anzeige endgültig löschen? Bereits begonnene Unterhaltungen bleiben bestehen, und der Titel der Anzeige bleibt darin sichtbar.",
       delete: "Löschen",
       onlineUntil: "Online bis {date}.",
       photos: "Fotos",
       photosDesc: "Das erste Foto wird in den Anzeigenlisten angezeigt.",
       responses: "Antworten ({count})",
-      responsesDesc: "Die relevantesten zuerst: gesuchtes Instrument, Niveau, Stilrichtungen und Entfernung.",
+      responsesDesc:
+        "Die relevantesten zuerst: gesuchtes Instrument, Niveau, Stilrichtungen und Entfernung.",
       noResponses: "Noch keine Antworten.",
       instrumentLevel: "{instrument} ({level})",
       accept: "Annehmen und schreiben",
@@ -651,13 +717,16 @@ export default defineMessages({
     yourAd: "Il tuo annuncio: vedi le risposte",
     reply: "Rispondi",
     replyLabel: "Il tuo messaggio all'autore",
-    replyPlaceholder: "Presentati in poche parole: cosa suoni, la tua esperienza, le tue disponibilità…",
+    replyPlaceholder:
+      "Presentati in poche parole: cosa suoni, la tua esperienza, le tue disponibilità…",
     sending: "Invio in corso…",
     send: "Invia",
     cancel: "Annulla",
-    replyHint: "Se è interessato, l'autore accetta la tua risposta e si apre una conversazione.",
+    replyHint:
+      "Se è interessato, l'autore accetta la tua risposta e si apre una conversazione.",
     title: "Annunci",
-    subtitle: "Musicisti e band, strumentazione, lezioni, concerti, sale: prima gli annunci più adatti a te.",
+    subtitle:
+      "Musicisti e band, strumentazione, lezioni, concerti, sale: prima gli annunci più adatti a te.",
     myAds: "I miei annunci",
     publish: "Pubblica",
     filter: {
@@ -680,26 +749,31 @@ export default defineMessages({
     allSeen: "Hai visto tutto.",
     new: {
       title: "Pubblica un annuncio",
-      subtitle: "Resta online {days} giorni. Le persone interessate ti rispondono; scegli tu con chi aprire una conversazione. Potrai aggiungere foto subito dopo.",
+      subtitle:
+        "Resta online {days} giorni. Le persone interessate ti rispondono; scegli tu con chi aprire una conversazione. Potrai aggiungere foto subito dopo.",
       fixFields: "Alcuni campi vanno corretti.",
       tooMany: "Troppi annunci pubblicati. Riprova più tardi.",
       cityNotFound: "Città non trovata. Riprova tra un attimo.",
-      notYourBand: "Puoi pubblicare solo a tuo nome o a nome di una band che amministri.",
+      notYourBand:
+        "Puoi pubblicare solo a tuo nome o a nome di una band che amministri.",
       failed: "Pubblicazione non riuscita. Riprova.",
       as: "Pubblica a nome di",
       myself: "Me stesso",
       bandOption: "{name} (band)",
       titleField: "Titolo",
-      titlePlaceholder: "Es.: Band rock cerca batterista, Vendo chitarra Fender Telecaster…",
+      titlePlaceholder:
+        "Es.: Band rock cerca batterista, Vendo chitarra Fender Telecaster…",
       body: "Il tuo annuncio",
-      bodyPlaceholder: "Il tuo progetto, le condizioni della strumentazione, il contenuto delle lezioni, le date, le condizioni…",
+      bodyPlaceholder:
+        "Il tuo progetto, le condizioni della strumentazione, il contenuto delle lezioni, le date, le condizioni…",
       city: "Città",
       pending: "Pubblicazione…",
       submit: "Pubblica l'annuncio",
     },
     edit: {
       title: "Modifica l'annuncio",
-      subtitle: "Le risposte già ricevute vengono conservate. L'annuncio indicherà la data di modifica; la data di scadenza non cambia.",
+      subtitle:
+        "Le risposte già ricevute vengono conservate. L'annuncio indicherà la data di modifica; la data di scadenza non cambia.",
       back: "Torna all'annuncio",
       tooMany: "Troppe modifiche. Riprova più tardi.",
       cityNotFound: "Città non trovata.",
@@ -712,10 +786,12 @@ export default defineMessages({
       notFound: "Annuncio non trovato",
       tooMany: "Troppe azioni. Riprova tra qualche minuto.",
       tooManyReports: "Hai inviato molte segnalazioni. Riprova più tardi.",
-      reported: "Grazie, l'annuncio è stato segnalato al team di moderazione, che lo esaminerà.",
+      reported:
+        "Grazie, l'annuncio è stato segnalato al team di moderazione, che lo esaminerà.",
       tooManyReplies: "Hai inviato molte risposte. Riprova più tardi.",
       invalid: "Richiesta non valida.",
-      acceptedMsg: "Risposta accettata: la conversazione è aperta nei tuoi messaggi.",
+      acceptedMsg:
+        "Risposta accettata: la conversazione è aperta nei tuoi messaggi.",
       declinedMsg: "Risposta rifiutata.",
       deleteFailed: "Impossibile eliminare.",
       closed: "Annuncio chiuso",
@@ -729,22 +805,27 @@ export default defineMessages({
       seeking: "Cerca: {what}",
       yourReply: "La tua risposta",
       openMessages: "Apri i miei messaggi",
-      pendingHint: "L'autore leggerà il tuo messaggio. Se lo accetta, si aprirà una conversazione nei tuoi messaggi.",
+      pendingHint:
+        "L'autore leggerà il tuo messaggio. Se lo accetta, si aprirà una conversazione nei tuoi messaggi.",
       replyTitle: "Rispondi all'annuncio",
-      replyDesc: "Presentati in poche parole. Se l'autore è interessato, accetta la tua risposta e si apre una conversazione.",
+      replyDesc:
+        "Presentati in poche parole. Se l'autore è interessato, accetta la tua risposta e si apre una conversazione.",
       yourMessage: "Il tuo messaggio",
-      messagePlaceholder: "Cosa suoni, la tua esperienza, le tue disponibilità…",
+      messagePlaceholder:
+        "Cosa suoni, la tua esperienza, le tue disponibilità…",
       sendReply: "Invia la mia risposta",
       edit: "Modifica",
       close: "Chiudi l'annuncio",
       reopen: "Ripubblica per {days} giorni",
-      deleteConfirm: "Eliminare definitivamente questo annuncio? Le conversazioni già aperte restano, e il titolo dell'annuncio vi rimane visibile.",
+      deleteConfirm:
+        "Eliminare definitivamente questo annuncio? Le conversazioni già aperte restano, e il titolo dell'annuncio vi rimane visibile.",
       delete: "Elimina",
       onlineUntil: "Online fino al {date}.",
       photos: "Foto",
       photosDesc: "La prima foto viene mostrata negli elenchi degli annunci.",
       responses: "Risposte ({count})",
-      responsesDesc: "Prima le più pertinenti: strumento cercato, livello, generi e distanza.",
+      responsesDesc:
+        "Prima le più pertinenti: strumento cercato, livello, generi e distanza.",
       noResponses: "Ancora nessuna risposta.",
       instrumentLevel: "{instrument} ({level})",
       accept: "Accetta e scrivi",
@@ -806,13 +887,16 @@ export default defineMessages({
     yourAd: "O seu anúncio: ver as respostas",
     reply: "Responder",
     replyLabel: "A sua mensagem para o autor",
-    replyPlaceholder: "Apresente-se em poucas palavras: o que toca, a sua experiência, a sua disponibilidade…",
+    replyPlaceholder:
+      "Apresente-se em poucas palavras: o que toca, a sua experiência, a sua disponibilidade…",
     sending: "A enviar…",
     send: "Enviar",
     cancel: "Cancelar",
-    replyHint: "Se tiver interesse, o autor aceita a sua resposta e abre-se uma conversa.",
+    replyHint:
+      "Se tiver interesse, o autor aceita a sua resposta e abre-se uma conversa.",
     title: "Anúncios",
-    subtitle: "Músicos e bandas, equipamento, aulas, concertos, salas: primeiro, os anúncios que mais lhe interessam.",
+    subtitle:
+      "Músicos e bandas, equipamento, aulas, concertos, salas: primeiro, os anúncios que mais lhe interessam.",
     myAds: "Os meus anúncios",
     publish: "Publicar",
     filter: {
@@ -835,26 +919,31 @@ export default defineMessages({
     allSeen: "Já viu tudo.",
     new: {
       title: "Publicar um anúncio",
-      subtitle: "Fica online durante {days} dias. As pessoas interessadas respondem-lhe; você escolhe com quem abrir uma conversa. Pode adicionar fotos logo a seguir.",
+      subtitle:
+        "Fica online durante {days} dias. As pessoas interessadas respondem-lhe; você escolhe com quem abrir uma conversa. Pode adicionar fotos logo a seguir.",
       fixFields: "Há campos a corrigir.",
       tooMany: "Demasiados anúncios publicados. Tente mais tarde.",
       cityNotFound: "Cidade não encontrada. Tente novamente daqui a pouco.",
-      notYourBand: "Só pode publicar em seu nome ou em nome de uma banda que administra.",
+      notYourBand:
+        "Só pode publicar em seu nome ou em nome de uma banda que administra.",
       failed: "Não foi possível publicar. Tente novamente.",
       as: "Publicar em nome de",
       myself: "Eu próprio",
       bandOption: "{name} (banda)",
       titleField: "Título",
-      titlePlaceholder: "Ex.: Banda de rock procura baterista, Vendo guitarra Fender Telecaster…",
+      titlePlaceholder:
+        "Ex.: Banda de rock procura baterista, Vendo guitarra Fender Telecaster…",
       body: "O seu anúncio",
-      bodyPlaceholder: "O seu projeto, o estado do equipamento, o conteúdo das aulas, as datas, as condições…",
+      bodyPlaceholder:
+        "O seu projeto, o estado do equipamento, o conteúdo das aulas, as datas, as condições…",
       city: "Cidade",
       pending: "A publicar…",
       submit: "Publicar o anúncio",
     },
     edit: {
       title: "Editar o anúncio",
-      subtitle: "As respostas já recebidas mantêm-se. O anúncio indicará a data de edição; a data de fim não muda.",
+      subtitle:
+        "As respostas já recebidas mantêm-se. O anúncio indicará a data de edição; a data de fim não muda.",
       back: "Voltar ao anúncio",
       tooMany: "Demasiadas alterações. Tente mais tarde.",
       cityNotFound: "Cidade não encontrada.",
@@ -867,10 +956,12 @@ export default defineMessages({
       notFound: "Anúncio não encontrado",
       tooMany: "Demasiadas ações. Tente novamente daqui a alguns minutos.",
       tooManyReports: "Enviou muitas denúncias. Tente mais tarde.",
-      reported: "Obrigado, o anúncio foi denunciado à equipa de moderação, que o vai analisar.",
+      reported:
+        "Obrigado, o anúncio foi denunciado à equipa de moderação, que o vai analisar.",
       tooManyReplies: "Enviou muitas respostas. Tente mais tarde.",
       invalid: "Pedido inválido.",
-      acceptedMsg: "Resposta aceite: a conversa está aberta nas suas mensagens.",
+      acceptedMsg:
+        "Resposta aceite: a conversa está aberta nas suas mensagens.",
       declinedMsg: "Resposta recusada.",
       deleteFailed: "Não foi possível eliminar.",
       closed: "Anúncio fechado",
@@ -884,22 +975,27 @@ export default defineMessages({
       seeking: "Procura: {what}",
       yourReply: "A sua resposta",
       openMessages: "Abrir as minhas mensagens",
-      pendingHint: "O autor do anúncio vai ler a sua mensagem. Se a aceitar, abre-se uma conversa nas suas mensagens.",
+      pendingHint:
+        "O autor do anúncio vai ler a sua mensagem. Se a aceitar, abre-se uma conversa nas suas mensagens.",
       replyTitle: "Responder ao anúncio",
-      replyDesc: "Apresente-se em poucas palavras. Se o autor tiver interesse, aceita a sua resposta e abre-se uma conversa.",
+      replyDesc:
+        "Apresente-se em poucas palavras. Se o autor tiver interesse, aceita a sua resposta e abre-se uma conversa.",
       yourMessage: "A sua mensagem",
-      messagePlaceholder: "O que toca, a sua experiência, a sua disponibilidade…",
+      messagePlaceholder:
+        "O que toca, a sua experiência, a sua disponibilidade…",
       sendReply: "Enviar a minha resposta",
       edit: "Editar",
       close: "Fechar o anúncio",
       reopen: "Voltar a publicar por {days} dias",
-      deleteConfirm: "Eliminar definitivamente este anúncio? As conversas já abertas mantêm-se, e o título do anúncio continua visível nelas.",
+      deleteConfirm:
+        "Eliminar definitivamente este anúncio? As conversas já abertas mantêm-se, e o título do anúncio continua visível nelas.",
       delete: "Eliminar",
       onlineUntil: "Online até {date}.",
       photos: "Fotos",
       photosDesc: "A primeira foto aparece nas listas de anúncios.",
       responses: "Respostas ({count})",
-      responsesDesc: "Primeiro as mais relevantes: instrumento procurado, nível, estilos e distância.",
+      responsesDesc:
+        "Primeiro as mais relevantes: instrumento procurado, nível, estilos e distância.",
       noResponses: "Ainda não há respostas.",
       instrumentLevel: "{instrument} ({level})",
       accept: "Aceitar e conversar",
@@ -961,13 +1057,16 @@ export default defineMessages({
     yourAd: "A hirdetésed: válaszok megtekintése",
     reply: "Válasz",
     replyLabel: "Üzeneted a feladónak",
-    replyPlaceholder: "Mutatkozz be röviden: min játszol, milyen tapasztalatod van, mikor érsz rá…",
+    replyPlaceholder:
+      "Mutatkozz be röviden: min játszol, milyen tapasztalatod van, mikor érsz rá…",
     sending: "Küldés…",
     send: "Küldés",
     cancel: "Mégse",
-    replyHint: "Ha érdekli, a feladó elfogadja a válaszodat, és elindul egy beszélgetés.",
+    replyHint:
+      "Ha érdekli, a feladó elfogadja a válaszodat, és elindul egy beszélgetés.",
     title: "Hirdetések",
-    subtitle: "Zenészek és zenekarok, felszerelés, órák, koncertek, termek: elöl a számodra legfontosabb hirdetések.",
+    subtitle:
+      "Zenészek és zenekarok, felszerelés, órák, koncertek, termek: elöl a számodra legfontosabb hirdetések.",
     myAds: "Hirdetéseim",
     publish: "Feladás",
     filter: {
@@ -985,31 +1084,37 @@ export default defineMessages({
       km: "{km} km",
       submit: "Szűrés",
     },
-    empty: "Nincs megfelelő hirdetés. Növeld a sugarat, vagy vegyél ki egy szűrőt.",
+    empty:
+      "Nincs megfelelő hirdetés. Növeld a sugarat, vagy vegyél ki egy szűrőt.",
     loading: "Betöltés…",
     allSeen: "Mindent láttál.",
     new: {
       title: "Hirdetés feladása",
-      subtitle: "{days} napig marad fenn. Az érdeklődők válaszolnak neked, te pedig eldöntöd, kivel kezdesz beszélgetést. Utána rögtön fotókat is hozzáadhatsz.",
+      subtitle:
+        "{days} napig marad fenn. Az érdeklődők válaszolnak neked, te pedig eldöntöd, kivel kezdesz beszélgetést. Utána rögtön fotókat is hozzáadhatsz.",
       fixFields: "Néhány mezőt javítani kell.",
       tooMany: "Túl sok hirdetést adtál fel. Próbáld újra később.",
       cityNotFound: "A település nem található. Próbáld újra kicsit később.",
-      notYourBand: "Csak a saját nevedben vagy egy általad kezelt zenekar nevében adhatsz fel hirdetést.",
+      notYourBand:
+        "Csak a saját nevedben vagy egy általad kezelt zenekar nevében adhatsz fel hirdetést.",
       failed: "A hirdetés feladása nem sikerült. Próbáld újra.",
       as: "Feladás a következő nevében",
       myself: "Saját nevemben",
       bandOption: "{name} (zenekar)",
       titleField: "Cím",
-      titlePlaceholder: "Pl. Rockzenekar dobost keres, Eladó Fender Telecaster gitár…",
+      titlePlaceholder:
+        "Pl. Rockzenekar dobost keres, Eladó Fender Telecaster gitár…",
       body: "Hirdetésed",
-      bodyPlaceholder: "A projekted, a felszerelés állapota, az órák tartalma, az időpontok, a feltételek…",
+      bodyPlaceholder:
+        "A projekted, a felszerelés állapota, az órák tartalma, az időpontok, a feltételek…",
       city: "Település",
       pending: "Feladás…",
       submit: "Hirdetés feladása",
     },
     edit: {
       title: "Hirdetés szerkesztése",
-      subtitle: "A már beérkezett válaszok megmaradnak. A hirdetésen látszik majd a módosítás dátuma; a lejárati dátuma nem változik.",
+      subtitle:
+        "A már beérkezett válaszok megmaradnak. A hirdetésen látszik majd a módosítás dátuma; a lejárati dátuma nem változik.",
       back: "Vissza a hirdetéshez",
       tooMany: "Túl sok módosítás. Próbáld újra később.",
       cityNotFound: "A település nem található.",
@@ -1022,10 +1127,12 @@ export default defineMessages({
       notFound: "A hirdetés nem található",
       tooMany: "Túl sok művelet. Próbáld újra néhány perc múlva.",
       tooManyReports: "Sok bejelentést küldtél. Próbáld újra később.",
-      reported: "Köszönjük, a hirdetést jelentettük a moderátoroknak, akik megvizsgálják.",
+      reported:
+        "Köszönjük, a hirdetést jelentettük a moderátoroknak, akik megvizsgálják.",
       tooManyReplies: "Sok választ küldtél. Próbáld újra később.",
       invalid: "Érvénytelen kérés.",
-      acceptedMsg: "Válasz elfogadva: a beszélgetés megnyílt az üzeneteid között.",
+      acceptedMsg:
+        "Válasz elfogadva: a beszélgetés megnyílt az üzeneteid között.",
       declinedMsg: "Válasz elutasítva.",
       deleteFailed: "A törlés nem sikerült.",
       closed: "Lezárt hirdetés",
@@ -1039,22 +1146,27 @@ export default defineMessages({
       seeking: "Keres: {what}",
       yourReply: "Válaszod",
       openMessages: "Üzeneteim megnyitása",
-      pendingHint: "A hirdetés feladója elolvassa az üzenetedet. Ha elfogadja, beszélgetés nyílik az üzeneteid között.",
+      pendingHint:
+        "A hirdetés feladója elolvassa az üzenetedet. Ha elfogadja, beszélgetés nyílik az üzeneteid között.",
       replyTitle: "Válasz a hirdetésre",
-      replyDesc: "Mutatkozz be röviden. Ha a feladót érdekli, elfogadja a válaszodat, és elindul egy beszélgetés.",
+      replyDesc:
+        "Mutatkozz be röviden. Ha a feladót érdekli, elfogadja a válaszodat, és elindul egy beszélgetés.",
       yourMessage: "Üzeneted",
-      messagePlaceholder: "Min játszol, milyen tapasztalatod van, mikor érsz rá…",
+      messagePlaceholder:
+        "Min játszol, milyen tapasztalatod van, mikor érsz rá…",
       sendReply: "Válaszom elküldése",
       edit: "Szerkesztés",
       close: "Hirdetés lezárása",
       reopen: "Újra feladom {days} napra",
-      deleteConfirm: "Véglegesen törlöd ezt a hirdetést? A már megnyílt beszélgetések megmaradnak, és bennük a hirdetés címe továbbra is látszik.",
+      deleteConfirm:
+        "Véglegesen törlöd ezt a hirdetést? A már megnyílt beszélgetések megmaradnak, és bennük a hirdetés címe továbbra is látszik.",
       delete: "Törlés",
       onlineUntil: "Fent van eddig: {date}.",
       photos: "Fotók",
       photosDesc: "Az első fotó jelenik meg a hirdetéslistákban.",
       responses: "Válaszok ({count})",
-      responsesDesc: "Elöl a legrelevánsabbak: keresett hangszer, szint, stílusok és távolság.",
+      responsesDesc:
+        "Elöl a legrelevánsabbak: keresett hangszer, szint, stílusok és távolság.",
       noResponses: "Még nincs válasz.",
       instrumentLevel: "{instrument} ({level})",
       accept: "Elfogadás és beszélgetés",
@@ -1116,13 +1228,15 @@ export default defineMessages({
     yourAd: "あなたの投稿：応募を見る",
     reply: "応募する",
     replyLabel: "投稿者へのメッセージ",
-    replyPlaceholder: "簡単に自己紹介しましょう：担当楽器、経験、活動できる時間帯など…",
+    replyPlaceholder:
+      "簡単に自己紹介しましょう：担当楽器、経験、活動できる時間帯など…",
     sending: "送信中…",
     send: "送信",
     cancel: "キャンセル",
     replyHint: "投稿者が興味を持てば応募が承認され、会話が始まります。",
     title: "投稿",
-    subtitle: "メンバー募集・バンド、機材、レッスン、ライブ、スタジオ：あなたに合う投稿から順に表示します。",
+    subtitle:
+      "メンバー募集・バンド、機材、レッスン、ライブ、スタジオ：あなたに合う投稿から順に表示します。",
     myAds: "自分の投稿",
     publish: "投稿する",
     filter: {
@@ -1140,31 +1254,38 @@ export default defineMessages({
       km: "{km} km",
       submit: "絞り込む",
     },
-    empty: "該当する投稿はありません。範囲を広げるか、絞り込みを外してください。",
+    empty:
+      "該当する投稿はありません。範囲を広げるか、絞り込みを外してください。",
     loading: "読み込み中…",
     allSeen: "すべて表示しました。",
     new: {
       title: "投稿する",
-      subtitle: "{days}日間掲載されます。興味のある人から応募が届き、誰と会話を始めるかはあなたが選べます。写真はこのあとすぐに追加できます。",
+      subtitle:
+        "{days}日間掲載されます。興味のある人から応募が届き、誰と会話を始めるかはあなたが選べます。写真はこのあとすぐに追加できます。",
       fixFields: "修正が必要な項目があります。",
       tooMany: "投稿数が多すぎます。しばらくしてからもう一度お試しください。",
-      cityNotFound: "都市が見つかりません。少し時間をおいてもう一度お試しください。",
-      notYourBand: "投稿できるのは、自分の名前か、自分が管理するバンドの名前だけです。",
+      cityNotFound:
+        "都市が見つかりません。少し時間をおいてもう一度お試しください。",
+      notYourBand:
+        "投稿できるのは、自分の名前か、自分が管理するバンドの名前だけです。",
       failed: "投稿できませんでした。もう一度お試しください。",
       as: "投稿者名",
       myself: "自分",
       bandOption: "{name}（バンド）",
       titleField: "タイトル",
-      titlePlaceholder: "例：ロックバンドがドラマー募集、フェンダー・テレキャスター売ります…",
+      titlePlaceholder:
+        "例：ロックバンドがドラマー募集、フェンダー・テレキャスター売ります…",
       body: "投稿内容",
-      bodyPlaceholder: "プロジェクトの内容、機材の状態、レッスンの内容、日程、条件など…",
+      bodyPlaceholder:
+        "プロジェクトの内容、機材の状態、レッスンの内容、日程、条件など…",
       city: "都市",
       pending: "投稿中…",
       submit: "投稿する",
     },
     edit: {
       title: "投稿を編集",
-      subtitle: "すでに届いた応募はそのまま残ります。投稿には編集日が表示されます。掲載終了日は変わりません。",
+      subtitle:
+        "すでに届いた応募はそのまま残ります。投稿には編集日が表示されます。掲載終了日は変わりません。",
       back: "投稿に戻る",
       tooMany: "変更が多すぎます。しばらくしてからもう一度お試しください。",
       cityNotFound: "都市が見つかりません。",
@@ -1176,9 +1297,12 @@ export default defineMessages({
       metaTitle: "投稿",
       notFound: "投稿が見つかりません",
       tooMany: "操作が多すぎます。数分後にもう一度お試しください。",
-      tooManyReports: "通報の数が多すぎます。しばらくしてからもう一度お試しください。",
-      reported: "ありがとうございます。この投稿をモデレーションチームに通報しました。内容を確認します。",
-      tooManyReplies: "応募の数が多すぎます。しばらくしてからもう一度お試しください。",
+      tooManyReports:
+        "通報の数が多すぎます。しばらくしてからもう一度お試しください。",
+      reported:
+        "ありがとうございます。この投稿をモデレーションチームに通報しました。内容を確認します。",
+      tooManyReplies:
+        "応募の数が多すぎます。しばらくしてからもう一度お試しください。",
       invalid: "無効なリクエストです。",
       acceptedMsg: "応募を承認しました。メッセージで会話が始まっています。",
       declinedMsg: "応募を見送りました。",
@@ -1194,16 +1318,19 @@ export default defineMessages({
       seeking: "募集：{what}",
       yourReply: "あなたの応募",
       openMessages: "メッセージを開く",
-      pendingHint: "投稿者があなたのメッセージを読みます。承認されると、メッセージで会話が始まります。",
+      pendingHint:
+        "投稿者があなたのメッセージを読みます。承認されると、メッセージで会話が始まります。",
       replyTitle: "この投稿に応募する",
-      replyDesc: "簡単に自己紹介しましょう。投稿者が興味を持てば応募が承認され、会話が始まります。",
+      replyDesc:
+        "簡単に自己紹介しましょう。投稿者が興味を持てば応募が承認され、会話が始まります。",
       yourMessage: "メッセージ",
       messagePlaceholder: "担当楽器、経験、活動できる時間帯など…",
       sendReply: "応募を送信",
       edit: "編集",
       close: "投稿を締め切る",
       reopen: "{days}日間再掲載する",
-      deleteConfirm: "この投稿を完全に削除しますか？すでに始まっている会話は残り、投稿のタイトルも表示されたままになります。",
+      deleteConfirm:
+        "この投稿を完全に削除しますか？すでに始まっている会話は残り、投稿のタイトルも表示されたままになります。",
       delete: "削除",
       onlineUntil: "{date}まで掲載。",
       photos: "写真",
@@ -1300,7 +1427,8 @@ export default defineMessages({
     allSeen: "已经全部看完了。",
     new: {
       title: "发布信息",
-      subtitle: "信息将在线 {days} 天。感兴趣的人会回复你，由你决定与谁开始对话。发布后即可添加照片。",
+      subtitle:
+        "信息将在线 {days} 天。感兴趣的人会回复你，由你决定与谁开始对话。发布后即可添加照片。",
       fixFields: "有些字段需要修改。",
       tooMany: "发布的信息过多，请稍后再试。",
       cityNotFound: "未找到城市，请稍后再试。",
@@ -1351,14 +1479,16 @@ export default defineMessages({
       openMessages: "打开我的消息",
       pendingHint: "发布者会阅读你的留言。如果接受，你们的对话将在消息中开启。",
       replyTitle: "回复此信息",
-      replyDesc: "简单介绍一下自己。如果发布者感兴趣，会接受你的回复，你们的对话随即开启。",
+      replyDesc:
+        "简单介绍一下自己。如果发布者感兴趣，会接受你的回复，你们的对话随即开启。",
       yourMessage: "你的留言",
       messagePlaceholder: "演奏什么、经验、空闲时间…",
       sendReply: "发送我的回复",
       edit: "编辑",
       close: "关闭信息",
       reopen: "重新发布 {days} 天",
-      deleteConfirm: "永久删除此信息？已开启的对话会保留，信息标题仍会显示在其中。",
+      deleteConfirm:
+        "永久删除此信息？已开启的对话会保留，信息标题仍会显示在其中。",
       delete: "删除",
       onlineUntil: "在线至 {date}。",
       photos: "照片",
@@ -1432,7 +1562,8 @@ export default defineMessages({
     cancel: "إلغاء",
     replyHint: "إذا كان مهتمًا، يقبل صاحب الإعلان ردّك وتبدأ محادثة.",
     title: "الإعلانات",
-    subtitle: "موسيقيون وفرق، معدات، دروس، حفلات، قاعات: الإعلانات الأكثر صلة بك أولًا.",
+    subtitle:
+      "موسيقيون وفرق، معدات، دروس، حفلات، قاعات: الإعلانات الأكثر صلة بك أولًا.",
     myAds: "إعلاناتي",
     publish: "نشر",
     filter: {
@@ -1455,7 +1586,8 @@ export default defineMessages({
     allSeen: "لقد شاهدت كل شيء.",
     new: {
       title: "نشر إعلان",
-      subtitle: "يبقى منشورًا لمدة {days} يومًا. يرد عليك المهتمون، وتختار أنت مع من تبدأ محادثة. يمكنك إضافة الصور بعد النشر مباشرة.",
+      subtitle:
+        "يبقى منشورًا لمدة {days} يومًا. يرد عليك المهتمون، وتختار أنت مع من تبدأ محادثة. يمكنك إضافة الصور بعد النشر مباشرة.",
       fixFields: "بعض الحقول بحاجة إلى تصحيح.",
       tooMany: "نشرت إعلانات كثيرة جدًا. حاول لاحقًا.",
       cityNotFound: "لم يتم العثور على المدينة. حاول مجددًا بعد قليل.",
@@ -1465,7 +1597,8 @@ export default defineMessages({
       myself: "أنا",
       bandOption: "{name} (فرقة)",
       titleField: "العنوان",
-      titlePlaceholder: "مثال: فرقة روك تبحث عن عازف طبول، غيتار Fender Telecaster للبيع…",
+      titlePlaceholder:
+        "مثال: فرقة روك تبحث عن عازف طبول، غيتار Fender Telecaster للبيع…",
       body: "إعلانك",
       bodyPlaceholder: "مشروعك، حالة المعدات، محتوى الدروس، المواعيد، الشروط…",
       city: "المدينة",
@@ -1474,7 +1607,8 @@ export default defineMessages({
     },
     edit: {
       title: "تعديل الإعلان",
-      subtitle: "تبقى الردود التي وصلت. سيظهر تاريخ التعديل على الإعلان؛ ولن يتغير تاريخ انتهائه.",
+      subtitle:
+        "تبقى الردود التي وصلت. سيظهر تاريخ التعديل على الإعلان؛ ولن يتغير تاريخ انتهائه.",
       back: "العودة إلى الإعلان",
       tooMany: "تعديلات كثيرة جدًا. حاول لاحقًا.",
       cityNotFound: "لم يتم العثور على المدينة.",
@@ -1504,22 +1638,26 @@ export default defineMessages({
       seeking: "يبحث عن: {what}",
       yourReply: "ردّك",
       openMessages: "فتح رسائلي",
-      pendingHint: "سيقرأ صاحب الإعلان رسالتك. إذا قبلها، ستبدأ محادثة في رسائلك.",
+      pendingHint:
+        "سيقرأ صاحب الإعلان رسالتك. إذا قبلها، ستبدأ محادثة في رسائلك.",
       replyTitle: "الرد على الإعلان",
-      replyDesc: "قدّم نفسك في بضع كلمات. إذا كان صاحب الإعلان مهتمًا، يقبل ردّك وتبدأ محادثة.",
+      replyDesc:
+        "قدّم نفسك في بضع كلمات. إذا كان صاحب الإعلان مهتمًا، يقبل ردّك وتبدأ محادثة.",
       yourMessage: "رسالتك",
       messagePlaceholder: "ما تعزفه، خبرتك، أوقات تفرّغك…",
       sendReply: "إرسال ردّي",
       edit: "تعديل",
       close: "إغلاق الإعلان",
       reopen: "إعادة النشر لمدة {days} يومًا",
-      deleteConfirm: "حذف هذا الإعلان نهائيًا؟ تبقى المحادثات المفتوحة، ويظل عنوان الإعلان ظاهرًا فيها.",
+      deleteConfirm:
+        "حذف هذا الإعلان نهائيًا؟ تبقى المحادثات المفتوحة، ويظل عنوان الإعلان ظاهرًا فيها.",
       delete: "حذف",
       onlineUntil: "منشور حتى {date}.",
       photos: "الصور",
       photosDesc: "تظهر الصورة الأولى في قوائم الإعلانات.",
       responses: "الردود ({count})",
-      responsesDesc: "الأكثر صلة أولًا: الآلة المطلوبة، المستوى، الأنماط والمسافة.",
+      responsesDesc:
+        "الأكثر صلة أولًا: الآلة المطلوبة، المستوى، الأنماط والمسافة.",
       noResponses: "لا توجد ردود بعد.",
       instrumentLevel: "{instrument} ({level})",
       accept: "القبول وبدء المحادثة",
@@ -1543,9 +1681,23 @@ export default defineMessages({
       ads: "إعلاناتي",
       adsDesc: "بما فيها إعلانات الفرق التي تشرف عليها.",
       noAds: "لم تنشر أي إعلان بعد.",
-      fresh: { zero: "لا جديد", one: "جديد واحد", two: "جديدان", few: "{count} جديدة", many: "{count} جديدًا", other: "{count} جديد" },
+      fresh: {
+        zero: "لا جديد",
+        one: "جديد واحد",
+        two: "جديدان",
+        few: "{count} جديدة",
+        many: "{count} جديدًا",
+        other: "{count} جديد",
+      },
       pending: "{count} بانتظار المراجعة",
-      total: { zero: "لا ردود", one: "رد واحد", two: "ردّان", few: "{count} ردود", many: "{count} ردًا", other: "{count} رد" },
+      total: {
+        zero: "لا ردود",
+        one: "رد واحد",
+        two: "ردّان",
+        few: "{count} ردود",
+        many: "{count} ردًا",
+        other: "{count} رد",
+      },
       responses: "ردودي",
       noResponses: "لم ترد على أي إعلان بعد.",
       deleted: "إعلان محذوف",

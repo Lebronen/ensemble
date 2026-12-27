@@ -1,7 +1,7 @@
-import type { Transporter } from "nodemailer";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@app/shared/i18n";
 import type { EmailTranslator } from "@app/shared/notifications";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Transporter } from "nodemailer";
 import { i18nFor } from "./i18n.server";
 
 /**
