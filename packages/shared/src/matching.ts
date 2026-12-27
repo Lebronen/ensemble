@@ -1,11 +1,5 @@
-import {
-  BAND,
-  bestLevel,
-  type InstrumentLevels,
-  LEVELS,
-  labelOf,
-  optionLabel,
-} from "./index";
+import { messageKey } from "./i18n";
+import { BAND, bestLevel, type InstrumentLevels, LEVELS } from "./index";
 
 /**
  * Classement des annonces et des réponses aux annonces.
@@ -67,18 +61,14 @@ function offered(
   return matches;
 }
 
-export function formatDistance(km: number): string {
-  if (km < 1) return "À moins de 1 km";
-  return `À ${Math.round(km)} km`;
-}
-
-function listFr(items: string[]): string {
-  if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} et ${items.at(-1)}`;
-}
-
-const names = (list: string[]) =>
-  listFr(list.map((i) => labelOf(i).toLowerCase()));
+/**
+ * Raisons affichées à côté d'une annonce ou d'une réponse : des clés de traduction (« reasons.* » du
+ * site). Les paramètres `instruments` et `genres` sont des listes d'identifiants, `level` un niveau et
+ * `km` une distance : le site les met en forme dans la langue de la personne.
+ */
+const R = (key: string, params?: Record<string, string | number>) =>
+  messageKey(`reasons.${key}`, params);
+const ids = (list: string[]) => list.join(",");
 
 // ============================================================================================
 // Annonces
@@ -140,12 +130,12 @@ export function adRelevance(
       if (instrumentFits.length > 0)
         return {
           relevance: 1,
-          reason: `Recherche ${names(instrumentFits)}, que vous jouez`,
+          reason: R("seeksYouPlay", { instruments: ids(instrumentFits) }),
         };
       if (fits.includes(BAND))
         return {
           relevance: 1,
-          reason: "Cherche un groupe, et vous en avez un",
+          reason: R("seeksBand"),
         };
       return { relevance: 0.15, reason: null };
     }
@@ -154,7 +144,7 @@ export function adRelevance(
         if (mine.length > 0)
           return {
             relevance: 1,
-            reason: `Matériel de ${names(mine)}, que vous jouez`,
+            reason: R("gearYouPlay", { instruments: ids(mine) }),
           };
         return {
           relevance: adInstruments.length === 0 ? 0.4 : 0.1,
@@ -164,7 +154,7 @@ export function adRelevance(
       if (mine.length > 0)
         return {
           relevance: 0.6,
-          reason: `Cherche du matériel de ${names(mine)} : vous en avez peut-être`,
+          reason: R("wantsGear", { instruments: ids(mine) }),
         };
       return {
         relevance: adInstruments.length === 0 ? 0.3 : 0.05,
@@ -180,7 +170,10 @@ export function adRelevance(
         // Des cours sont d'autant plus utiles que l'on débute.
         const rank = levelOf(mine);
         const relevance = rank < 0 ? 0.7 : ([1, 0.9, 0.6, 0.3][rank] ?? 0.6);
-        return { relevance, reason: `Cours de ${names(mine)}, que vous jouez` };
+        return {
+          relevance,
+          reason: R("lessonsYouPlay", { instruments: ids(mine) }),
+        };
       }
       if (mine.length === 0) return { relevance: 0.05, reason: null };
       // Une demande de cours intéresse d'abord ceux qui maîtrisent l'instrument.
@@ -189,9 +182,7 @@ export function adRelevance(
       return {
         relevance,
         reason:
-          rank >= 2
-            ? `Cherche des cours de ${names(mine)}, que vous maîtrisez`
-            : null,
+          rank >= 2 ? R("wantsLessons", { instruments: ids(mine) }) : null,
       };
     }
     case "prestations":
@@ -199,20 +190,23 @@ export function adRelevance(
         if (mine.length > 0)
           return {
             relevance: 1,
-            reason: `Cherche ${names(mine)}, que vous jouez`,
+            reason: R("seeksYouPlay", { instruments: ids(mine) }),
           };
         if (adInstruments.length === 0)
-          return { relevance: 0.7, reason: "Cherche des artistes" };
+          return { relevance: 0.7, reason: R("seeksArtists") };
         return { relevance: 0.1, reason: null };
       }
       return { relevance: 0.2, reason: null };
     case "salles":
       return offer
-        ? { relevance: 0.5, reason: "Une salle pour répéter ou enregistrer" }
+        ? { relevance: 0.5, reason: R("space") }
         : { relevance: 0.15, reason: null };
     default:
       return mine.length > 0
-        ? { relevance: 0.6, reason: `Concerne ${names(mine)}, que vous jouez` }
+        ? {
+            relevance: 0.6,
+            reason: R("aboutYouPlay", { instruments: ids(mine) }),
+          }
         : { relevance: 0.25, reason: null };
   }
 }
@@ -241,10 +235,9 @@ export function scoreAd<A extends AdForRanking>(
   const reasons: string[] = [];
   if (reason) reasons.push(reason);
   if (genres.common.length > 0)
-    reasons.push(
-      `Aime aussi ${listFr(genres.common.map((g) => optionLabel(g).toLowerCase()))}`,
-    );
-  if (ad.distanceKm !== null) reasons.push(formatDistance(ad.distanceKm));
+    reasons.push(R("alsoLikes", { genres: ids(genres.common) }));
+  if (ad.distanceKm !== null)
+    reasons.push(R("distance", { km: ad.distanceKm }));
 
   return { ...ad, score, relevance, reasons };
 }
@@ -336,18 +329,19 @@ export function rankResponders<R extends Responder>(
       const reasons: string[] = [];
       if (instrumentFits.length > 0) {
         reasons.push(
-          `Joue ${names(instrumentFits)}${level ? ` (${optionLabel(level).toLowerCase()})` : ""}, comme recherché`,
+          level
+            ? R("playsWithLevel", { instruments: ids(instrumentFits), level })
+            : R("plays", { instruments: ids(instrumentFits) }),
         );
       } else if (fits.includes(BAND)) {
-        reasons.push("A un groupe, comme recherché");
+        reasons.push(R("hasBand"));
       } else if (wanted.length > 0) {
-        reasons.push("Ne joue pas ce que recherche l'annonce");
+        reasons.push(R("doesNotPlay"));
       }
       if (genres.common.length > 0)
-        reasons.push(
-          `Aime ${listFr(genres.common.map((g) => optionLabel(g).toLowerCase()))}`,
-        );
-      if (r.distanceKm !== null) reasons.push(formatDistance(r.distanceKm));
+        reasons.push(R("likes", { genres: ids(genres.common) }));
+      if (r.distanceKm !== null)
+        reasons.push(R("distance", { km: r.distanceKm }));
       return { ...r, score, reasons };
     })
     .sort((a, b) => b.score - a.score);

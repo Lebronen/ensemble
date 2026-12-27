@@ -1,18 +1,9 @@
-import {
-  AD_RESPONSE_MAX_LENGTH,
-  adCategory,
-  adDirectionLabel,
-  CONDITIONS,
-  formatPrice,
-  labelOf,
-  optionLabel,
-} from "@app/shared";
-import { formatDistance } from "@app/shared/matching";
+import { AD_RESPONSE_MAX_LENGTH } from "@app/shared";
 import { MapPin, Send, Settings, Sparkles, Users } from "lucide-react";
 import { useState } from "react";
 import { Link, useFetcher } from "react-router";
 import { type AdCardData, RESPONSE_STATUS_LABELS } from "~/lib/ads";
-import { shortDate } from "~/lib/dates";
+import { useI18n } from "~/lib/i18n";
 import type { ManagedMedia } from "./media-manager";
 import { buttonClass, Pill } from "./page";
 import { ProfileMedia } from "./profile-media";
@@ -32,7 +23,8 @@ export function AdFeedItem({
   ad: AdCardData;
   photos: ManagedMedia[];
 }) {
-  const condition = CONDITIONS.find((c) => c.id === ad.condition)?.label;
+  const { t, msg, label, instrument, option, fmt } = useI18n();
+  const condition = ad.condition ? label("condition", ad.condition) : null;
   const [expanded, setExpanded] = useState(false);
   const long = ad.body.length > 280;
 
@@ -40,18 +32,19 @@ export function AdFeedItem({
     <article className="rounded-xl border border-line bg-panel p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-medium tracking-wide text-accent uppercase">
-          {adCategory(ad.category).label} ·{" "}
-          {adDirectionLabel(ad.category, ad.direction)}
+          <AdKind category={ad.category} direction={ad.direction} />
         </p>
         <div className="flex items-center gap-2">
           {ad.forYou && (
             <Pill tone="accent">
               <span className="inline-flex items-center gap-1">
-                <Sparkles size={12} /> Pour vous
+                <Sparkles size={12} /> {t("ads.forYou")}
               </span>
             </Pill>
           )}
-          <span className="text-xs text-muted">{shortDate(ad.createdAt)}</span>
+          <span className="text-xs text-muted">
+            {fmt.shortDate(ad.createdAt)}
+          </span>
         </div>
       </div>
 
@@ -62,9 +55,9 @@ export function AdFeedItem({
       </h2>
       {ad.priceCents !== null && (
         <p className="mt-1 text-lg font-semibold">
-          {formatPrice(ad.priceCents, ad.priceUnit)}
+          {fmt.price(ad.priceCents, ad.priceUnit)}
           {condition && (
-            <span className="ml-2 text-sm font-normal text-muted">
+            <span className="ms-2 text-sm font-normal text-muted">
               {condition}
             </span>
           )}
@@ -78,8 +71,7 @@ export function AdFeedItem({
         {ad.city && (
           <span className="inline-flex items-center gap-1">
             <MapPin size={14} /> {ad.city}
-            {ad.distanceKm !== null &&
-              ` · ${formatDistance(ad.distanceKm).replace("À ", "")}`}
+            {ad.distanceKm !== null && ` · ${fmt.km(ad.distanceKm)}`}
           </span>
         )}
       </p>
@@ -101,7 +93,7 @@ export function AdFeedItem({
           onClick={() => setExpanded((e) => !e)}
           className="mt-1 text-sm text-accent hover:underline"
         >
-          {expanded ? "Réduire" : "Lire la suite"}
+          {expanded ? t("ads.collapse") : t("ads.readMore")}
         </button>
       )}
 
@@ -111,18 +103,18 @@ export function AdFeedItem({
         <div className="mt-4 flex flex-wrap gap-1.5">
           {[...ad.seeking, ...ad.instruments].map((s) => (
             <Pill key={s} tone="accent">
-              {labelOf(s)}
+              {instrument(s)}
             </Pill>
           ))}
           {ad.genres.map((g) => (
-            <Pill key={g}>{optionLabel(g)}</Pill>
+            <Pill key={g}>{option(g)}</Pill>
           ))}
         </div>
       )}
       {ad.reasons && ad.reasons.length > 0 && (
         <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-accent">
           {ad.reasons.slice(0, 3).map((r) => (
-            <li key={r}>{r}</li>
+            <li key={r}>{msg(r)}</li>
           ))}
         </ul>
       )}
@@ -130,11 +122,11 @@ export function AdFeedItem({
       <div className="mt-4 border-t border-line pt-4">
         {ad.isMine ? (
           <Link to={`/annonces/${ad.id}`} className={buttonClass.secondary}>
-            <Settings size={16} /> Votre annonce : voir les réponses
+            <Settings size={16} /> {t("ads.yourAd")}
           </Link>
         ) : ad.myResponse ? (
           <Pill tone={ad.myResponse === "accepted" ? "accent" : "neutral"}>
-            {RESPONSE_STATUS_LABELS[ad.myResponse]}
+            {t(RESPONSE_STATUS_LABELS[ad.myResponse])}
           </Pill>
         ) : (
           <QuickResponse adId={ad.id} />
@@ -149,9 +141,10 @@ function QuickResponse({ adId }: { adId: string }) {
   const fetcher = useFetcher<RespondResult>();
   const [open, setOpen] = useState(false);
   const sending = fetcher.state !== "idle";
+  const { t, msg } = useI18n();
 
   if (fetcher.data?.ok)
-    return <Pill tone="accent">{RESPONSE_STATUS_LABELS.pending}</Pill>;
+    return <Pill tone="accent">{t(RESPONSE_STATUS_LABELS.pending)}</Pill>;
   if (!open) {
     return (
       <button
@@ -159,7 +152,7 @@ function QuickResponse({ adId }: { adId: string }) {
         onClick={() => setOpen(true)}
         className={buttonClass.primary}
       >
-        <Send size={16} /> Répondre
+        <Send size={16} /> {t("ads.reply")}
       </button>
     );
   }
@@ -172,7 +165,7 @@ function QuickResponse({ adId }: { adId: string }) {
     >
       <input type="hidden" name="intent" value="respond" />
       <label htmlFor={`reponse-${adId}`} className="text-sm font-medium">
-        Votre message à l'auteur
+        {t("ads.replyLabel")}
       </label>
       <textarea
         id={`reponse-${adId}`}
@@ -181,30 +174,47 @@ function QuickResponse({ adId }: { adId: string }) {
         maxLength={AD_RESPONSE_MAX_LENGTH}
         required
         autoFocus
-        placeholder="Présentez-vous en quelques mots : ce que vous jouez, votre expérience, vos disponibilités…"
+        placeholder={t("ads.replyPlaceholder")}
         className="w-full resize-y rounded-md border border-line bg-panel px-3 py-2 text-ink outline-none focus:border-accent"
       />
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-red-400">{msg(error)}</p>}
       <div className="flex gap-2">
         <button
           type="submit"
           disabled={sending}
           className={buttonClass.primary}
         >
-          <Send size={16} /> {sending ? "Envoi…" : "Envoyer"}
+          <Send size={16} /> {sending ? t("ads.sending") : t("ads.send")}
         </button>
         <button
           type="button"
           onClick={() => setOpen(false)}
           className={buttonClass.secondary}
         >
-          Annuler
+          {t("ads.cancel")}
         </button>
       </div>
-      <p className="text-xs text-muted">
-        S'il est intéressé, l'auteur accepte votre réponse et une conversation
-        s'ouvre.
-      </p>
+      <p className="text-xs text-muted">{t("ads.replyHint")}</p>
     </fetcher.Form>
+  );
+}
+
+/** « Matériel · Vend », « Cours · Cherche des cours »… */
+export function AdKind({
+  category,
+  direction,
+}: {
+  category: string;
+  direction: string;
+}) {
+  const { label } = useI18n();
+  const sense =
+    category === "musique" || direction !== "offer"
+      ? label("categoryRequest", category)
+      : label("categoryOffer", category);
+  return (
+    <>
+      {label("category", category)} · {sense}
+    </>
   );
 }

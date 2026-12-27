@@ -117,6 +117,16 @@ test("exige une commune valide", () => {
   expect(signUpSchema.safeParse({ ...valid, cityCode: "2A004" }).success).toBe(
     true,
   );
+  // Ville hors de France : identifiant GeoNames.
+  expect(
+    signUpSchema.safeParse({ ...valid, cityCode: "gn:1850147" }).success,
+  ).toBe(true);
+  expect(signUpSchema.safeParse({ ...valid, cityCode: "gn:" }).success).toBe(
+    false,
+  );
+  expect(
+    signUpSchema.safeParse({ ...valid, cityCode: "gn:0123" }).success,
+  ).toBe(false);
 });
 
 test("la modification du profil accepte un rayon et refuse un rayon inconnu", () => {

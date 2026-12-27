@@ -10,7 +10,9 @@ import {
 } from "react-router";
 import { badgeLabel, CountBadge } from "~/components/badge";
 import { CommandPalette } from "~/components/command-palette";
+import { LanguageSelect } from "~/components/language-select";
 import { LegalLinks } from "~/components/legal";
+import { useI18n } from "~/lib/i18n";
 import { isModerator } from "~/lib/moderation.server";
 import { accountItems, navItems } from "~/lib/navigation";
 import { getUser } from "~/lib/supabase.server";
@@ -69,7 +71,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   return data(
     {
       account: {
-        firstName: profile?.first_name ?? "Mon compte",
+        firstName: profile?.first_name ?? null,
         unread: badges.messages,
         badges,
         moderator: isModerator(user),
@@ -154,13 +156,15 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 /** Coque persistante : la barre latérale reste en place d'une page à l'autre. */
 export default function Layout({ loaderData }: Route.ComponentProps) {
   const { account } = loaderData;
+  const i18n = useI18n();
+  const { t } = i18n;
 
   return (
     <div className="flex h-dvh flex-col">
       <div className="flex min-h-0 flex-1">
         <nav
-          aria-label="Navigation principale"
-          className="flex w-16 shrink-0 flex-col gap-1 border-r border-line bg-panel p-2 md:w-64"
+          aria-label={t("common.nav.main")}
+          className="flex w-16 shrink-0 flex-col gap-1 border-e border-line bg-panel p-2 md:w-64"
         >
           {navItems.map(({ to, label, icon: Icon }) => {
             const count =
@@ -170,7 +174,7 @@ export default function Layout({ loaderData }: Route.ComponentProps) {
                 key={label}
                 to={to ?? "/"}
                 end={to === "/"}
-                aria-label={badgeLabel(label, count, "nouveauté", "nouveautés")}
+                aria-label={badgeLabel(i18n, t(label), count)}
                 data-tutoriel={to}
                 className={linkClass}
               >
@@ -178,7 +182,7 @@ export default function Layout({ loaderData }: Route.ComponentProps) {
                   <Icon size={18} />
                   <CountBadge count={count} />
                 </span>
-                <span className="hidden md:inline">{label}</span>
+                <span className="hidden md:inline">{t(label)}</span>
               </NavLink>
             );
           })}
@@ -190,10 +194,10 @@ export default function Layout({ loaderData }: Route.ComponentProps) {
                   to="/messages"
                   data-tutoriel="/messages"
                   aria-label={badgeLabel(
-                    "Messages",
+                    i18n,
+                    t("common.nav.messages"),
                     account.unread,
-                    "non lu",
-                    "non lus",
+                    "unread",
                   )}
                   className={linkClass}
                 >
@@ -201,37 +205,43 @@ export default function Layout({ loaderData }: Route.ComponentProps) {
                     <MessageCircle size={18} />
                     <CountBadge count={account.unread} />
                   </span>
-                  <span className="hidden md:inline">Messages</span>
+                  <span className="hidden md:inline">
+                    {t("common.nav.messages")}
+                  </span>
                 </NavLink>
                 {account.moderator && (
                   <NavLink
                     to="/moderation"
-                    aria-label="Modération"
+                    aria-label={t("common.nav.moderation")}
                     className={linkClass}
                   >
                     <ShieldAlert size={18} className="shrink-0" />
-                    <span className="hidden md:inline">Modération</span>
+                    <span className="hidden md:inline">
+                      {t("common.nav.moderation")}
+                    </span>
                   </NavLink>
                 )}
                 <NavLink
                   to="/mon-profil"
-                  aria-label="Mon profil"
+                  aria-label={t("common.nav.profile")}
                   data-tutoriel="/mon-profil"
                   className={linkClass}
                 >
                   <User size={18} className="shrink-0" />
                   <span className="hidden truncate md:inline">
-                    {account.firstName}
+                    {account.firstName ?? t("common.nav.myAccount")}
                   </span>
                 </NavLink>
                 <Form method="post" action="/deconnexion">
                   <button
                     type="submit"
-                    aria-label="Se déconnecter"
+                    aria-label={t("common.nav.signOut")}
                     className={cn(linkClass({ isActive: false }), "w-full")}
                   >
                     <LogOut size={18} className="shrink-0" />
-                    <span className="hidden md:inline">Se déconnecter</span>
+                    <span className="hidden md:inline">
+                      {t("common.nav.signOut")}
+                    </span>
                   </button>
                 </Form>
               </>
@@ -240,19 +250,20 @@ export default function Layout({ loaderData }: Route.ComponentProps) {
                 <NavLink
                   key={label}
                   to={to ?? "/"}
-                  aria-label={label}
+                  aria-label={t(label)}
                   className={linkClass}
                 >
                   <Icon size={18} className="shrink-0" />
-                  <span className="hidden md:inline">{label}</span>
+                  <span className="hidden md:inline">{t(label)}</span>
                 </NavLink>
               ))
             )}
+            <LanguageSelect compact className="px-3 py-2" />
             <p
               data-tutoriel="palette"
               className="hidden px-3 py-2 text-xs text-muted md:block"
             >
-              Ctrl + K pour tout atteindre
+              {t("common.nav.paletteHint")}
             </p>
           </div>
         </nav>

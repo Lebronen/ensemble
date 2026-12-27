@@ -8,13 +8,14 @@ import {
   SubmitButton,
 } from "~/components/form";
 import { type FormResult, text } from "~/lib/forms";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { isPasswordPwned } from "~/lib/pwned.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/reinitialiser-mot-de-passe";
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Nouveau mot de passe" },
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: metaI18n(matches).t("auth.reset.title") },
 ];
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -43,9 +44,7 @@ export async function action({ request }: Route.ActionArgs) {
     return data<FormResult>(
       {
         errors: {
-          password: [
-            "Le mot de passe ne doit pas reprendre votre adresse e-mail.",
-          ],
+          password: ["errors.passwordContainsEmail"],
         },
       },
       { status: 400, headers },
@@ -55,9 +54,7 @@ export async function action({ request }: Route.ActionArgs) {
     return data<FormResult>(
       {
         errors: {
-          password: [
-            "Ce mot de passe apparaît dans des fuites de données connues. Choisissez-en un autre.",
-          ],
+          password: ["auth.reset.pwned"],
         },
       },
       { status: 400, headers },
@@ -68,10 +65,10 @@ export async function action({ request }: Route.ActionArgs) {
   if (error) {
     const message =
       error.code === "same_password"
-        ? "Choisissez un mot de passe différent de l'ancien."
+        ? "auth.reset.same"
         : error.code === "reauthentication_needed"
-          ? "Pour des raisons de sécurité, recommencez la démarche depuis « Mot de passe oublié »."
-          : "Le mot de passe n'a pas pu être modifié. Réessayez.";
+          ? "auth.reset.reauth"
+          : "auth.reset.failed";
     return data<FormResult>({ formError: message }, { status: 400, headers });
   }
 
@@ -81,24 +78,27 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function ResetPassword({ actionData }: Route.ComponentProps) {
+  const { t } = useI18n();
   return (
-    <AuthShell title="Nouveau mot de passe">
+    <AuthShell title={t("auth.reset.title")}>
       {actionData?.formError && <Alert>{actionData.formError}</Alert>}
       <Form method="post" className="space-y-5" noValidate>
         <PasswordField
-          label="Nouveau mot de passe"
+          label={t("auth.field.newPassword")}
           name="password"
           autoComplete="new-password"
           showRules
           errors={actionData?.errors?.password}
         />
         <PasswordField
-          label="Confirmez le mot de passe"
+          label={t("auth.field.passwordConfirm")}
           name="passwordConfirm"
           autoComplete="new-password"
           errors={actionData?.errors?.passwordConfirm}
         />
-        <SubmitButton pendingLabel="Enregistrement…">Enregistrer</SubmitButton>
+        <SubmitButton pendingLabel={t("auth.saving")}>
+          {t("auth.save")}
+        </SubmitButton>
       </Form>
     </AuthShell>
   );

@@ -2,6 +2,7 @@ import { REPORT_DETAILS_MAX_LENGTH, REPORT_REASONS } from "@app/shared";
 import { Ban, Flag, MoreVertical, UserX } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useFetcher } from "react-router";
+import { useI18n } from "~/lib/i18n";
 import { cn } from "~/lib/utils";
 import type { SafetyResult } from "~/routes/api-safety";
 
@@ -60,13 +61,15 @@ export function SafetyMenu({
   }, [open]);
 
   const item =
-    "flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-line";
+    "flex w-full items-center gap-2 px-3 py-2 text-start text-sm hover:bg-line";
+  const { t } = useI18n();
+  const name = { name: person.firstName };
 
   return (
-    <div ref={menuRef} className="relative ml-auto">
+    <div ref={menuRef} className="relative ms-auto">
       <button
         type="button"
-        aria-label={`Options pour ${person.firstName}`}
+        aria-label={t("messages.safety.options", name)}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
@@ -77,7 +80,7 @@ export function SafetyMenu({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-30 mt-1 w-56 overflow-hidden rounded-lg border border-line bg-panel py-1 shadow-xl"
+          className="absolute end-0 z-30 mt-1 w-56 overflow-hidden rounded-lg border border-line bg-panel py-1 shadow-xl"
         >
           <button
             type="button"
@@ -85,7 +88,7 @@ export function SafetyMenu({
             className={item}
             onClick={() => (setOpen(false), setDialog("end"))}
           >
-            <UserX size={16} aria-hidden /> Mettre fin au contact
+            <UserX size={16} aria-hidden /> {t("messages.safety.endMenu")}
           </button>
           <button
             type="button"
@@ -93,7 +96,7 @@ export function SafetyMenu({
             className={cn(item, "text-red-300")}
             onClick={() => (setOpen(false), setDialog("block"))}
           >
-            <Ban size={16} aria-hidden /> Bloquer {person.firstName}
+            <Ban size={16} aria-hidden /> {t("messages.safety.blockMenu", name)}
           </button>
           <button
             type="button"
@@ -101,7 +104,8 @@ export function SafetyMenu({
             className={cn(item, "text-red-300")}
             onClick={() => (setOpen(false), setDialog("report"))}
           >
-            <Flag size={16} aria-hidden /> Signaler {person.firstName}
+            <Flag size={16} aria-hidden />{" "}
+            {t("messages.safety.reportMenu", name)}
           </button>
         </div>
       )}
@@ -124,19 +128,6 @@ export function SafetyMenu({
   );
 }
 
-const confirmTexts = {
-  end: {
-    title: (n: string) => `Mettre fin au contact avec ${n} ?`,
-    body: "La conversation disparaîtra pour vous deux et vous ne pourrez plus vous écrire.",
-    button: "Mettre fin au contact",
-  },
-  block: {
-    title: (n: string) => `Bloquer ${n} ?`,
-    body: "Vous ne verrez plus son profil et il ne verra plus le vôtre. La conversation est fermée. Cette personne n'est pas prévenue. Vous pourrez la débloquer depuis « Mon profil ».",
-    button: "Bloquer",
-  },
-};
-
 function ConfirmAction({
   intent,
   person,
@@ -149,17 +140,22 @@ function ConfirmAction({
   onDone: () => void;
 }) {
   const fetcher = useFetcher<SafetyResult>();
-  const t = confirmTexts[intent];
+  const { t, msg } = useI18n();
   useEffect(() => {
     if (fetcher.state === "idle" && fetcher.data?.ok) onDone();
   }, [fetcher.state, fetcher.data, onDone]);
 
   return (
-    <Modal title={t.title(person.firstName)} onClose={onClose}>
-      <p className="text-sm text-muted">{t.body}</p>
+    <Modal
+      title={t(`messages.safety.${intent}.title`, { name: person.firstName })}
+      onClose={onClose}
+    >
+      <p className="text-sm text-muted">
+        {t(`messages.safety.${intent}.body`)}
+      </p>
       {fetcher.data && !fetcher.data.ok && (
         <p role="alert" className="mt-3 text-sm text-red-400">
-          {fetcher.data.error}
+          {msg(fetcher.data.error)}
         </p>
       )}
       <fetcher.Form
@@ -174,14 +170,16 @@ function ConfirmAction({
           onClick={onClose}
           className="rounded-md px-4 py-2 text-sm text-muted hover:text-ink"
         >
-          Annuler
+          {t("messages.safety.cancel")}
         </button>
         <button
           type="submit"
           disabled={fetcher.state !== "idle"}
           className="rounded-md bg-red-500 px-4 py-2 text-sm font-medium text-white hover:bg-red-400 disabled:opacity-60"
         >
-          {fetcher.state !== "idle" ? "…" : t.button}
+          {fetcher.state !== "idle"
+            ? "…"
+            : t(`messages.safety.${intent}.button`)}
         </button>
       </fetcher.Form>
     </Modal>
@@ -203,6 +201,8 @@ export function ReportDialog({
   const fetcher = useFetcher<SafetyResult>();
   const result = fetcher.data;
   const errors = result && !result.ok ? result.errors : undefined;
+  const { t, msg, label } = useI18n();
+  const name = { name: person.firstName };
 
   useEffect(() => {
     if (fetcher.state === "idle" && result?.ok) onDone?.(result.blocked);
@@ -210,12 +210,10 @@ export function ReportDialog({
 
   if (result?.ok) {
     return (
-      <Modal title="Merci pour votre signalement" onClose={onClose}>
+      <Modal title={t("messages.safety.thanks")} onClose={onClose}>
         <p className="text-sm text-muted">
-          Notre équipe va l'examiner.{" "}
-          {result.blocked
-            ? `${person.firstName} est bloqué : vous ne vous verrez plus.`
-            : ""}
+          {t("messages.safety.review")}{" "}
+          {result.blocked ? t("messages.safety.nowBlocked", name) : ""}
         </p>
         <div className="mt-6 flex justify-end">
           <button
@@ -224,7 +222,7 @@ export function ReportDialog({
             onClick={onClose}
             className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-black"
           >
-            Fermer
+            {t("messages.safety.close")}
           </button>
         </div>
       </Modal>
@@ -233,12 +231,16 @@ export function ReportDialog({
 
   return (
     <Modal
-      title={message ? "Signaler ce message" : `Signaler ${person.firstName}`}
+      title={
+        message
+          ? t("messages.safety.reportMessage")
+          : t("messages.safety.reportPerson", name)
+      }
       onClose={onClose}
     >
       {message && (
         <blockquote className="mb-4 rounded-lg bg-surface px-3 py-2 text-sm italic">
-          « {message.body} »
+          {t("messages.conv.quote", { body: message.body })}
         </blockquote>
       )}
       <fetcher.Form method="post" action="/api/safety" className="space-y-4">
@@ -246,7 +248,9 @@ export function ReportDialog({
         <input type="hidden" name="other" value={person.id} />
         {message && <input type="hidden" name="messageId" value={message.id} />}
         <fieldset>
-          <legend className="mb-2 text-sm font-medium">Motif</legend>
+          <legend className="mb-2 text-sm font-medium">
+            {t("messages.safety.reason")}
+          </legend>
           <div className="space-y-1.5">
             {REPORT_REASONS.map((r) => (
               <label key={r.id} className="flex items-center gap-2 text-sm">
@@ -257,17 +261,19 @@ export function ReportDialog({
                   required
                   className="accent-amber-500"
                 />
-                {r.label}
+                {label("reason", r.id)}
               </label>
             ))}
           </div>
           {errors?.reason && (
-            <p className="mt-1 text-sm text-red-400">{errors.reason[0]}</p>
+            <p className="mt-1 text-sm text-red-400">
+              {msg(errors.reason[0] ?? "")}
+            </p>
           )}
         </fieldset>
         <label className="block text-sm">
           <span className="mb-1 block font-medium">
-            Précisions (facultatif)
+            {t("messages.safety.details")}
           </span>
           <textarea
             name="details"
@@ -283,11 +289,11 @@ export function ReportDialog({
             defaultChecked
             className="accent-amber-500"
           />
-          Bloquer aussi {person.firstName}
+          {t("messages.safety.alsoBlock", name)}
         </label>
         {result && !result.ok && !errors && (
           <p role="alert" className="text-sm text-red-400">
-            {result.error}
+            {msg(result.error)}
           </p>
         )}
         <div className="flex justify-end gap-2 pt-2">
@@ -296,14 +302,16 @@ export function ReportDialog({
             onClick={onClose}
             className="rounded-md px-4 py-2 text-sm text-muted hover:text-ink"
           >
-            Annuler
+            {t("messages.safety.cancel")}
           </button>
           <button
             type="submit"
             disabled={fetcher.state !== "idle"}
             className="rounded-md bg-red-500 px-4 py-2 text-sm font-medium text-white hover:bg-red-400 disabled:opacity-60"
           >
-            {fetcher.state !== "idle" ? "Envoi…" : "Envoyer le signalement"}
+            {fetcher.state !== "idle"
+              ? t("messages.safety.sending")
+              : t("messages.safety.send")}
           </button>
         </div>
       </fetcher.Form>

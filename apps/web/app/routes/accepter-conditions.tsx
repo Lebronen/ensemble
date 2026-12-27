@@ -1,12 +1,13 @@
 import { MINIMUM_AGE, TERMS_VERSION } from "@app/shared";
 import { data, Form, Link, redirect, useSearchParams } from "react-router";
 import { Alert, AuthShell, Checkbox, SubmitButton } from "~/components/form";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { assertSameOrigin, safeRedirect } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/accepter-conditions";
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Conditions d'utilisation" },
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: metaI18n(matches).t("auth.terms.metaTitle") },
 ];
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -19,20 +20,14 @@ export async function action({ request }: Route.ActionArgs) {
   const { supabase, headers } = await requireUser(request);
   const formData = await request.formData();
   if (formData.get("adult") !== "on" || formData.get("acceptTerms") !== "on") {
-    return data(
-      { error: "Cochez les deux cases pour continuer à utiliser le site." },
-      { status: 400, headers },
-    );
+    return data({ error: "auth.terms.mustCheck" }, { status: 400, headers });
   }
   const { error } = await supabase.rpc("accept_terms", {
     p_version: TERMS_VERSION,
   });
   if (error) {
     console.error("Acceptation des conditions impossible :", error.message);
-    return data(
-      { error: "L'enregistrement a échoué. Réessayez." },
-      { status: 500, headers },
-    );
+    return data({ error: "auth.terms.failed" }, { status: 500, headers });
   }
   return redirect(safeRedirect(formData.get("redirectTo")), { headers });
 }
@@ -40,15 +35,17 @@ export async function action({ request }: Route.ActionArgs) {
 /** Affichée aux comptes qui n'ont pas encore accepté la version actuelle des conditions. */
 export default function AcceptTerms({ actionData }: Route.ComponentProps) {
   const [searchParams] = useSearchParams();
+  const { t, rich } = useI18n();
   return (
-    <AuthShell title="Nos conditions ont évolué">
+    <AuthShell title={t("auth.terms.title")}>
       <p className="text-muted">
-        Pour continuer, merci de confirmer votre âge et d'accepter les
-        conditions d'utilisation. Vous pouvez aussi{" "}
-        <Link to="/supprimer-mon-compte" className="text-accent underline">
-          supprimer votre compte
-        </Link>
-        .
+        {rich("auth.terms.intro", {
+          delete: (c) => (
+            <Link to="/supprimer-mon-compte" className="text-accent underline">
+              {c}
+            </Link>
+          ),
+        })}
       </p>
       {actionData?.error && (
         <div className="mt-6">
@@ -61,28 +58,37 @@ export default function AcceptTerms({ actionData }: Route.ComponentProps) {
           name="redirectTo"
           value={searchParams.get("redirectTo") ?? "/"}
         />
-        <Checkbox name="adult">J'ai {MINIMUM_AGE} ans ou plus.</Checkbox>
-        <Checkbox name="acceptTerms">
-          J'accepte les{" "}
-          <Link
-            to="/conditions"
-            target="_blank"
-            className="text-accent underline"
-          >
-            conditions d'utilisation
-          </Link>{" "}
-          et j'ai lu la{" "}
-          <Link
-            to="/confidentialite"
-            target="_blank"
-            className="text-accent underline"
-          >
-            politique de confidentialité
-          </Link>
-          .
+        <Checkbox name="adult">
+          {t("auth.terms.adult", { age: MINIMUM_AGE })}
         </Checkbox>
-        <SubmitButton pendingLabel="Enregistrement…">Continuer</SubmitButton>
+        <Checkbox name="acceptTerms">
+          <TermsLinks />
+        </Checkbox>
+        <SubmitButton pendingLabel={t("auth.saving")}>
+          {t("auth.terms.continue")}
+        </SubmitButton>
       </Form>
     </AuthShell>
   );
+}
+
+/** « J'accepte les conditions d'utilisation et j'ai lu la politique de confidentialité. » */
+export function TermsLinks() {
+  const { rich } = useI18n();
+  return rich("auth.terms.accept", {
+    terms: (c) => (
+      <Link to="/conditions" target="_blank" className="text-accent underline">
+        {c}
+      </Link>
+    ),
+    privacy: (c) => (
+      <Link
+        to="/confidentialite"
+        target="_blank"
+        className="text-accent underline"
+      >
+        {c}
+      </Link>
+    ),
+  });
 }

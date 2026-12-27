@@ -24,10 +24,11 @@ export type AdFeedRow = {
   photo_id: string | null;
 };
 
+/** Clé du libellé de l'état d'une réponse (traduit avec `t`). */
 export const RESPONSE_STATUS_LABELS = {
-  pending: "Réponse envoyée",
-  accepted: "Réponse acceptée",
-  declined: "Réponse déclinée",
+  pending: "ads.response.pending",
+  accepted: "ads.response.accepted",
+  declined: "ads.response.declined",
 } as const;
 
 /** Forme commune des annonces affichées dans les listes. */

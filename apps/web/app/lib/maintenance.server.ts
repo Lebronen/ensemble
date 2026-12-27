@@ -1,6 +1,7 @@
 import { deleteAccountFiles } from "./account-files.server";
 import { adminClient } from "./admin.server";
-import { sendEmail, simpleEmail, siteUrl } from "./mail.server";
+import { i18nFor } from "./i18n.server";
+import { localesOf, sendEmail, simpleEmail, siteUrl } from "./mail.server";
 
 /**
  * Tâches de conservation des données promises par la politique de confidentialité :
@@ -47,22 +48,30 @@ export async function runMaintenance(
     );
     if (warnError) throw warnError;
     const warned: string[] = [];
-    for (const account of (toWarn ?? []) as Array<{
+    const accounts = (toWarn ?? []) as Array<{
       id: string;
       email: string;
       first_name: string;
-    }>) {
+    }>;
+    const locales = await localesOf(
+      admin,
+      accounts.map((a) => a.id),
+    );
+    for (const account of accounts) {
+      const locale = locales.get(account.id);
+      const { t } = i18nFor(locale ?? "fr");
       try {
         await sendEmail(
           simpleEmail({
             to: account.email,
             firstName: account.first_name,
-            subject: "Votre compte Ensemble sera bientôt supprimé",
-            paragraphs: [
-              "Vous ne vous êtes pas connecté à Ensemble depuis près de deux ans. Comme le prévoit notre politique de confidentialité, votre compte et toutes ses données seront supprimés dans un mois.",
-              "Pour garder votre compte, il vous suffit de vous connecter d'ici là. Si vous ne souhaitez plus l'utiliser, vous n'avez rien à faire.",
-            ],
-            action: { label: "Me connecter", url: `${siteUrl()}/connexion` },
+            locale,
+            subject: t("emails.inactive.subject"),
+            paragraphs: [t("emails.inactive.p1"), t("emails.inactive.p2")],
+            action: {
+              label: t("emails.inactive.cta"),
+              url: `${siteUrl()}/connexion`,
+            },
           }),
         );
         warned.push(account.id);

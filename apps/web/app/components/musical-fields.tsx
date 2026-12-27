@@ -9,6 +9,7 @@ import {
 } from "@app/shared";
 import { useId, useState } from "react";
 import { ChipGroup, FieldErrors } from "~/components/form";
+import { type OptionList, useI18n } from "~/lib/i18n";
 
 export type MusicalValues = {
   genres?: string[];
@@ -33,6 +34,7 @@ export function InstrumentsField({
   errors: Errors;
 }) {
   const id = useId();
+  const { t, label: optionLabel } = useI18n();
   const [selected, setSelected] = useState<string[]>(instruments);
   const toggle = (instrument: string, checked: boolean) =>
     setSelected((current) =>
@@ -50,10 +52,10 @@ export function InstrumentsField({
   return (
     <fieldset aria-describedby={allErrors.length ? `${id}-errors` : undefined}>
       <legend className="mb-1 text-sm font-medium">
-        Vos instruments et votre niveau
+        {t("profile.musical.instrumentsLegend")}
       </legend>
       <p className="mb-2 text-sm text-muted">
-        Choisissez vos instruments, puis votre niveau sur chacun.
+        {t("profile.musical.instrumentsHint")}
       </p>
       <div className="flex flex-wrap gap-2">
         {INSTRUMENTS.map((option) => (
@@ -67,7 +69,7 @@ export function InstrumentsField({
               className="peer sr-only"
             />
             <span className="inline-block rounded-full border border-line px-3 py-1 text-sm text-muted transition peer-checked:border-accent peer-checked:bg-accent/15 peer-checked:text-ink peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
-              {option.label}
+              {optionLabel("instrument", option.id)}
             </span>
           </label>
         ))}
@@ -76,8 +78,7 @@ export function InstrumentsField({
       {selected.length > 0 && (
         <ul className="mt-4 space-y-3">
           {selected.map((instrument) => {
-            const label =
-              INSTRUMENTS.find((i) => i.id === instrument)?.label ?? instrument;
+            const label = optionLabel("instrument", instrument);
             return (
               <li
                 key={instrument}
@@ -104,7 +105,7 @@ export function InstrumentsField({
                         className="peer sr-only"
                       />
                       <span className="inline-block rounded-md border border-line px-2.5 py-1 text-xs text-muted transition peer-checked:border-accent peer-checked:bg-accent/15 peer-checked:text-ink peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
-                        {level.label}
+                        {optionLabel("level", level.id)}
                       </span>
                     </label>
                   ))}
@@ -119,6 +120,13 @@ export function InstrumentsField({
   );
 }
 
+/** Liste partagée avec ses libellés dans la langue de la personne (pour ChipGroup). */
+export function useOptions() {
+  const { label } = useI18n();
+  return (list: OptionList, options: ReadonlyArray<{ id: string }>) =>
+    options.map((o) => ({ id: o.id, label: label(list, o.id) }));
+}
+
 /** Champs du profil musical, communs à l'inscription et à « Mon profil ». */
 export function MusicalFields({
   values,
@@ -127,34 +135,36 @@ export function MusicalFields({
   values: MusicalValues;
   errors: Errors;
 }) {
+  const { t } = useI18n();
+  const options = useOptions();
   return (
     <>
       <ChipGroup
-        legend="Vos styles"
+        legend={t("profile.musical.genres")}
         name="genres"
-        options={GENRES}
+        options={options("genre", GENRES)}
         defaultValue={values.genres}
         errors={errors.genres}
-        hint="8 maximum."
+        hint={t("profile.musical.genresHint")}
       />
       <ChipGroup
-        legend="Vos objectifs"
+        legend={t("profile.musical.goals")}
         name="goals"
-        options={GOALS}
+        options={options("goal", GOALS)}
         defaultValue={values.goals}
         errors={errors.goals}
       />
       <ChipGroup
-        legend="Vous jouez"
+        legend={t("profile.musical.repertoire")}
         name="repertoire"
-        options={REPERTOIRE}
+        options={options("repertoire", REPERTOIRE)}
         defaultValue={values.repertoire}
         errors={errors.repertoire}
       />
       <ChipGroup
-        legend="Vos disponibilités"
+        legend={t("profile.musical.availability")}
         name="availability"
-        options={AVAILABILITY}
+        options={options("availability", AVAILABILITY)}
         defaultValue={values.availability}
         errors={errors.availability}
       />

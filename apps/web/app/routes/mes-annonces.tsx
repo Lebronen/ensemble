@@ -1,4 +1,3 @@
-import { adCategory } from "@app/shared";
 import { ArrowLeft, Plus } from "lucide-react";
 import { data, Link } from "react-router";
 import {
@@ -9,7 +8,7 @@ import {
   Section,
 } from "~/components/page";
 import { RESPONSE_STATUS_LABELS } from "~/lib/ads";
-import { shortDate } from "~/lib/dates";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/mes-annonces";
 
@@ -30,7 +29,9 @@ type ResponseRow = {
   decided_at: string | null;
 };
 
-export const meta: Route.MetaFunction = () => [{ title: "Mes annonces" }];
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: metaI18n(matches).t("ads.mine.ads") },
+];
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { supabase, user, headers } = await requireUser(request);
@@ -126,14 +127,14 @@ export async function loader({ request }: Route.LoaderArgs) {
         id: a.id,
         title: a.title,
         band: a.band?.name ?? null,
-        category: adCategory(a.category).label,
+        category: a.category,
         createdAt: a.created_at,
         state:
           a.status === "closed"
-            ? "Fermée"
+            ? ("closed" as const)
             : new Date(a.expires_at).getTime() <= now
-              ? "Expirée"
-              : "En ligne",
+              ? ("expired" as const)
+              : ("online" as const),
         ...(counts.get(a.id) ?? { total: 0, pending: 0, fresh: 0 }),
       })),
       responses,
@@ -144,29 +145,28 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function MyAds({ loaderData }: Route.ComponentProps) {
   const { ads, responses } = loaderData;
+  const { t, label, fmt } = useI18n();
   return (
     <div className="mx-auto max-w-3xl">
       <Link
         to="/annonces"
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"
       >
-        <ArrowLeft size={14} /> Annonces
+        <ArrowLeft size={14} className="rtl:rotate-180" />{" "}
+        {t("ads.detail.back")}
       </Link>
       <PageHeader
-        title="Mes annonces et réponses"
+        title={t("ads.mine.title")}
         actions={
           <Link to="/annonces/nouvelle" className={buttonClass.primary}>
-            <Plus size={16} /> Publier une annonce
+            <Plus size={16} /> {t("ads.mine.publish")}
           </Link>
         }
       />
 
-      <Section
-        title="Mes annonces"
-        description="Y compris celles des groupes que vous administrez."
-      >
+      <Section title={t("ads.mine.ads")} description={t("ads.mine.adsDesc")}>
         {ads.length === 0 ? (
-          <EmptyState>Vous n'avez publié aucune annonce.</EmptyState>
+          <EmptyState>{t("ads.mine.noAds")}</EmptyState>
         ) : (
           <ul className="divide-y divide-line rounded-xl border border-line bg-panel">
             {ads.map((a) => (
@@ -178,22 +178,23 @@ export default function MyAds({ loaderData }: Route.ComponentProps) {
                   <div>
                     <p className="font-medium">{a.title}</p>
                     <p className="text-sm text-muted">
-                      {a.category} · {a.band ? `${a.band} · ` : ""}
-                      {shortDate(a.createdAt)} · {a.state}
+                      {label("category", a.category)} ·{" "}
+                      {a.band ? `${a.band} · ` : ""}
+                      {fmt.shortDate(a.createdAt)} · {t(`ads.mine.${a.state}`)}
                     </p>
                   </div>
                   <div className="flex gap-1.5">
                     {a.fresh > 0 && (
                       <Pill tone="new">
-                        {a.fresh} nouvelle{a.fresh > 1 ? "s" : ""}
+                        {t("ads.mine.fresh", { count: a.fresh })}
                       </Pill>
                     )}
                     {a.pending > 0 && (
-                      <Pill tone="accent">{a.pending} à traiter</Pill>
+                      <Pill tone="accent">
+                        {t("ads.mine.pending", { count: a.pending })}
+                      </Pill>
                     )}
-                    <Pill>
-                      {a.total} réponse{a.total > 1 ? "s" : ""}
-                    </Pill>
+                    <Pill>{t("ads.mine.total", { count: a.total })}</Pill>
                   </div>
                 </Link>
               </li>
@@ -202,9 +203,9 @@ export default function MyAds({ loaderData }: Route.ComponentProps) {
         )}
       </Section>
 
-      <Section title="Mes réponses">
+      <Section title={t("ads.mine.responses")}>
         {responses.length === 0 ? (
-          <EmptyState>Vous n'avez répondu à aucune annonce.</EmptyState>
+          <EmptyState>{t("ads.mine.noResponses")}</EmptyState>
         ) : (
           <ul className="divide-y divide-line rounded-xl border border-line bg-panel">
             {responses.map((r) => (
@@ -220,15 +221,15 @@ export default function MyAds({ loaderData }: Route.ComponentProps) {
                     {r.title}
                   </Link>
                 ) : (
-                  <span className="text-muted">Annonce supprimée</span>
+                  <span className="text-muted">{t("ads.mine.deleted")}</span>
                 )}
                 <div className="flex items-center gap-2">
-                  {r.fresh && <Pill tone="new">Nouveau</Pill>}
+                  {r.fresh && <Pill tone="new">{t("ads.mine.new")}</Pill>}
                   <span className="text-xs text-muted">
-                    {shortDate(r.created_at)}
+                    {fmt.shortDate(r.created_at)}
                   </span>
                   <Pill tone={r.status === "accepted" ? "accent" : "neutral"}>
-                    {RESPONSE_STATUS_LABELS[r.status]}
+                    {t(RESPONSE_STATUS_LABELS[r.status])}
                   </Pill>
                 </div>
               </li>

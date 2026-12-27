@@ -1,4 +1,9 @@
 import { z } from "zod";
+import { messageKey } from "./i18n";
+
+/** Les messages d'erreur des schémas sont des clés de traduction (catalogue « errors » du site). */
+const E = (key: string, params?: Record<string, string | number>) =>
+  messageKey(`errors.${key}`, params);
 
 /** Instruments proposés. Garder synchronisé avec la contrainte `profiles_instruments_valid` en base. */
 export const INSTRUMENTS = [
@@ -184,89 +189,87 @@ export const PASSWORD_RULES = [
 const utf8Length = (value: string) => new TextEncoder().encode(value).length;
 
 export const passwordSchema = z.string().superRefine((p, ctx) => {
-  const missing = PASSWORD_RULES.filter((rule) => !rule.test(p)).map((rule) =>
-    rule.label.toLowerCase(),
+  const missing = PASSWORD_RULES.filter((rule) => !rule.test(p)).map(
+    (rule) => rule.id,
   );
   if (missing.length > 0) {
     ctx.addIssue({
       code: "custom",
-      message: `Il manque : ${missing.join(", ")}.`,
+      message: E("passwordMissing", { rules: missing.join(",") }),
     });
   }
   if (utf8Length(p) > PASSWORD_MAX_BYTES) {
     ctx.addIssue({
       code: "custom",
-      message: "Mot de passe trop long (72 octets maximum).",
+      message: E("passwordTooLong"),
     });
   }
 });
 
-const PASSWORD_MISMATCH = "Les deux mots de passe ne correspondent pas.";
+const PASSWORD_MISMATCH = E("passwordMismatch");
 
 export const emailSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .max(254, "Adresse e-mail trop longue.")
-  .pipe(z.email("Adresse e-mail invalide."));
+  .max(254, E("emailTooLong"))
+  .pipe(z.email(E("emailInvalid")));
 
 const NAME_PATTERN = /^[\p{L}\p{M}]+(?:[ '’-][\p{L}\p{M}]+)*$/u;
 
-function nameSchema(field: string) {
+function nameSchema(field: "firstName" | "lastName") {
   return z
     .string()
     .trim()
-    .min(1, `${field} est obligatoire.`)
-    .max(50, `${field} est trop long (50 caractères maximum).`)
-    .regex(
-      NAME_PATTERN,
-      `${field} ne peut contenir que des lettres, des espaces, des apostrophes et des tirets.`,
-    );
+    .min(1, E(`${field}Required`))
+    .max(50, E(`${field}TooLong`))
+    .regex(NAME_PATTERN, E(`${field}Invalid`));
 }
 
-/** Code INSEE d'une commune (2A/2B pour la Corse). */
+/**
+ * Code d'une ville : code INSEE pour une commune française (2A/2B pour la Corse), « gn:<id> »
+ * (identifiant GeoNames) ailleurs dans le monde. Même format que la contrainte en base.
+ */
+export const CITY_CODE_PATTERN = /^([0-9][0-9AB][0-9]{3}|gn:[1-9][0-9]{0,9})$/;
 export const cityCodeSchema = z
-  .string("Choisissez votre commune dans la liste.")
-  .regex(/^[0-9][0-9AB][0-9]{3}$/, "Choisissez votre commune dans la liste.");
+  .string(E("cityRequired"))
+  .regex(CITY_CODE_PATTERN, E("cityRequired"));
 
 /** Champs du profil communs à l'inscription et à la page « Mon profil ». */
 const profileFields = {
-  firstName: nameSchema("Le prénom"),
-  lastName: nameSchema("Le nom"),
+  firstName: nameSchema("firstName"),
+  lastName: nameSchema("lastName"),
   instruments: z
-    .array(z.enum(instrumentIds, "Instrument inconnu."))
-    .min(1, "Choisissez au moins un instrument.")
-    .max(10, "10 instruments maximum."),
+    .array(z.enum(instrumentIds, E("unknownChoice")))
+    .min(1, E("instrumentsRequired"))
+    .max(10, E("maxItems", { max: 10 })),
   lookingFor: z
-    .array(z.enum(lookingForIds, "Choix inconnu."))
-    .min(1, "Indiquez ce que vous recherchez.")
-    .max(10, "10 choix maximum."),
-  inBand: z.boolean("Indiquez si vous faites déjà partie d'un groupe."),
+    .array(z.enum(lookingForIds, E("unknownChoice")))
+    .min(1, E("seekingRequired"))
+    .max(10, E("maxItems", { max: 10 })),
+  inBand: z.boolean(E("inBandRequired")),
   bio: z
     .string()
     .trim()
-    .max(BIO_MAX_LENGTH, `${BIO_MAX_LENGTH} caractères maximum.`),
+    .max(BIO_MAX_LENGTH, E("maxChars", { max: BIO_MAX_LENGTH })),
   cityCode: cityCodeSchema,
   genres: z
-    .array(z.enum(ids(GENRES), "Style inconnu."))
-    .min(1, "Choisissez au moins un style.")
-    .max(8, "8 styles maximum."),
+    .array(z.enum(ids(GENRES), E("unknownChoice")))
+    .min(1, E("genresRequired"))
+    .max(8, E("maxItems", { max: 8 })),
   instrumentLevels: z.partialRecord(
-    z.enum(instrumentIds, "Instrument inconnu."),
-    z.enum(ids(LEVELS), "Niveau inconnu."),
+    z.enum(instrumentIds, E("unknownChoice")),
+    z.enum(ids(LEVELS), E("unknownChoice")),
   ),
   goals: z
-    .array(z.enum(ids(GOALS), "Objectif inconnu."))
-    .min(1, "Choisissez au moins un objectif."),
+    .array(z.enum(ids(GOALS), E("unknownChoice")))
+    .min(1, E("goalsRequired")),
   repertoire: z
-    .array(z.enum(ids(REPERTOIRE), "Choix inconnu."))
-    .min(
-      1,
-      "Indiquez si vous jouez des reprises, des compositions ou les deux.",
-    ),
+    .array(z.enum(ids(REPERTOIRE), E("unknownChoice")))
+    .min(1, E("repertoireRequired")),
   availability: z
-    .array(z.enum(ids(AVAILABILITY), "Choix inconnu."))
-    .min(1, "Indiquez quand vous êtes disponible."),
+    .array(z.enum(ids(AVAILABILITY), E("unknownChoice")))
+    .min(1, E("availabilityRequired")),
 };
 
 /** Chaque instrument joué doit avoir un niveau, et seulement eux. */
@@ -282,7 +285,7 @@ function checkInstrumentLevels(
       ctx.addIssue({
         code: "custom",
         path: ["instrumentLevels"],
-        message: "Indiquez votre niveau pour chaque instrument.",
+        message: E("levelRequired"),
       });
       return;
     }
@@ -292,7 +295,7 @@ function checkInstrumentLevels(
       ctx.addIssue({
         code: "custom",
         path: ["instrumentLevels"],
-        message: "Niveau donné pour un instrument non choisi.",
+        message: E("levelWithoutInstrument"),
       });
       return;
     }
@@ -300,7 +303,7 @@ function checkInstrumentLevels(
 }
 
 /** Version des CGU et de la politique de confidentialité. À changer à chaque modification des textes. */
-export const TERMS_VERSION = "2026-12-27";
+export const TERMS_VERSION = "2026-12-27.2";
 export const MINIMUM_AGE = 18;
 
 export const signUpSchema = z
@@ -309,14 +312,8 @@ export const signUpSchema = z
     email: emailSchema,
     password: passwordSchema,
     passwordConfirm: z.string(),
-    adult: z.literal(
-      true,
-      `L'inscription est réservée aux personnes de ${MINIMUM_AGE} ans et plus.`,
-    ),
-    acceptTerms: z.literal(
-      true,
-      "Vous devez accepter les conditions d'utilisation pour créer un compte.",
-    ),
+    adult: z.literal(true, E("adultRequired", { age: MINIMUM_AGE })),
+    acceptTerms: z.literal(true, E("termsRequired")),
   })
   .superRefine((value, ctx) => {
     checkInstrumentLevels(value, ctx);
@@ -336,7 +333,7 @@ export const signUpSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["password"],
-        message: "Le mot de passe ne doit pas reprendre votre adresse e-mail.",
+        message: E("passwordContainsEmail"),
       });
     }
   });
@@ -347,8 +344,8 @@ export const signInSchema = z.object({
   email: emailSchema,
   password: z
     .string()
-    .min(1, "Saisissez votre mot de passe.")
-    .max(1024, "Mot de passe trop long."),
+    .min(1, E("passwordRequired"))
+    .max(1024, E("passwordTooLong")),
 });
 
 export const forgotPasswordSchema = z.object({ email: emailSchema });
@@ -372,9 +369,9 @@ export const LIKE_MESSAGE_MAX_LENGTH = 200;
 /** Longueur maximale d'un message de la messagerie (même limite qu'en base). */
 export const MESSAGE_MAX_LENGTH = 2000;
 
-/** Valeur du rayon dans les formulaires : un nombre de km, ou « tout » pour toute la France. */
+/** Valeur du rayon dans les formulaires : un nombre de km, ou « tout » pour ne pas limiter la distance. */
 export const radiusFieldSchema = z
-  .enum(["10", "25", "50", "100", "tout"], "Choisissez un rayon dans la liste.")
+  .enum(["10", "25", "50", "100", "tout"], E("unknownChoice"))
   .transform((v) => (v === "tout" ? null : Number(v)));
 
 export const profileUpdateSchema = z
@@ -399,14 +396,14 @@ export const REPORT_DETAILS_MAX_LENGTH = 1000;
 export const reportSchema = z.object({
   reason: z.enum(
     REPORT_REASONS.map((r) => r.id) as [ReportReason, ...ReportReason[]],
-    "Choisissez un motif.",
+    E("reasonRequired"),
   ),
   details: z
     .string()
     .trim()
     .max(
       REPORT_DETAILS_MAX_LENGTH,
-      `${REPORT_DETAILS_MAX_LENGTH} caractères maximum.`,
+      E("maxChars", { max: REPORT_DETAILS_MAX_LENGTH }),
     ),
   messageId: z.coerce.number().int().positive().nullable(),
   alsoBlock: z.boolean(),
@@ -425,33 +422,30 @@ export const AD_RESPONSE_MAX_LENGTH = 500;
 export const AD_LIFETIME_DAYS = 60;
 
 const genresField = z
-  .array(z.enum(ids(GENRES), "Style inconnu."))
-  .max(8, "8 styles maximum.");
+  .array(z.enum(ids(GENRES), E("unknownChoice")))
+  .max(8, E("maxItems", { max: 8 }));
 const instrumentsField = z
-  .array(z.enum(instrumentIds, "Instrument inconnu."))
-  .max(10, "10 instruments maximum.");
+  .array(z.enum(instrumentIds, E("unknownChoice")))
+  .max(10, E("maxItems", { max: 10 }));
 
 /** Informations d'un groupe, à la création comme à la modification. */
 export const bandSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, "Donnez un nom au groupe.")
-    .max(BAND_NAME_MAX_LENGTH, `${BAND_NAME_MAX_LENGTH} caractères maximum.`),
+    .min(1, E("bandNameRequired"))
+    .max(BAND_NAME_MAX_LENGTH, E("maxChars", { max: BAND_NAME_MAX_LENGTH })),
   bio: z
     .string()
     .trim()
-    .max(BAND_BIO_MAX_LENGTH, `${BAND_BIO_MAX_LENGTH} caractères maximum.`),
-  genres: genresField.min(1, "Choisissez au moins un style."),
+    .max(BAND_BIO_MAX_LENGTH, E("maxChars", { max: BAND_BIO_MAX_LENGTH })),
+  genres: genresField.min(1, E("genresRequired")),
   seeking: instrumentsField,
   cityCode: cityCodeSchema,
 });
 
 export const createBandSchema = bandSchema.extend({
-  myInstruments: instrumentsField.min(
-    1,
-    "Indiquez ce que vous jouez dans le groupe.",
-  ),
+  myInstruments: instrumentsField.min(1, E("myInstrumentsRequired")),
 });
 
 /** Membre sans compte : un nom et ses instruments. */
@@ -459,13 +453,13 @@ export const namedMemberSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, "Indiquez son nom.")
-    .max(50, "50 caractères maximum."),
+    .min(1, E("memberNameRequired"))
+    .max(50, E("maxChars", { max: 50 })),
   instruments: instrumentsField,
 });
 
 export const inviteMemberSchema = z.object({
-  profileId: z.uuid("Choisissez une personne."),
+  profileId: z.uuid(E("personRequired")),
   instruments: instrumentsField,
 });
 
@@ -579,26 +573,23 @@ export const adSchema = z
   .object({
     /** Vide : annonce personnelle ; sinon, identifiant du groupe au nom duquel on publie. */
     bandId: z
-      .union([z.literal(""), z.uuid("Groupe inconnu.")])
+      .union([z.literal(""), z.uuid(E("unknownChoice"))])
       .transform((v) => (v === "" ? null : v)),
-    category: z.enum(ids(AD_CATEGORIES), "Choisissez une catégorie."),
-    direction: z.enum(
-      ["offer", "request"],
-      "Indiquez si vous proposez ou recherchez.",
-    ),
+    category: z.enum(ids(AD_CATEGORIES), E("categoryRequired")),
+    direction: z.enum(["offer", "request"], E("directionRequired")),
     title: z
       .string()
       .trim()
-      .min(5, "Le titre doit faire au moins 5 caractères.")
-      .max(AD_TITLE_MAX_LENGTH, `${AD_TITLE_MAX_LENGTH} caractères maximum.`),
+      .min(5, E("titleTooShort", { min: 5 }))
+      .max(AD_TITLE_MAX_LENGTH, E("maxChars", { max: AD_TITLE_MAX_LENGTH })),
     body: z
       .string()
       .trim()
-      .min(1, "Décrivez votre annonce.")
-      .max(AD_BODY_MAX_LENGTH, `${AD_BODY_MAX_LENGTH} caractères maximum.`),
+      .min(1, E("adBodyRequired"))
+      .max(AD_BODY_MAX_LENGTH, E("maxChars", { max: AD_BODY_MAX_LENGTH })),
     seeking: z
-      .array(z.enum(lookingForIds, "Choix inconnu."))
-      .max(10, "10 choix maximum."),
+      .array(z.enum(lookingForIds, E("unknownChoice")))
+      .max(10, E("maxItems", { max: 10 })),
     instruments: instrumentsField,
     genres: genresField,
     price: z.string().transform((v, ctx) => {
@@ -609,7 +600,7 @@ export const adSchema = z
       ) {
         ctx.addIssue({
           code: "custom",
-          message: "Indiquez un prix en euros, par exemple 120 ou 12,50.",
+          message: E("priceInvalid"),
         });
         return z.NEVER;
       }
@@ -628,14 +619,14 @@ export const adSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["seeking"],
-        message: "Indiquez ce que vous recherchez.",
+        message: E("seekingRequired"),
       });
     }
     if (priceRequired(ad.category, ad.direction) && ad.price === null) {
       ctx.addIssue({
         code: "custom",
         path: ["price"],
-        message: "Indiquez le prix de vente.",
+        message: E("priceRequired"),
       });
     }
   })
@@ -665,10 +656,10 @@ export const adResponseSchema = z.object({
   message: z
     .string()
     .trim()
-    .min(1, "Écrivez quelques mots pour vous présenter.")
+    .min(1, E("responseRequired"))
     .max(
       AD_RESPONSE_MAX_LENGTH,
-      `${AD_RESPONSE_MAX_LENGTH} caractères maximum.`,
+      E("maxChars", { max: AD_RESPONSE_MAX_LENGTH }),
     ),
 });
 
@@ -679,14 +670,14 @@ export const adResponseSchema = z.object({
 export const adReportSchema = z.object({
   reason: z.enum(
     REPORT_REASONS.map((r) => r.id) as [ReportReason, ...ReportReason[]],
-    "Choisissez un motif.",
+    E("reasonRequired"),
   ),
   details: z
     .string()
     .trim()
     .max(
       REPORT_DETAILS_MAX_LENGTH,
-      `${REPORT_DETAILS_MAX_LENGTH} caractères maximum.`,
+      E("maxChars", { max: REPORT_DETAILS_MAX_LENGTH }),
     ),
 });
 
@@ -694,13 +685,13 @@ export const MODERATION_NOTE_MAX_LENGTH = 2000;
 
 /** Classement d'un signalement par un modérateur. */
 export const reportDecisionSchema = z.object({
-  status: z.enum(["traite", "rejete"], "Choisissez une décision."),
+  status: z.enum(["traite", "rejete"], E("decisionRequired")),
   note: z
     .string()
     .trim()
     .max(
       MODERATION_NOTE_MAX_LENGTH,
-      `${MODERATION_NOTE_MAX_LENGTH} caractères maximum.`,
+      E("maxChars", { max: MODERATION_NOTE_MAX_LENGTH }),
     ),
 });
 
@@ -709,22 +700,19 @@ export const moderationWarningSchema = z.object({
   message: z
     .string()
     .trim()
-    .min(10, "Rédigez l'avertissement (10 caractères au moins).")
+    .min(10, E("warningTooShort", { min: 10 }))
     .max(
       MODERATION_NOTE_MAX_LENGTH,
-      `${MODERATION_NOTE_MAX_LENGTH} caractères maximum.`,
+      E("maxChars", { max: MODERATION_NOTE_MAX_LENGTH }),
     ),
 });
 
 /** Suspension d'un compte : durée en jours, ou définitive. */
 export const suspensionSchema = z.object({
-  duration: z.enum(["1", "7", "30", "definitive"], "Choisissez une durée."),
+  duration: z.enum(["1", "7", "30", "definitive"], E("durationRequired")),
   reason: z
     .string()
     .trim()
-    .min(
-      10,
-      "Indiquez le motif (10 caractères au moins), il sera envoyé à la personne.",
-    )
-    .max(1000, "1000 caractères maximum."),
+    .min(10, E("suspensionReasonTooShort", { min: 10 }))
+    .max(1000, E("maxChars", { max: 1000 })),
 });

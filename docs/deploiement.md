@@ -60,8 +60,9 @@ Ces réglages sont dans `supabase/config.toml` pour la base locale ; en ligne, o
 - Username : votre adresse Gmail ; Password : le mot de passe d'application Gmail (le même qu'en local)
 
 **Authentication > Emails > Templates**
-- « Confirm signup » : sujet `Confirmez votre adresse e-mail`, et collez le contenu de `supabase/templates/confirmation.html`.
-- « Reset password » : sujet `Réinitialisation de votre mot de passe`, et collez le contenu de `supabase/templates/recovery.html`.
+- « Confirm signup » : sujet `Ensemble : confirmez votre adresse · Confirm your email`, et collez le contenu de `supabase/templates/confirmation.html`.
+- « Reset password » : sujet `Ensemble : nouveau mot de passe · New password`, et collez le contenu de `supabase/templates/recovery.html`.
+- Ces modèles sont écrits dans les 10 langues du site et choisissent la bonne d'après le compte : recollez-les à chaque modification des fichiers.
 
 **Authentication > Rate Limits** : « Rate limit for sending emails » : `30` par heure.
 

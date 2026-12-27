@@ -52,9 +52,9 @@ admin_email = "env(SMTP_USER)"
 sender_name = "Ensemble"
 
 [auth.email.template.confirmation]
-subject = "Confirmez votre adresse e-mail"
+subject = "Ensemble : confirmez votre adresse · Confirm your email"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.recovery]
-subject = "Réinitialisation de votre mot de passe"
+subject = "Ensemble : nouveau mot de passe · New password"
 content_path = "./supabase/templates/recovery.html"

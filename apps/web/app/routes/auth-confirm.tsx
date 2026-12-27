@@ -1,6 +1,7 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { Form, redirect } from "react-router";
 import { AuthShell, SubmitButton } from "~/components/form";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { assertSameOrigin, safeRedirect } from "~/lib/security.server";
 import { createSupabase } from "~/lib/supabase.server";
 import type { Route } from "./+types/auth-confirm";
@@ -12,7 +13,9 @@ const ALLOWED_TYPES: EmailOtpType[] = [
   "email_change",
 ];
 
-export const meta: Route.MetaFunction = () => [{ title: "Confirmation" }];
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: metaI18n(matches).t("auth.confirm.metaTitle") },
+];
 
 /**
  * Le lien de l'e-mail affiche d'abord cette page, et la confirmation ne se fait qu'au clic.
@@ -53,10 +56,11 @@ export async function action({ request }: Route.ActionArgs) {
 
 export default function Confirm({ loaderData }: Route.ComponentProps) {
   const isRecovery = loaderData.type === "recovery";
+  const { t } = useI18n();
   return (
     <AuthShell
       title={
-        isRecovery ? "Réinitialiser le mot de passe" : "Confirmer votre adresse"
+        isRecovery ? t("auth.confirm.recoveryTitle") : t("auth.confirm.title")
       }
     >
       <Form method="post">
@@ -65,8 +69,8 @@ export default function Confirm({ loaderData }: Route.ComponentProps) {
         {loaderData.next && (
           <input type="hidden" name="next" value={loaderData.next} />
         )}
-        <SubmitButton pendingLabel="Vérification…">
-          {isRecovery ? "Continuer" : "Confirmer mon adresse"}
+        <SubmitButton pendingLabel={t("auth.confirm.pending")}>
+          {isRecovery ? t("auth.confirm.continue") : t("auth.confirm.submit")}
         </SubmitButton>
       </Form>
     </AuthShell>

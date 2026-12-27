@@ -16,9 +16,11 @@ import {
   TextAreaField,
   TextField,
 } from "~/components/form";
+import { useOptions } from "~/components/musical-fields";
 import { rpcError } from "~/lib/bands.server";
 import { type FormResult, list, text } from "~/lib/forms";
 import { getCommune, toPoint } from "~/lib/geo.server";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { HOUR, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
@@ -34,7 +36,9 @@ type Values = {
   cityCodeLabel: string;
 };
 
-export const meta: Route.MetaFunction = () => [{ title: "Créer un groupe" }];
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: metaI18n(matches).t("bands.create") },
+];
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { supabase, user, headers } = await requireUser(request);
@@ -69,7 +73,7 @@ export async function action({ request }: Route.ActionArgs) {
     return data<FormResult<Values>>(
       {
         errors: z.flattenError(parsed.error).fieldErrors,
-        formError: "Certains champs sont à corriger.",
+        formError: "bands.new.fixFields",
         values,
       },
       { status: 400, headers },
@@ -77,7 +81,7 @@ export async function action({ request }: Route.ActionArgs) {
   }
   if (!withinLimits([[`band-create:${user.id}`, 5, HOUR]])) {
     return data<FormResult<Values>>(
-      { formError: "Trop de groupes créés. Réessayez plus tard.", values },
+      { formError: "bands.new.tooMany", values },
       { status: 429, headers },
     );
   }
@@ -86,7 +90,7 @@ export async function action({ request }: Route.ActionArgs) {
     return data<FormResult<Values>>(
       {
         errors: {
-          cityCode: ["Commune introuvable. Réessayez dans un instant."],
+          cityCode: ["bands.new.cityNotFound"],
         },
         values,
       },
@@ -107,7 +111,7 @@ export async function action({ request }: Route.ActionArgs) {
   if (error || typeof id !== "string") {
     return data<FormResult<Values>>(
       {
-        formError: rpcError(error, "La création a échoué. Réessayez."),
+        formError: rpcError(error, "bands.new.failed"),
         values,
       },
       { status: 400, headers },
@@ -123,15 +127,14 @@ export default function NewBand({
   const { me } = loaderData;
   const values: Partial<Values> = actionData?.values ?? {};
   const errors = actionData?.errors ?? {};
+  const { t } = useI18n();
+  const options = useOptions();
   return (
-    <AuthShell
-      title="Créer un groupe"
-      subtitle="Vous en serez l'administrateur. Vous pourrez ensuite ajouter des photos, inviter les membres et publier des annonces."
-    >
+    <AuthShell title={t("bands.create")} subtitle={t("bands.new.subtitle")}>
       {actionData?.formError && <Alert>{actionData.formError}</Alert>}
       <Form method="post" className="space-y-6" noValidate>
         <TextField
-          label="Nom du groupe"
+          label={t("bands.field.name")}
           name="name"
           required
           maxLength={BAND_NAME_MAX_LENGTH}
@@ -140,43 +143,45 @@ export default function NewBand({
         />
         <CityField
           name="cityCode"
-          label="Ville où le groupe répète"
+          label={t("bands.field.city")}
           defaultCode={values.cityCode ?? me?.city_code ?? ""}
           defaultLabel={values.cityCodeLabel ?? me?.city ?? ""}
           errors={errors.cityCode}
         />
         <ChipGroup
-          legend="Ce que vous y jouez"
+          legend={t("bands.field.myInstruments")}
           name="myInstruments"
-          options={INSTRUMENTS}
+          options={options("instrument", INSTRUMENTS)}
           defaultValue={values.myInstruments ?? me?.instruments}
           errors={errors.myInstruments}
         />
         <ChipGroup
-          legend="Styles du groupe"
+          legend={t("bands.field.genres")}
           name="genres"
-          options={GENRES}
+          options={options("genre", GENRES)}
           defaultValue={values.genres ?? me?.genres}
           errors={errors.genres}
-          hint="8 maximum."
+          hint={t("bands.field.genresHint")}
         />
         <ChipGroup
-          legend="Postes à pourvoir"
+          legend={t("bands.field.seeking")}
           name="seeking"
-          options={INSTRUMENTS}
+          options={options("instrument", INSTRUMENTS)}
           defaultValue={values.seeking}
           errors={errors.seeking}
-          hint="Laissez vide si le groupe est complet."
+          hint={t("bands.field.seekingHint")}
         />
         <TextAreaField
-          label="Présentation"
+          label={t("bands.field.bio")}
           name="bio"
           maxLength={BAND_BIO_MAX_LENGTH}
           defaultValue={values.bio}
           errors={errors.bio}
-          placeholder="Votre musique, vos influences, vos projets…"
+          placeholder={t("bands.field.bioPlaceholder")}
         />
-        <SubmitButton pendingLabel="Création…">Créer le groupe</SubmitButton>
+        <SubmitButton pendingLabel={t("bands.new.pending")}>
+          {t("bands.new.submit")}
+        </SubmitButton>
       </Form>
     </AuthShell>
   );

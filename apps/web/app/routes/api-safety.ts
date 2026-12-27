@@ -24,7 +24,7 @@ export async function action({ request }: Route.ActionArgs) {
     status: number,
     errors?: Partial<Record<string, string[]>>,
   ) => data<SafetyResult>({ ok: false, error, errors }, { status, headers });
-  if (!user) return fail("Connectez-vous pour continuer.", 401);
+  if (!user) return fail("messages.safety.signIn", 401);
 
   const formData = await request.formData();
   const intent = text(formData, "intent") as SafetyIntent;
@@ -34,17 +34,14 @@ export async function action({ request }: Route.ActionArgs) {
     other === user.id ||
     !["end", "block", "unblock", "report"].includes(intent)
   ) {
-    return fail("Requête invalide.", 400);
+    return fail("messages.safety.invalid", 400);
   }
   if (!withinLimits([[`safety:${user.id}`, 60, HOUR]]))
-    return fail("Trop d'actions. Réessayez plus tard.", 429);
+    return fail("messages.safety.tooMany", 429);
 
   if (intent === "report") {
     if (!withinLimits([[`report:${user.id}`, 10, HOUR]]))
-      return fail(
-        "Vous avez envoyé beaucoup de signalements. Réessayez plus tard.",
-        429,
-      );
+      return fail("messages.safety.tooManyReports", 429);
     const parsed = reportSchema.safeParse({
       reason: text(formData, "reason"),
       details: text(formData, "details"),
@@ -53,7 +50,7 @@ export async function action({ request }: Route.ActionArgs) {
     });
     if (!parsed.success)
       return fail(
-        "Certains champs sont à corriger.",
+        "messages.safety.fixFields",
         400,
         z.flattenError(parsed.error).fieldErrors,
       );
@@ -67,7 +64,7 @@ export async function action({ request }: Route.ActionArgs) {
     });
     if (error) {
       console.error("Signalement impossible :", error.code, error.message);
-      return fail("Le signalement n'a pas pu être envoyé. Réessayez.", 500);
+      return fail("messages.safety.reportFailed", 500);
     }
     // L'équipe est prévenue sans faire attendre la personne qui signale.
     void alertModerators(
@@ -101,7 +98,7 @@ export async function action({ request }: Route.ActionArgs) {
   const { error } = await supabase.rpc(fn, { p_other: other });
   if (error) {
     console.error(`Action ${intent} impossible :`, error.code, error.message);
-    return fail("L'action n'a pas pu aboutir. Réessayez.", 500);
+    return fail("messages.safety.failed", 500);
   }
   return data<SafetyResult>(
     { ok: true, intent, blocked: intent === "block" },

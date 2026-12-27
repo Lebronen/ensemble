@@ -1,17 +1,11 @@
 import {
   AD_LIFETIME_DAYS,
   AD_RESPONSE_MAX_LENGTH,
-  adCategory,
-  adDirectionLabel,
   adReportSchema,
   adResponseSchema,
-  CONDITIONS,
-  formatPrice,
-  labelOf,
-  optionLabel,
   REPORT_REASONS,
 } from "@app/shared";
-import { formatDistance, rankResponders } from "@app/shared/matching";
+import { rankResponders } from "@app/shared/matching";
 import {
   ArrowLeft,
   Check,
@@ -28,6 +22,7 @@ import {
 } from "lucide-react";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { z } from "zod";
+import { AdKind } from "~/components/ad-feed-item";
 import { Alert, TextAreaField } from "~/components/form";
 import { MediaManager } from "~/components/media-manager";
 import {
@@ -40,8 +35,8 @@ import {
 import { ProfileMedia } from "~/components/profile-media";
 import { RESPONSE_STATUS_LABELS } from "~/lib/ads";
 import { rpcError, UUID } from "~/lib/bands.server";
-import { formatDay, shortDate } from "~/lib/dates";
 import { text } from "~/lib/forms";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { deleteAdFiles, mainPhotos, mediaByAd } from "~/lib/media.server";
 import { alertModerators } from "~/lib/moderation.server";
 import { HOUR, MINUTE, withinLimits } from "~/lib/rate-limit.server";
@@ -109,8 +104,8 @@ type Result = {
   errors?: Partial<Record<string, string[]>>;
 };
 
-export const meta: Route.MetaFunction = ({ data }) => [
-  { title: data ? data.ad.title : "Annonce" },
+export const meta: Route.MetaFunction = ({ data, matches }) => [
+  { title: data ? data.ad.title : metaI18n(matches).t("ads.detail.metaTitle") },
 ];
 
 export async function loader({ request, params }: Route.LoaderArgs) {
@@ -193,7 +188,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     return reply(
       {
         ok: false,
-        message: "Trop d'actions. Réessayez dans quelques minutes.",
+        message: "ads.detail.tooMany",
       },
       429,
     );
@@ -213,8 +208,7 @@ export async function action({ request, params }: Route.ActionArgs) {
         return reply(
           {
             ok: false,
-            message:
-              "Vous avez envoyé beaucoup de signalements. Réessayez plus tard.",
+            message: "ads.detail.tooManyReports",
           },
           429,
         );
@@ -229,8 +223,7 @@ export async function action({ request, params }: Route.ActionArgs) {
       );
       return reply({
         ok: true,
-        message:
-          "Merci, l'annonce est signalée à l'équipe de modération, qui va l'examiner.",
+        message: "ads.detail.reported",
       });
     }
     case "respond": {
@@ -246,8 +239,7 @@ export async function action({ request, params }: Route.ActionArgs) {
         return reply(
           {
             ok: false,
-            message:
-              "Vous avez envoyé beaucoup de réponses. Réessayez plus tard.",
+            message: "ads.detail.tooManyReplies",
           },
           429,
         );
@@ -263,7 +255,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     case "decline": {
       const response = text(formData, "response");
       if (!UUID.test(response))
-        return reply({ ok: false, message: "Requête invalide." }, 400);
+        return reply({ ok: false, message: "ads.detail.invalid" }, 400);
       const { error } = await supabase.rpc("decide_ad_response", {
         p_response: response,
         p_accept: intent === "accept",
@@ -273,8 +265,8 @@ export async function action({ request, params }: Route.ActionArgs) {
         ok: true,
         message:
           intent === "accept"
-            ? "Réponse acceptée : la conversation est ouverte dans vos messages."
-            : "Réponse déclinée.",
+            ? "ads.detail.acceptedMsg"
+            : "ads.detail.declinedMsg",
       });
     }
     case "close":
@@ -303,7 +295,7 @@ export async function action({ request, params }: Route.ActionArgs) {
         .eq("id", adId)
         .maybeSingle();
       if (!owned)
-        return reply({ ok: false, message: "Suppression impossible." }, 400);
+        return reply({ ok: false, message: "ads.detail.deleteFailed" }, 400);
       // Les photos ne sont pas supprimées en cascade par la base : on les efface d'abord.
       await deleteAdFiles(supabase, [adId]);
       const { error } = await supabase.from("ads").delete().eq("id", adId);
@@ -311,18 +303,19 @@ export async function action({ request, params }: Route.ActionArgs) {
       return redirect("/annonces/mes-annonces", { headers });
     }
     default:
-      return reply({ ok: false, message: "Requête invalide." }, 400);
+      return reply({ ok: false, message: "ads.detail.invalid" }, 400);
   }
 }
 
 export default function Ad({ loaderData, actionData }: Route.ComponentProps) {
   const { ad, responses, photos, info } = loaderData;
-  const condition = CONDITIONS.find((c) => c.id === ad.condition)?.label;
+  const { t, label, instrument, option, fmt } = useI18n();
+  const condition = ad.condition ? label("condition", ad.condition) : null;
   const busy = useNavigation().state === "submitting";
   const statusLabel = {
     open: null,
-    closed: "Annonce fermée",
-    expired: "Annonce expirée",
+    closed: t("ads.detail.closed"),
+    expired: t("ads.detail.expired"),
   }[ad.status];
 
   return (
@@ -331,7 +324,8 @@ export default function Ad({ loaderData, actionData }: Route.ComponentProps) {
         to="/annonces"
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"
       >
-        <ArrowLeft size={14} /> Annonces
+        <ArrowLeft size={14} className="rtl:rotate-180" />{" "}
+        {t("ads.detail.back")}
       </Link>
       <PageHeader
         title={ad.title}
@@ -345,18 +339,23 @@ export default function Ad({ loaderData, actionData }: Route.ComponentProps) {
                 <Users size={14} /> {ad.band_name}
               </Link>
             ) : (
-              <span>Publiée par {ad.author_first_name}</span>
+              <span>
+                {t("ads.detail.postedBy", { name: ad.author_first_name })}
+              </span>
             )}
             {ad.city && (
               <span className="inline-flex items-center gap-1">
                 <MapPin size={14} /> {ad.city}
-                {ad.distance_km !== null &&
-                  ` · ${formatDistance(ad.distance_km).replace("À ", "")}`}
+                {ad.distance_km !== null && ` · ${fmt.km(ad.distance_km)}`}
               </span>
             )}
             <span>
-              le {formatDay(ad.created_at)}
-              {ad.edited_at && `, modifiée le ${formatDay(ad.edited_at)}`}
+              {ad.edited_at
+                ? t("ads.detail.postedOnEdited", {
+                    date: fmt.day(ad.created_at),
+                    edited: fmt.day(ad.edited_at),
+                  })
+                : t("ads.detail.postedOn", { date: fmt.day(ad.created_at) })}
             </span>
           </span>
         }
@@ -364,15 +363,12 @@ export default function Ad({ loaderData, actionData }: Route.ComponentProps) {
 
       {info === "publiee" && !actionData && (
         <div className="mt-6">
-          <Alert tone="success">
-            Votre annonce est en ligne. Vous pouvez y ajouter des photos plus
-            bas.
-          </Alert>
+          <Alert tone="success">{t("ads.detail.published")}</Alert>
         </div>
       )}
       {info === "modifiee" && !actionData && (
         <div className="mt-6">
-          <Alert tone="success">Vos modifications sont enregistrées.</Alert>
+          <Alert tone="success">{t("ads.detail.saved")}</Alert>
         </div>
       )}
       {actionData?.message && actionData.intent !== "respond" && (
@@ -389,14 +385,13 @@ export default function Ad({ loaderData, actionData }: Route.ComponentProps) {
       )}
 
       <p className="mt-6 text-sm font-medium tracking-wide text-accent uppercase">
-        {adCategory(ad.category).label} ·{" "}
-        {adDirectionLabel(ad.category, ad.direction)}
+        <AdKind category={ad.category} direction={ad.direction} />
       </p>
       {ad.price_cents !== null && (
         <p className="mt-2 text-2xl font-semibold">
-          {formatPrice(ad.price_cents, ad.price_unit)}
+          {fmt.price(ad.price_cents, ad.price_unit)}
           {condition && (
-            <span className="ml-3 text-base font-normal text-muted">
+            <span className="ms-3 text-base font-normal text-muted">
               {condition}
             </span>
           )}
@@ -410,16 +405,16 @@ export default function Ad({ loaderData, actionData }: Route.ComponentProps) {
       <div className="mt-6 flex flex-wrap gap-1.5">
         {ad.instruments.map((i) => (
           <Pill key={i} tone="accent">
-            {labelOf(i)}
+            {instrument(i)}
           </Pill>
         ))}
         {ad.seeking.map((s) => (
           <Pill key={s} tone="accent">
-            Recherche : {labelOf(s).toLowerCase()}
+            {t("ads.detail.seeking", { what: instrument(s) })}
           </Pill>
         ))}
         {ad.genres.map((g) => (
-          <Pill key={g}>{optionLabel(g)}</Pill>
+          <Pill key={g}>{option(g)}</Pill>
         ))}
       </div>
       <p className="mt-6 whitespace-pre-line">{ad.body}</p>
@@ -452,28 +447,26 @@ function Respond({
   result?: Result;
   busy: boolean;
 }) {
+  const { t } = useI18n();
   if (ad.my_response_status) {
     return (
-      <Section title="Votre réponse">
+      <Section title={t("ads.detail.yourReply")}>
         <div className="rounded-xl border border-line bg-panel p-4">
           <Pill
             tone={ad.my_response_status === "accepted" ? "accent" : "neutral"}
           >
-            {RESPONSE_STATUS_LABELS[ad.my_response_status]}
+            {t(RESPONSE_STATUS_LABELS[ad.my_response_status])}
           </Pill>
           <p className="mt-3 text-sm whitespace-pre-line text-muted">
             « {ad.my_response_message} »
           </p>
           {ad.my_response_status === "accepted" && (
             <Link to="/messages" className={`${buttonClass.primary} mt-4`}>
-              <MessageCircle size={16} /> Ouvrir mes messages
+              <MessageCircle size={16} /> {t("ads.detail.openMessages")}
             </Link>
           )}
           {ad.my_response_status === "pending" && (
-            <p className="mt-3 text-sm">
-              L'auteur de l'annonce va lire votre message. S'il l'accepte, une
-              conversation s'ouvrira dans vos messages.
-            </p>
+            <p className="mt-3 text-sm">{t("ads.detail.pendingHint")}</p>
           )}
         </div>
       </Section>
@@ -482,21 +475,21 @@ function Respond({
   if (ad.status !== "open") return null;
   return (
     <Section
-      title="Répondre à l'annonce"
-      description="Présentez-vous en quelques mots. Si l'auteur est intéressé, il accepte votre réponse et une conversation s'ouvre."
+      title={t("ads.detail.replyTitle")}
+      description={t("ads.detail.replyDesc")}
     >
       {result?.message && <Alert>{result.message}</Alert>}
       <Form method="post" className="space-y-4" noValidate>
         <input type="hidden" name="intent" value="respond" />
         <TextAreaField
-          label="Votre message"
+          label={t("ads.detail.yourMessage")}
           name="message"
           maxLength={AD_RESPONSE_MAX_LENGTH}
           errors={result?.errors?.message}
-          placeholder="Ce que vous jouez, votre expérience, vos disponibilités…"
+          placeholder={t("ads.detail.messagePlaceholder")}
         />
         <button type="submit" disabled={busy} className={buttonClass.primary}>
-          <Send size={16} /> Envoyer ma réponse
+          <Send size={16} /> {t("ads.detail.sendReply")}
         </button>
       </Form>
     </Section>
@@ -518,6 +511,7 @@ function Manage({
   }>;
   busy: boolean;
 }) {
+  const { t, msg, instrument, option, fmt } = useI18n();
   return (
     <>
       <div className="mt-8 flex flex-wrap gap-2">
@@ -525,7 +519,7 @@ function Manage({
           to={`/annonces/${ad.id}/modifier`}
           className={buttonClass.secondary}
         >
-          <Pencil size={16} /> Modifier
+          <Pencil size={16} /> {t("ads.detail.edit")}
         </Link>
         <Form method="post">
           {ad.status === "open" ? (
@@ -536,7 +530,7 @@ function Manage({
               disabled={busy}
               className={buttonClass.secondary}
             >
-              <Lock size={16} /> Fermer l'annonce
+              <Lock size={16} /> {t("ads.detail.close")}
             </button>
           ) : (
             <button
@@ -546,18 +540,15 @@ function Manage({
               disabled={busy}
               className={buttonClass.secondary}
             >
-              <RotateCcw size={16} /> Republier pour {AD_LIFETIME_DAYS} jours
+              <RotateCcw size={16} />{" "}
+              {t("ads.detail.reopen", { days: AD_LIFETIME_DAYS })}
             </button>
           )}
         </Form>
         <Form
           method="post"
           onSubmit={(e) => {
-            if (
-              !window.confirm(
-                "Supprimer définitivement cette annonce ? Les conversations déjà ouvertes restent, et le titre de l'annonce y reste visible.",
-              )
-            )
+            if (!window.confirm(t("ads.detail.deleteConfirm")))
               e.preventDefault();
           }}
         >
@@ -568,19 +559,19 @@ function Manage({
             disabled={busy}
             className={buttonClass.danger}
           >
-            <Trash2 size={16} /> Supprimer
+            <Trash2 size={16} /> {t("ads.detail.delete")}
           </button>
         </Form>
       </div>
       {ad.status === "open" && (
         <p className="mt-2 text-sm text-muted">
-          En ligne jusqu'au {formatDay(ad.expires_at)}.
+          {t("ads.detail.onlineUntil", { date: fmt.day(ad.expires_at) })}
         </p>
       )}
 
       <Section
-        title="Photos"
-        description="La première photo s'affiche dans les listes d'annonces."
+        title={t("ads.detail.photos")}
+        description={t("ads.detail.photosDesc")}
       >
         <MediaManager
           media={photos}
@@ -590,11 +581,11 @@ function Manage({
       </Section>
 
       <Section
-        title={`Réponses (${responses.length})`}
-        description="Les plus pertinentes en premier : instrument recherché, niveau, styles et distance."
+        title={t("ads.detail.responses", { count: responses.length })}
+        description={t("ads.detail.responsesDesc")}
       >
         {responses.length === 0 ? (
-          <EmptyState>Pas encore de réponse.</EmptyState>
+          <EmptyState>{t("ads.detail.noResponses")}</EmptyState>
         ) : (
           <ul className="space-y-3">
             {responses.map((r) => (
@@ -619,21 +610,24 @@ function Manage({
                         {r.instruments
                           .map((i) =>
                             r.instrument_levels[i]
-                              ? `${labelOf(i)} (${optionLabel(r.instrument_levels[i]).toLowerCase()})`
-                              : labelOf(i),
+                              ? t("ads.detail.instrumentLevel", {
+                                  instrument: instrument(i),
+                                  level: option(r.instrument_levels[i] ?? ""),
+                                })
+                              : instrument(i),
                           )
                           .join(", ")}
                       </p>
                     </div>
                   </div>
                   <span className="text-xs text-muted">
-                    {shortDate(r.created_at)}
+                    {fmt.shortDate(r.created_at)}
                   </span>
                 </div>
                 {r.reasons.length > 0 && (
                   <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-accent">
                     {r.reasons.map((reason) => (
-                      <li key={reason}>{reason}</li>
+                      <li key={reason}>{msg(reason)}</li>
                     ))}
                   </ul>
                 )}
@@ -649,7 +643,7 @@ function Manage({
                         disabled={busy}
                         className={buttonClass.primary}
                       >
-                        <Check size={16} /> Accepter et discuter
+                        <Check size={16} /> {t("ads.detail.accept")}
                       </button>
                       <button
                         type="submit"
@@ -658,7 +652,7 @@ function Manage({
                         disabled={busy}
                         className={buttonClass.secondary}
                       >
-                        <X size={16} /> Décliner
+                        <X size={16} /> {t("ads.detail.decline")}
                       </button>
                     </Form>
                   ) : (
@@ -666,14 +660,17 @@ function Manage({
                       <Pill
                         tone={r.status === "accepted" ? "accent" : "neutral"}
                       >
-                        {r.status === "accepted" ? "Acceptée" : "Déclinée"}
+                        {r.status === "accepted"
+                          ? t("ads.detail.accepted")
+                          : t("ads.detail.declined")}
                       </Pill>
                       {r.status === "accepted" && r.decided_by_me && (
                         <Link
                           to={`/messages/${r.responder_id}`}
                           className={buttonClass.small}
                         >
-                          <MessageCircle size={14} /> Écrire à {r.first_name}
+                          <MessageCircle size={14} />{" "}
+                          {t("ads.detail.writeTo", { name: r.first_name })}
                         </Link>
                       )}
                     </>
@@ -690,16 +687,17 @@ function Manage({
 
 /** Signaler l'annonce à l'équipe de modération (motif et précisions facultatives). */
 function ReportAd({ result, busy }: { result?: Result; busy: boolean }) {
+  const { t, msg, label } = useI18n();
   if (result?.ok) return null;
   return (
     <details className="mt-10 text-sm" open={Boolean(result)}>
       <summary className="inline-flex cursor-pointer items-center gap-1.5 text-muted hover:text-ink">
-        <Flag size={14} /> Signaler cette annonce
+        <Flag size={14} /> {t("ads.report.open")}
       </summary>
       <Form method="post" className="mt-3 max-w-lg space-y-3" noValidate>
         <input type="hidden" name="intent" value="report" />
         <fieldset>
-          <legend className="mb-2 font-medium">Motif</legend>
+          <legend className="mb-2 font-medium">{t("ads.report.reason")}</legend>
           <div className="space-y-1.5">
             {REPORT_REASONS.map((reason) => (
               <label key={reason.id} className="flex items-center gap-2">
@@ -709,23 +707,27 @@ function ReportAd({ result, busy }: { result?: Result; busy: boolean }) {
                   value={reason.id}
                   className="accent-amber-500"
                 />
-                {reason.label}
+                {label("reason", reason.id)}
               </label>
             ))}
           </div>
           {result?.errors?.reason && (
-            <p className="mt-1 text-red-400">{result.errors.reason[0]}</p>
+            <p className="mt-1 text-red-400">
+              {msg(result.errors.reason[0] ?? "")}
+            </p>
           )}
         </fieldset>
         <TextAreaField
-          label="Précisions (facultatif)"
+          label={t("ads.report.details")}
           name="details"
           maxLength={1000}
           errors={result?.errors?.details}
         />
-        {result?.message && <p className="text-red-400">{result.message}</p>}
+        {result?.message && (
+          <p className="text-red-400">{msg(result.message)}</p>
+        )}
         <button type="submit" disabled={busy} className={buttonClass.danger}>
-          <Flag size={16} /> Envoyer le signalement
+          <Flag size={16} /> {t("ads.report.submit")}
         </button>
       </Form>
     </details>

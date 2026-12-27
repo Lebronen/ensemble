@@ -1,4 +1,3 @@
-import { labelOf, optionLabel } from "@app/shared";
 import {
   ArrowLeft,
   Check,
@@ -20,6 +19,7 @@ import {
   UUID,
 } from "~/lib/bands.server";
 import { text } from "~/lib/forms";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { mediaByBand } from "~/lib/media.server";
 import { MINUTE, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
@@ -34,8 +34,10 @@ type FeedRow = {
   created_at: string;
 };
 
-export const meta: Route.MetaFunction = ({ data }) => [
-  { title: data ? data.band.name : "Groupe" },
+export const meta: Route.MetaFunction = ({ data, matches }) => [
+  {
+    title: data ? data.band.name : metaI18n(matches).t("bands.band.metaTitle"),
+  },
 ];
 
 export async function loader({ request, params }: Route.LoaderArgs) {
@@ -83,10 +85,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   if (!UUID.test(bandId)) throw data("Groupe introuvable", { status: 404 });
   const intent = text(await request.formData(), "intent");
   if (!withinLimits([[`bands:${user.id}`, 60, 10 * MINUTE]]))
-    return data(
-      { error: "Trop d'actions. Réessayez dans quelques minutes." },
-      { status: 429, headers },
-    );
+    return data({ error: "bands.tooMany" }, { status: 429, headers });
 
   if (intent === "leave") {
     const { error } = await supabase.rpc("leave_band", { p_band: bandId });
@@ -106,15 +105,19 @@ export async function action({ request, params }: Route.ActionArgs) {
       ? data({ error: null }, { headers })
       : redirect("/groupes", { headers });
   }
-  return data({ error: "Requête invalide." }, { status: 400, headers });
+  return data({ error: "bands.invalid" }, { status: 400, headers });
 }
 
 export default function Band({ loaderData, actionData }: Route.ComponentProps) {
   const { band, media, members, myStatus, ads } = loaderData;
   const busy = useNavigation().state === "submitting";
+  const { t, option, instrument, fmt } = useI18n();
   const confirmLeave = (e: React.FormEvent) => {
-    if (!window.confirm(`Quitter ${band.name} ?`)) e.preventDefault();
+    if (!window.confirm(t("bands.band.leaveConfirm", { name: band.name })))
+      e.preventDefault();
   };
+  const lower = (ids: string[]) =>
+    fmt.list(ids.map((i) => instrument(i).toLocaleLowerCase()));
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -122,7 +125,8 @@ export default function Band({ loaderData, actionData }: Route.ComponentProps) {
         to="/groupes"
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"
       >
-        <ArrowLeft size={14} /> Groupes
+        <ArrowLeft size={14} className="rtl:rotate-180" />{" "}
+        {t("bands.band.back")}
       </Link>
       <PageHeader
         title={band.name}
@@ -141,13 +145,13 @@ export default function Band({ loaderData, actionData }: Route.ComponentProps) {
                   to={`/annonces/nouvelle?groupe=${band.id}`}
                   className={buttonClass.secondary}
                 >
-                  <Megaphone size={16} /> Publier une annonce
+                  <Megaphone size={16} /> {t("bands.band.postAd")}
                 </Link>
                 <Link
                   to={`/groupes/${band.id}/gerer`}
                   className={buttonClass.primary}
                 >
-                  <Settings size={16} /> Gérer le groupe
+                  <Settings size={16} /> {t("bands.band.manage")}
                 </Link>
               </>
             )}
@@ -160,7 +164,7 @@ export default function Band({ loaderData, actionData }: Route.ComponentProps) {
                   disabled={busy}
                   className={buttonClass.secondary}
                 >
-                  <LogOut size={16} /> Quitter
+                  <LogOut size={16} /> {t("bands.band.leave")}
                 </button>
               </Form>
             )}
@@ -175,7 +179,7 @@ export default function Band({ loaderData, actionData }: Route.ComponentProps) {
 
       {myStatus === "invited" && (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/50 bg-accent/5 p-4">
-          <p>Vous êtes invité à rejoindre ce groupe.</p>
+          <p>{t("bands.band.invited")}</p>
           <Form method="post" className="flex gap-2">
             <button
               type="submit"
@@ -184,7 +188,7 @@ export default function Band({ loaderData, actionData }: Route.ComponentProps) {
               disabled={busy}
               className={buttonClass.primary}
             >
-              <Check size={16} /> Rejoindre
+              <Check size={16} /> {t("bands.join")}
             </button>
             <button
               type="submit"
@@ -193,7 +197,7 @@ export default function Band({ loaderData, actionData }: Route.ComponentProps) {
               disabled={busy}
               className={buttonClass.secondary}
             >
-              <X size={16} /> Refuser
+              <X size={16} /> {t("bands.refuse")}
             </button>
           </Form>
         </div>
@@ -205,7 +209,7 @@ export default function Band({ loaderData, actionData }: Route.ComponentProps) {
           {band.genres.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-1.5">
               {band.genres.map((g) => (
-                <Pill key={g}>{optionLabel(g)}</Pill>
+                <Pill key={g}>{option(g)}</Pill>
               ))}
             </div>
           )}
@@ -214,21 +218,22 @@ export default function Band({ loaderData, actionData }: Route.ComponentProps) {
 
         <aside className="space-y-6">
           <div className="rounded-xl border border-line bg-panel p-4">
-            <h2 className="font-semibold">Membres</h2>
+            <h2 className="font-semibold">{t("bands.band.members")}</h2>
             <ul className="mt-3 space-y-2 text-sm">
               {members.map((m) => (
                 <li key={m.id}>
-                  <span className="font-medium">{m.name}</span>
+                  <span className="font-medium">
+                    {m.name ?? t("bands.memberFallback")}
+                  </span>
                   {m.admin && (
-                    <span className="ml-1 text-xs text-muted">(admin)</span>
+                    <span className="ms-1 text-xs text-muted">
+                      {t("bands.band.adminTag")}
+                    </span>
                   )}
                   {m.instruments.length > 0 && (
                     <span className="text-muted">
                       {" "}
-                      ·{" "}
-                      {m.instruments
-                        .map((i) => labelOf(i).toLowerCase())
-                        .join(", ")}
+                      · {lower(m.instruments)}
                     </span>
                   )}
                 </li>
@@ -236,12 +241,12 @@ export default function Band({ loaderData, actionData }: Route.ComponentProps) {
             </ul>
           </div>
           <div className="rounded-xl border border-line bg-panel p-4">
-            <h2 className="font-semibold">Recherche</h2>
+            <h2 className="font-semibold">{t("bands.band.seeking")}</h2>
             <p className="mt-2 text-sm">
               {band.seeking.length > 0 ? (
-                band.seeking.map(labelOf).join(", ")
+                fmt.list(band.seeking.map((s) => instrument(s)))
               ) : (
-                <span className="text-muted">Le groupe est complet.</span>
+                <span className="text-muted">{t("bands.band.complete")}</span>
               )}
             </p>
           </div>
@@ -249,7 +254,7 @@ export default function Band({ loaderData, actionData }: Route.ComponentProps) {
       </div>
 
       {ads.length > 0 && (
-        <Section title="Annonces du groupe">
+        <Section title={t("bands.band.ads")}>
           <ul className="space-y-2">
             {ads.map((ad) => (
               <li key={ad.id}>
@@ -260,8 +265,7 @@ export default function Band({ loaderData, actionData }: Route.ComponentProps) {
                   <span className="font-medium">{ad.title}</span>
                   <span className="text-sm text-muted">
                     {" "}
-                    ·{" "}
-                    {ad.seeking.map((s) => labelOf(s).toLowerCase()).join(", ")}
+                    · {lower(ad.seeking)}
                   </span>
                 </Link>
               </li>

@@ -13,14 +13,14 @@ export async function action({ request }: Route.ActionArgs) {
   const { user, supabase, headers } = await getUser(request);
   if (!user)
     return data<NotificationSettingsResult>(
-      { ok: false, error: "Connectez-vous pour continuer." },
+      { ok: false, error: "profile.notify.signIn" },
       { status: 401, headers },
     );
   if (!withinLimits([[`notif-settings:${user.id}`, 60, 10 * MINUTE]])) {
     return data<NotificationSettingsResult>(
       {
         ok: false,
-        error: "Trop de modifications. Réessayez dans quelques minutes.",
+        error: "profile.notify.tooMany",
       },
       { status: 429, headers },
     );
@@ -40,7 +40,7 @@ export async function action({ request }: Route.ActionArgs) {
       error.message,
     );
     return data<NotificationSettingsResult>(
-      { ok: false, error: "L'enregistrement a échoué. Réessayez." },
+      { ok: false, error: "profile.notify.failed" },
       { status: 500, headers },
     );
   }

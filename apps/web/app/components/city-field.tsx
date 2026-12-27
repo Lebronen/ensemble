@@ -1,15 +1,16 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { useI18n } from "~/lib/i18n";
 import { cn } from "~/lib/utils";
 
 type Suggestion = { code: string; label: string };
 
 /**
- * Champ ville avec autocomplétion (communes françaises).
- * Envoie le code INSEE (`name`) et le libellé (`${name}Label`, pour réafficher le formulaire en cas d'erreur).
+ * Champ ville avec autocomplétion (communes françaises et villes du monde entier).
+ * Envoie le code de la ville (`name` : code INSEE, ou « gn:<id> » GeoNames hors de France) et le libellé (`${name}Label`, pour réafficher le formulaire en cas d'erreur).
  */
 export function CityField({
   name,
-  label = "Ville",
+  label,
   defaultCode = "",
   defaultLabel = "",
   errors,
@@ -22,6 +23,7 @@ export function CityField({
   errors?: string[];
   hint?: string;
 }) {
+  const { t, msg } = useI18n();
   const id = useId();
   const [text, setText] = useState(defaultLabel);
   const [code, setCode] = useState(defaultCode);
@@ -35,7 +37,14 @@ export function CityField({
       skipNextSearch.current = false;
       return;
     }
-    if (text.trim().length < 2) {
+    const query = text.trim();
+    // Deux lettres au moins, ou un seul caractère chinois, japonais ou coréen (« 京 »).
+    if (
+      query.length < 2 &&
+      !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(
+        query,
+      )
+    ) {
       setSuggestions([]);
       return;
     }
@@ -75,7 +84,7 @@ export function CityField({
   return (
     <div className="relative">
       <label htmlFor={id} className="mb-1 block text-sm font-medium">
-        {label}
+        {label ?? t("profile.city.label")}
       </label>
       <input
         id={id}
@@ -87,7 +96,7 @@ export function CityField({
         aria-controls={listId}
         aria-activedescendant={showList ? `${listId}-${active}` : undefined}
         aria-invalid={errors?.length ? true : undefined}
-        placeholder="Nom de la commune ou code postal"
+        placeholder={t("profile.city.placeholder")}
         value={text}
         onChange={(e) => {
           setText(e.currentTarget.value);
@@ -142,7 +151,7 @@ export function CityField({
       )}
       {hint && <p className="mt-1 text-sm text-muted">{hint}</p>}
       {errors?.length ? (
-        <p className="mt-1 text-sm text-red-400">{errors[0]}</p>
+        <p className="mt-1 text-sm text-red-400">{msg(errors[0] ?? "")}</p>
       ) : null}
     </div>
   );

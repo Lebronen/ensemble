@@ -6,7 +6,7 @@ import {
 } from "@app/shared/notifications";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { adminClient } from "./admin.server";
-import { sendEmail, siteUrl } from "./mail.server";
+import { emailTranslator, localesOf, sendEmail, siteUrl } from "./mail.server";
 import { runMaintenance } from "./maintenance.server";
 
 /**
@@ -113,12 +113,20 @@ async function deliver(
   plan: NotificationPlan,
 ): Promise<number> {
   const baseUrl = siteUrl();
+  const locales = await localesOf(
+    admin,
+    plan.emails.map((e) => e.recipientId),
+  );
   const sent: number[] = [];
   const failed: number[] = [];
   let emailsSent = 0;
 
   for (const email of plan.emails) {
-    const rendered = renderNotificationEmail(email, baseUrl);
+    const rendered = renderNotificationEmail(
+      email,
+      baseUrl,
+      emailTranslator(locales.get(email.recipientId) ?? "fr"),
+    );
     try {
       await sendEmail({
         to: email.to,

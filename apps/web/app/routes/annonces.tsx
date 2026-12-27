@@ -13,6 +13,7 @@ import { badgeLabel, CountBadge, useBadges } from "~/components/badge";
 import { buttonClass, EmptyState, PageHeader, Select } from "~/components/page";
 import type { AdCardData } from "~/lib/ads";
 import { adFeed, rankAdsFor } from "~/lib/ads.server";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { mediaByAd } from "~/lib/media.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/annonces";
@@ -20,7 +21,9 @@ import type { Route } from "./+types/annonces";
 type Sort = "pertinence" | "recentes";
 const PAGE = 15;
 
-export const meta: Route.MetaFunction = () => [{ title: "Annonces" }];
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: metaI18n(matches).t("ads.title") },
+];
 
 function parseRadius(
   value: string | null,
@@ -106,6 +109,8 @@ export default function Ads({ loaderData }: Route.ComponentProps) {
   const submit = useSubmit();
   const [visible, setVisible] = useState(PAGE);
   const sentinel = useRef<HTMLDivElement>(null);
+  const i18n = useI18n();
+  const { t, label, instrument: instrumentLabel } = i18n;
 
   // Nouveau filtre : on repart du début du fil.
   useEffect(() => setVisible(PAGE), [ads]);
@@ -127,28 +132,23 @@ export default function Ads({ loaderData }: Route.ComponentProps) {
   return (
     <div className="mx-auto max-w-2xl">
       <PageHeader
-        title="Annonces"
-        subtitle="Musiciens et groupes, matériel, cours, concerts, salles : les annonces qui vous concernent le plus en premier."
+        title={t("ads.title")}
+        subtitle={t("ads.subtitle")}
         actions={
           <>
             <Link
               to="/annonces/mes-annonces"
-              aria-label={badgeLabel(
-                "Mes annonces",
-                newOnMyAds,
-                "nouveauté",
-                "nouveautés",
-              )}
+              aria-label={badgeLabel(i18n, t("ads.myAds"), newOnMyAds)}
               className={buttonClass.secondary}
             >
               <span className="relative">
                 <ListChecks size={16} />
                 <CountBadge count={newOnMyAds} />
               </span>
-              Mes annonces
+              {t("ads.myAds")}
             </Link>
             <Link to="/annonces/nouvelle" className={buttonClass.primary}>
-              <Plus size={16} /> Publier
+              <Plus size={16} /> {t("ads.publish")}
             </Link>
           </>
         }
@@ -161,58 +161,65 @@ export default function Ads({ loaderData }: Route.ComponentProps) {
         }
         className="sticky top-0 z-10 -mx-2 mt-6 flex flex-wrap gap-2 bg-surface/95 px-2 py-2 text-sm backdrop-blur"
       >
-        <Select label="Tri" name="tri" defaultValue={sort}>
-          <option value="pertinence">Les plus pertinentes</option>
-          <option value="recentes">Les plus récentes</option>
+        <Select label={t("ads.filter.sort")} name="tri" defaultValue={sort}>
+          <option value="pertinence">{t("ads.filter.relevant")}</option>
+          <option value="recentes">{t("ads.filter.recent")}</option>
         </Select>
-        <Select label="Catégorie" name="categorie" defaultValue={category}>
-          <option value="">Toutes les catégories</option>
+        <Select
+          label={t("ads.filter.category")}
+          name="categorie"
+          defaultValue={category}
+        >
+          <option value="">{t("ads.filter.allCategories")}</option>
           {AD_CATEGORIES.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.label}
-            </option>
-          ))}
-        </Select>
-        <Select label="Instrument" name="instrument" defaultValue={instrument}>
-          <option value="">Tous les instruments</option>
-          {LOOKING_FOR_OPTIONS.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.label}
-            </option>
-          ))}
-        </Select>
-        <Select label="Style" name="style" defaultValue={genre}>
-          <option value="">Tous les styles</option>
-          {GENRES.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.label}
+              {label("category", c.id)}
             </option>
           ))}
         </Select>
         <Select
-          label="Rayon"
+          label={t("ads.filter.instrument")}
+          name="instrument"
+          defaultValue={instrument}
+        >
+          <option value="">{t("ads.filter.allInstruments")}</option>
+          {LOOKING_FOR_OPTIONS.map((o) => (
+            <option key={o.id} value={o.id}>
+              {instrumentLabel(o.id)}
+            </option>
+          ))}
+        </Select>
+        <Select label={t("ads.filter.style")} name="style" defaultValue={genre}>
+          <option value="">{t("ads.filter.allStyles")}</option>
+          {GENRES.map((g) => (
+            <option key={g.id} value={g.id}>
+              {label("genre", g.id)}
+            </option>
+          ))}
+        </Select>
+        <Select
+          label={t("ads.filter.radius")}
           name="rayon"
           defaultValue={radius === null ? "tout" : String(radius)}
         >
           {RADIUS_OPTIONS.map((r) => (
             <option key={String(r)} value={r === null ? "tout" : r}>
-              {r === null ? "Toute la France" : `${r} km`}
+              {r === null
+                ? t("ads.filter.everywhere")
+                : t("ads.filter.km", { km: r })}
             </option>
           ))}
         </Select>
         <noscript>
           <button type="submit" className={buttonClass.small}>
-            Filtrer
+            {t("ads.filter.submit")}
           </button>
         </noscript>
       </Form>
 
       <div className="mt-4">
         {ads.length === 0 ? (
-          <EmptyState>
-            Aucune annonce ne correspond. Élargissez le rayon ou retirez un
-            filtre.
-          </EmptyState>
+          <EmptyState>{t("ads.empty")}</EmptyState>
         ) : (
           <ul className="space-y-4">
             {ads.slice(0, visible).map((ad) => (
@@ -224,11 +231,13 @@ export default function Ads({ loaderData }: Route.ComponentProps) {
         )}
         <div ref={sentinel} aria-hidden className="h-1" />
         {visible < ads.length && (
-          <p className="py-6 text-center text-sm text-muted">Chargement…</p>
+          <p className="py-6 text-center text-sm text-muted">
+            {t("ads.loading")}
+          </p>
         )}
         {ads.length > 0 && visible >= ads.length && (
           <p className="py-6 text-center text-sm text-muted">
-            Vous avez tout vu.
+            {t("ads.allSeen")}
           </p>
         )}
       </div>

@@ -1,4 +1,73 @@
+{{/* Confirmation de l'adresse e-mail. La langue vient de user_metadata.locale (choisie sur le site) ; français par défaut. */}}
+{{ $l := or .Data.locale "fr" }}
+{{ if eq $l "en" }}
+<div lang="en">
+<h2>Welcome!</h2>
+<p>To activate your account, confirm your email address:</p>
+<p><a href="{{ .RedirectTo }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">Confirm my address</a></p>
+<p>If you didn't sign up, you can ignore this message.</p>
+</div>
+{{ else if eq $l "es" }}
+<div lang="es">
+<h2>¡Bienvenido!</h2>
+<p>Para activar tu cuenta, confirma tu dirección de correo electrónico:</p>
+<p><a href="{{ .RedirectTo }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">Confirmar mi dirección</a></p>
+<p>Si no te has registrado tú, ignora este mensaje.</p>
+</div>
+{{ else if eq $l "de" }}
+<div lang="de">
+<h2>Willkommen!</h2>
+<p>Um dein Konto zu aktivieren, bestätige deine E-Mail-Adresse:</p>
+<p><a href="{{ .RedirectTo }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">Meine Adresse bestätigen</a></p>
+<p>Wenn du dich nicht registriert hast, ignoriere diese Nachricht.</p>
+</div>
+{{ else if eq $l "it" }}
+<div lang="it">
+<h2>Benvenuto!</h2>
+<p>Per attivare il tuo account, conferma il tuo indirizzo e-mail:</p>
+<p><a href="{{ .RedirectTo }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">Conferma il mio indirizzo</a></p>
+<p>Se non ti sei registrato tu, ignora questo messaggio.</p>
+</div>
+{{ else if eq $l "pt" }}
+<div lang="pt">
+<h2>Bem-vindo!</h2>
+<p>Para ativar a sua conta, confirme o seu endereço de e-mail:</p>
+<p><a href="{{ .RedirectTo }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">Confirmar o meu endereço</a></p>
+<p>Se não foi você que se registou, ignore esta mensagem.</p>
+</div>
+{{ else if eq $l "hu" }}
+<div lang="hu">
+<h2>Üdvözlünk!</h2>
+<p>A fiókod aktiválásához erősítsd meg az e-mail-címedet:</p>
+<p><a href="{{ .RedirectTo }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">Címem megerősítése</a></p>
+<p>Ha nem te regisztráltál, hagyd figyelmen kívül ezt az üzenetet.</p>
+</div>
+{{ else if eq $l "ja" }}
+<div lang="ja">
+<h2>ようこそ！</h2>
+<p>アカウントを有効にするには、メールアドレスを確認してください：</p>
+<p><a href="{{ .RedirectTo }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">メールアドレスを確認する</a></p>
+<p>心当たりのない場合は、このメールを無視してください。</p>
+</div>
+{{ else if eq $l "zh" }}
+<div lang="zh">
+<h2>欢迎！</h2>
+<p>请确认您的电子邮箱地址以激活账户：</p>
+<p><a href="{{ .RedirectTo }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">确认我的邮箱地址</a></p>
+<p>如果这不是您本人注册，请忽略此邮件。</p>
+</div>
+{{ else if eq $l "ar" }}
+<div lang="ar" dir="rtl">
+<h2>مرحبًا بك!</h2>
+<p>لتفعيل حسابك، يُرجى تأكيد عنوان بريدك الإلكتروني:</p>
+<p><a href="{{ .RedirectTo }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">تأكيد عنواني</a></p>
+<p>إذا لم تقم بالتسجيل، فتجاهل هذه الرسالة.</p>
+</div>
+{{ else }}
+<div lang="fr">
 <h2>Bienvenue !</h2>
 <p>Pour activer votre compte, confirmez votre adresse e-mail :</p>
 <p><a href="{{ .RedirectTo }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">Confirmer mon adresse</a></p>
 <p>Si vous n'êtes pas à l'origine de cette inscription, ignorez ce message.</p>
+</div>
+{{ end }}

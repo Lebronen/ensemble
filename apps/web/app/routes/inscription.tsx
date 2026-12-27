@@ -26,11 +26,14 @@ import {
 } from "~/components/musical-fields";
 import { type FormResult, list, text } from "~/lib/forms";
 import { getCommune } from "~/lib/geo.server";
+import { metaI18n, useI18n } from "~/lib/i18n";
+import { getLocale } from "~/lib/i18n.server";
 import { isPasswordPwned } from "~/lib/pwned.server";
 import { clientIp, HOUR, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin, publicUrl } from "~/lib/security.server";
 import { createSupabase, getUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/inscription";
+import { TermsLinks } from "./accepter-conditions";
 
 /** Valeurs saisies, renvoyées au formulaire en cas d'erreur (sans le mot de passe). */
 type Values = {
@@ -50,7 +53,9 @@ type Values = {
   cityLabel: string;
 };
 
-export const meta: Route.MetaFunction = () => [{ title: "Créer un compte" }];
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: metaI18n(matches).t("auth.signUp.title") },
+];
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { user, headers } = await getUser(request);
@@ -123,7 +128,7 @@ export async function action({ request }: Route.ActionArgs) {
     ])
   ) {
     return data<FormResult<Values>>(
-      { formError: "Trop de tentatives. Réessayez dans une heure.", values },
+      { formError: "auth.signUp.tooMany", values },
       { status: 429 },
     );
   }
@@ -132,9 +137,7 @@ export async function action({ request }: Route.ActionArgs) {
     return data<FormResult<Values>>(
       {
         errors: {
-          password: [
-            "Ce mot de passe apparaît dans des fuites de données connues. Choisissez-en un autre.",
-          ],
+          password: ["auth.reset.pwned"],
         },
         values,
       },
@@ -147,9 +150,7 @@ export async function action({ request }: Route.ActionArgs) {
     return data<FormResult<Values>>(
       {
         errors: {
-          cityCode: [
-            "Commune introuvable. Choisissez-la dans la liste, ou réessayez dans un instant.",
-          ],
+          cityCode: ["auth.signUp.cityNotFound"],
         },
         values,
       },
@@ -184,6 +185,8 @@ export async function action({ request }: Route.ActionArgs) {
         // Preuve du consentement, exigée par la base (déclencheur handle_new_user).
         terms_version: TERMS_VERSION,
         adult: true,
+        // Langue des e-mails envoyés par Supabase (confirmation de l'adresse).
+        locale: getLocale(request),
       },
     },
   });
@@ -198,9 +201,7 @@ export async function action({ request }: Route.ActionArgs) {
       return data<FormResult<Values>>(
         {
           errors: {
-            password: [
-              "Ce mot de passe est trop faible. Choisissez-en un autre.",
-            ],
+            password: ["auth.signUp.weak"],
           },
           values,
         },
@@ -210,7 +211,7 @@ export async function action({ request }: Route.ActionArgs) {
     if (error.status === 429) {
       return data<FormResult<Values>>(
         {
-          formError: "Trop de tentatives. Réessayez dans quelques minutes.",
+          formError: "auth.signIn.tooMany",
           values,
         },
         { status: 429 },
@@ -222,8 +223,7 @@ export async function action({ request }: Route.ActionArgs) {
       );
       return data<FormResult<Values>>(
         {
-          formError:
-            "Le service est momentanément indisponible. Réessayez dans quelques instants.",
+          formError: "auth.signUp.unavailable",
           values,
         },
         { status: 503 },
@@ -232,7 +232,7 @@ export async function action({ request }: Route.ActionArgs) {
     console.error("Échec de l'inscription :", error.code, error.message);
     return data<FormResult<Values>>(
       {
-        formError: "L'inscription n'a pas pu aboutir. Réessayez plus tard.",
+        formError: "auth.signUp.failed",
         values,
       },
       { status: 500 },
@@ -252,15 +252,16 @@ export default function SignUp({ actionData }: Route.ComponentProps) {
       : values.inBand === false
         ? "non"
         : undefined;
+  const { t, instrument } = useI18n();
 
   return (
     <AuthShell
-      title="Créer un compte"
+      title={t("auth.signUp.title")}
       subtitle={
         <>
-          Déjà inscrit ?{" "}
+          {t("auth.signUp.already")}{" "}
           <Link to="/connexion" className="text-accent hover:underline">
-            Se connecter
+            {t("auth.signIn.title")}
           </Link>
         </>
       }
@@ -269,24 +270,24 @@ export default function SignUp({ actionData }: Route.ComponentProps) {
       <Form method="post" className="space-y-6" noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
-            label="Prénom"
+            label={t("auth.field.firstName")}
             name="firstName"
             autoComplete="given-name"
             required
             maxLength={50}
             defaultValue={values.firstName}
             errors={errors.firstName}
-            hint="Affiché sur votre profil."
+            hint={t("auth.field.firstNameHint")}
           />
           <TextField
-            label="Nom"
+            label={t("auth.field.lastName")}
             name="lastName"
             autoComplete="family-name"
             required
             maxLength={50}
             defaultValue={values.lastName}
             errors={errors.lastName}
-            hint="Jamais affiché publiquement."
+            hint={t("auth.field.lastNameHint")}
           />
         </div>
         <CityField
@@ -294,10 +295,10 @@ export default function SignUp({ actionData }: Route.ComponentProps) {
           defaultCode={values.cityCode}
           defaultLabel={values.cityLabel}
           errors={errors.cityCode}
-          hint="Seule la commune est utilisée, pour vous proposer des musiciens proches."
+          hint={t("auth.field.cityHint")}
         />
         <TextField
-          label="Adresse e-mail"
+          label={t("auth.field.email")}
           name="email"
           type="email"
           autoComplete="email"
@@ -307,14 +308,14 @@ export default function SignUp({ actionData }: Route.ComponentProps) {
           errors={errors.email}
         />
         <PasswordField
-          label="Mot de passe"
+          label={t("auth.field.password")}
           name="password"
           autoComplete="new-password"
           showRules
           errors={errors.password}
         />
         <PasswordField
-          label="Confirmez le mot de passe"
+          label={t("auth.field.passwordConfirm")}
           name="passwordConfirm"
           autoComplete="new-password"
           errors={errors.passwordConfirm}
@@ -325,61 +326,48 @@ export default function SignUp({ actionData }: Route.ComponentProps) {
           errors={errors}
         />
         <ChipGroup
-          legend="Vous recherchez"
+          legend={t("auth.field.lookingFor")}
           name="lookingFor"
-          options={LOOKING_FOR_OPTIONS}
+          options={LOOKING_FOR_OPTIONS.map((o) => ({
+            id: o.id,
+            label: instrument(o.id),
+          }))}
           defaultValue={values.lookingFor}
           errors={errors.lookingFor}
-          hint="Un groupe à rejoindre, ou des musiciens qui jouent de ces instruments."
+          hint={t("auth.field.lookingForHint")}
         />
         <MusicalFields values={values} errors={errors} />
         <RadioGroup
-          legend="Faites-vous déjà partie d'un groupe ?"
+          legend={t("auth.field.inBand")}
           name="inBand"
           options={[
-            { value: "oui", label: "Oui" },
-            { value: "non", label: "Non" },
+            { value: "oui", label: t("auth.yes") },
+            { value: "non", label: t("auth.no") },
           ]}
           defaultValue={inBandDefault}
           errors={errors.inBand}
         />
         <TextAreaField
-          label="Votre bio"
+          label={t("auth.field.bio")}
           name="bio"
           maxLength={BIO_MAX_LENGTH}
           defaultValue={values.bio}
           errors={errors.bio}
-          placeholder="Votre parcours, vos influences, ce que vous aimeriez jouer…"
+          placeholder={t("auth.field.bioPlaceholder")}
         />
         <fieldset className="space-y-3 rounded-lg border border-line p-4">
           <legend className="px-1 text-sm font-medium">
-            Avant de créer votre compte
+            {t("auth.signUp.beforeCreating")}
           </legend>
           <Checkbox name="adult" errors={errors.adult}>
-            J'ai {MINIMUM_AGE} ans ou plus.
+            {t("auth.terms.adult", { age: MINIMUM_AGE })}
           </Checkbox>
           <Checkbox name="acceptTerms" errors={errors.acceptTerms}>
-            J'accepte les{" "}
-            <Link
-              to="/conditions"
-              target="_blank"
-              className="text-accent underline"
-            >
-              conditions d'utilisation
-            </Link>{" "}
-            et j'ai lu la{" "}
-            <Link
-              to="/confidentialite"
-              target="_blank"
-              className="text-accent underline"
-            >
-              politique de confidentialité
-            </Link>
-            .
+            <TermsLinks />
           </Checkbox>
         </fieldset>
-        <SubmitButton pendingLabel="Création du compte…">
-          Créer mon compte
+        <SubmitButton pendingLabel={t("auth.signUp.pending")}>
+          {t("auth.signUp.submit")}
         </SubmitButton>
       </Form>
     </AuthShell>

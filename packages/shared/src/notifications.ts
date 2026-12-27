@@ -115,7 +115,7 @@ export function planNotifications(rows: DueNotification[]): NotificationPlan {
     if (!duplicate) {
       email.items.push({
         actorId: row.actor_id,
-        actorName: row.actor_name ?? "Un membre",
+        actorName: row.actor_name ?? "",
         refId: row.ref_id,
         refTitle: row.ref_title,
       });
@@ -136,11 +136,6 @@ export type RenderedEmail = {
   unsubscribeUrl: string;
 };
 
-function listFr(items: string[]): string {
-  if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} et ${items.at(-1)}`;
-}
-
 const escapeHtml = (value: string) =>
   value.replace(
     /[&<>"']/g,
@@ -150,36 +145,66 @@ const escapeHtml = (value: string) =>
       ] as string,
   );
 
+/**
+ * Traduction fournie par le site (catalogue « emails ») dans la langue du destinataire : les textes
+ * des e-mails ne sont pas écrits ici, seulement leur choix et leurs paramètres.
+ */
+export type EmailTranslator = {
+  t: (key: string, params?: Record<string, string | number>) => string;
+  /** « Mila, Paul et Léa » dans la langue du destinataire. */
+  list: (items: string[]) => string;
+  /** Langue et sens d'écriture, pour l'attribut lang de l'HTML. */
+  lang: string;
+  dir: "ltr" | "rtl";
+};
+
 /** Prénoms distincts, les trois premiers nommés : « Mila, Paul et 2 autres ». */
-function names(items: EmailItem[]): string {
-  const unique = [...new Set(items.map((i) => i.actorName))];
-  if (unique.length <= 3) return listFr(unique);
-  return `${unique.slice(0, 2).join(", ")} et ${unique.length - 2} autres`;
+function names(tr: EmailTranslator, items: EmailItem[]): string {
+  const unique = [
+    ...new Set(items.map((i) => i.actorName || tr.t("emails.someone"))),
+  ];
+  if (unique.length <= 3) return tr.list(unique);
+  return tr.t("emails.others", {
+    names: unique.slice(0, 2).join(", "),
+    count: unique.length - 2,
+  });
 }
 
-const quote = (title: string | null) => `« ${title ?? "votre annonce"} »`;
-
 /** Sujet, texte et lien d'action de chaque type d'e-mail. */
-function content(email: PlannedEmail): {
+function content(
+  tr: EmailTranslator,
+  email: PlannedEmail,
+): {
   subject: string;
   lines: string[];
   cta: string;
   path: string;
 } {
+  const { t } = tr;
   const items = email.items;
+  const who = (item: EmailItem | undefined) =>
+    item?.actorName || t("emails.someone");
   const one = items.length === 1 ? items[0] : undefined;
+  const title = (value: string | null | undefined) =>
+    value ? t("emails.quote", { title: value }) : t("emails.yourAd");
+  const band = (value: string | null | undefined) => value ?? t("emails.aBand");
+  const bandList = () =>
+    tr.list([...new Set(items.map((i) => band(i.refTitle)))]);
+  /** Auteur d'un changement dans un groupe ; sans auteur (dernier administrateur parti), le site. */
+  const actor = (item: EmailItem) =>
+    item.actorId ? who(item) : t("emails.site");
   switch (email.kind) {
     case "message":
       return {
         subject: one
-          ? `Nouveau message de ${one.actorName}`
-          : `Nouveaux messages de ${names(items)}`,
+          ? t("emails.message.subjectOne", { name: who(one) })
+          : t("emails.message.subjectMany", { names: names(tr, items) }),
         lines: [
           one
-            ? `${one.actorName} vous a écrit sur Ensemble.`
-            : `${names(items)} vous ont écrit sur Ensemble.`,
+            ? t("emails.message.lineOne", { name: who(one) })
+            : t("emails.message.lineMany", { names: names(tr, items) }),
         ],
-        cta: "Lire",
+        cta: t("emails.message.cta"),
         path: one?.actorId ? `/messages/${one.actorId}` : "/messages",
       };
     case "ad_response": {
@@ -187,15 +212,20 @@ function content(email: PlannedEmail): {
       return {
         subject:
           items.length === 1
-            ? `Nouvelle réponse à votre annonce ${quote(items[0]?.refTitle ?? null)}`
-            : `${items.length} nouvelles réponses à vos annonces`,
+            ? t("emails.ad_response.subjectOne", {
+                title: title(items[0]?.refTitle),
+              })
+            : t("emails.ad_response.subjectMany", { count: items.length }),
         lines: [
           items.length === 1
-            ? `${items[0]?.actorName} a répondu à votre annonce ${quote(items[0]?.refTitle ?? null)}.`
-            : `${names(items)} ont répondu à vos annonces.`,
-          "Acceptez une réponse pour ouvrir la conversation.",
+            ? t("emails.ad_response.lineOne", {
+                name: who(items[0]),
+                title: title(items[0]?.refTitle),
+              })
+            : t("emails.ad_response.lineMany", { names: names(tr, items) }),
+          t("emails.ad_response.hint"),
         ],
-        cta: "Voir les réponses",
+        cta: t("emails.ad_response.cta"),
         path:
           ads.length === 1 && ads[0]
             ? `/annonces/${ads[0]}`
@@ -205,120 +235,125 @@ function content(email: PlannedEmail): {
     case "ad_accepted":
       return {
         subject: one
-          ? `Votre réponse à ${quote(one.refTitle)} a été acceptée`
-          : "Vos réponses à des annonces ont été acceptées",
+          ? t("emails.ad_accepted.subjectOne", { title: title(one.refTitle) })
+          : t("emails.ad_accepted.subjectMany"),
         lines: [
           one
-            ? `${one.actorName} a accepté votre réponse à l'annonce ${quote(one.refTitle)}.`
-            : `${names(items)} ont accepté vos réponses à leurs annonces.`,
-          "La conversation est ouverte.",
+            ? t("emails.ad_accepted.lineOne", {
+                name: who(one),
+                title: title(one.refTitle),
+              })
+            : t("emails.ad_accepted.lineMany", { names: names(tr, items) }),
+          t("emails.ad_accepted.hint"),
         ],
-        cta: one ? `Écrire à ${one.actorName}` : "Voir mes messages",
+        cta: one
+          ? t("emails.ad_accepted.ctaOne", { name: who(one) })
+          : t("emails.ad_accepted.ctaMany"),
         path: one?.actorId ? `/messages/${one.actorId}` : "/messages",
       };
     case "band_invite":
       return {
         subject: one
-          ? `Invitation à rejoindre ${one.refTitle ?? "un groupe"}`
-          : "Des groupes vous invitent",
+          ? t("emails.band_invite.subjectOne", { band: band(one.refTitle) })
+          : t("emails.band_invite.subjectMany"),
         lines: [
           one
-            ? `${one.actorName} vous invite à rejoindre le groupe ${one.refTitle ?? ""} sur Ensemble.`
-            : `Vous êtes invité à rejoindre ${listFr(items.map((i) => i.refTitle ?? "un groupe"))}.`,
+            ? t("emails.band_invite.lineOne", {
+                name: who(one),
+                band: band(one.refTitle),
+              })
+            : t("emails.band_invite.lineMany", { bands: bandList() }),
         ],
-        cta: "Voir l'invitation",
+        cta: t("emails.band_invite.cta"),
         path: one?.refId ? `/groupes/${one.refId}` : "/groupes",
       };
     case "band_admin":
       return {
         subject: one
-          ? `Vous êtes administrateur de ${one.refTitle ?? "votre groupe"}`
-          : "Vous êtes administrateur de nouveaux groupes",
+          ? t("emails.band_admin.subjectOne", { band: band(one.refTitle) })
+          : t("emails.band_admin.subjectMany"),
         lines: [
           one
-            ? `${actorOrSite(one)} vous a nommé administrateur du groupe ${one.refTitle ?? ""}.`
-            : `Vous êtes désormais administrateur de ${bandList(items)}.`,
-          "Vous pouvez modifier sa page, gérer ses membres et publier des annonces en son nom.",
+            ? t("emails.band_admin.lineOne", {
+                name: actor(one),
+                band: band(one.refTitle),
+              })
+            : t("emails.band_admin.lineMany", { bands: bandList() }),
+          t("emails.band_admin.hint"),
         ],
-        cta: "Voir le groupe",
+        cta: t("emails.seeBand"),
         path: one?.refId ? `/groupes/${one.refId}` : "/groupes",
       };
     case "band_unadmin":
       return {
         subject: one
-          ? `Vous n'êtes plus administrateur de ${one.refTitle ?? "votre groupe"}`
-          : "Vous n'êtes plus administrateur de certains groupes",
+          ? t("emails.band_unadmin.subjectOne", { band: band(one.refTitle) })
+          : t("emails.band_unadmin.subjectMany"),
         lines: [
           one
-            ? `${actorOrSite(one)} vous a retiré le rôle d'administrateur du groupe ${one.refTitle ?? ""}. Vous en restez membre.`
-            : `Vous n'êtes plus administrateur de ${bandList(items)}. Vous en restez membre.`,
+            ? t("emails.band_unadmin.lineOne", {
+                name: actor(one),
+                band: band(one.refTitle),
+              })
+            : t("emails.band_unadmin.lineMany", { bands: bandList() }),
         ],
-        cta: "Voir le groupe",
+        cta: t("emails.seeBand"),
         path: one?.refId ? `/groupes/${one.refId}` : "/groupes",
       };
     case "band_removed":
       return {
         subject: one
-          ? `Vous ne faites plus partie de ${one.refTitle ?? "un groupe"}`
-          : "Vous ne faites plus partie de certains groupes",
+          ? t("emails.band_removed.subjectOne", { band: band(one.refTitle) })
+          : t("emails.band_removed.subjectMany"),
         lines: [
           one
-            ? `${actorOrSite(one)} vous a retiré du groupe ${one.refTitle ?? ""}.`
-            : `Vous avez été retiré de ${bandList(items)}.`,
+            ? t("emails.band_removed.lineOne", {
+                name: actor(one),
+                band: band(one.refTitle),
+              })
+            : t("emails.band_removed.lineMany", { bands: bandList() }),
         ],
-        cta: "Voir mes groupes",
+        cta: t("emails.seeMyBands"),
         path: "/groupes",
       };
     case "band_deleted":
       return {
         subject: one
-          ? `Le groupe ${one.refTitle ?? ""} a été supprimé`
-          : "Des groupes dont vous faisiez partie ont été supprimés",
+          ? t("emails.band_deleted.subjectOne", { band: band(one.refTitle) })
+          : t("emails.band_deleted.subjectMany"),
         lines: [
           one
-            ? `${actorOrSite(one)} a supprimé le groupe ${one.refTitle ?? ""}, dont vous faisiez partie.`
-            : `${bandList(items)} ont été supprimés.`,
+            ? t("emails.band_deleted.lineOne", {
+                name: actor(one),
+                band: band(one.refTitle),
+              })
+            : t("emails.band_deleted.lineMany", { bands: bandList() }),
         ],
-        cta: "Voir mes groupes",
+        cta: t("emails.seeMyBands"),
         path: "/groupes",
       };
   }
 }
 
-/** Auteur d'un changement dans un groupe ; sans auteur (ex. dernier administrateur parti), le site. */
-function actorOrSite(item: EmailItem): string {
-  return item.actorId ? item.actorName : "Ensemble";
-}
-
-function bandList(items: EmailItem[]): string {
-  return listFr([...new Set(items.map((i) => i.refTitle ?? "un groupe"))]);
-}
-
-const REASONS: Record<NotificationKind, string> = {
-  message: "vous avez un message non lu",
-  ad_response: "quelqu'un répond à vos annonces",
-  ad_accepted: "votre réponse à une annonce est acceptée",
-  band_invite: "on vous invite dans un groupe",
-  band_admin: "votre rôle change dans un de vos groupes",
-  band_unadmin: "votre rôle change dans un de vos groupes",
-  band_removed: "on vous retire d'un groupe",
-  band_deleted: "un de vos groupes est supprimé",
-};
-
 /** E-mail complet (texte brut et HTML simple), avec les liens vers le site et le lien de désabonnement. */
 export function renderNotificationEmail(
   email: PlannedEmail,
   baseUrl: string,
+  tr: EmailTranslator,
 ): RenderedEmail {
+  const { t } = tr;
   const base = baseUrl.replace(/\/$/, "");
-  const { subject, lines, cta, path } = content(email);
+  const { subject, lines, cta, path } = content(tr, email);
   const link = `${base}${path}`;
   const unsubscribeUrl = `${base}/notifications/desabonner?jeton=${encodeURIComponent(email.unsubscribeToken)}&type=${email.kind}`;
   const settingsUrl = `${base}/mon-profil#notifications`;
-  const footer = `Vous recevez cet e-mail car vous avez demandé à être prévenu quand ${REASONS[email.kind]}.`;
+  const footer = t(`emails.footer.${email.kind}`);
+  const hello = t("emails.greeting", { name: email.firstName });
+  const unsubscribe = t("emails.unsubscribe");
+  const manage = t("emails.manage");
 
   const text = [
-    `Bonjour ${email.firstName},`,
+    hello,
     "",
     ...lines,
     "",
@@ -326,20 +361,20 @@ export function renderNotificationEmail(
     "",
     "—",
     footer,
-    `Ne plus recevoir ces e-mails : ${unsubscribeUrl}`,
-    `Gérer vos notifications : ${settingsUrl}`,
+    `${unsubscribe} : ${unsubscribeUrl}`,
+    `${manage} : ${settingsUrl}`,
   ].join("\n");
 
   const html = `<!doctype html>
-<html lang="fr"><body style="margin:0;padding:24px;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b">
+<html lang="${tr.lang}" dir="${tr.dir}"><body style="margin:0;padding:24px;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b">
 <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;padding:28px">
 <p style="margin:0 0 20px;font-weight:bold;font-size:18px">Ensemble</p>
-<p style="margin:0 0 12px">Bonjour ${escapeHtml(email.firstName)},</p>
+<p style="margin:0 0 12px">${escapeHtml(hello)}</p>
 ${lines.map((l) => `<p style="margin:0 0 12px">${escapeHtml(l)}</p>`).join("\n")}
 <p style="margin:24px 0"><a href="${escapeHtml(link)}" style="display:inline-block;background:#f59e0b;color:#000000;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:8px">${escapeHtml(cta)}</a></p>
 </div>
 <p style="max-width:520px;margin:16px auto 0;font-size:12px;color:#71717a">${escapeHtml(footer)}<br>
-<a href="${escapeHtml(unsubscribeUrl)}" style="color:#71717a">Ne plus recevoir ces e-mails</a> · <a href="${escapeHtml(settingsUrl)}" style="color:#71717a">Gérer vos notifications</a></p>
+<a href="${escapeHtml(unsubscribeUrl)}" style="color:#71717a">${escapeHtml(unsubscribe)}</a> · <a href="${escapeHtml(settingsUrl)}" style="color:#71717a">${escapeHtml(manage)}</a></p>
 </body></html>`;
 
   return { subject, text, html, unsubscribeUrl };

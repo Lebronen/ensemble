@@ -1,5 +1,4 @@
 import {
-  formatBytes,
   MEDIA_ACCEPT,
   MEDIA_LIMITS,
   type MediaKind,
@@ -8,6 +7,7 @@ import {
 import { Mic, Plus, Square, Star, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useRevalidator } from "react-router";
+import { useI18n } from "~/lib/i18n";
 import { cn } from "~/lib/utils";
 import type { MediaResponse } from "~/routes/api-media";
 
@@ -28,11 +28,10 @@ function send(
       resolve(
         (xhr.response as MediaResponse | null) ?? {
           ok: false,
-          error: "Réponse inattendue du serveur.",
+          error: "media.unexpected",
         },
       );
-    xhr.onerror = () =>
-      resolve({ ok: false, error: "Connexion impossible. Réessayez." });
+    xhr.onerror = () => resolve({ ok: false, error: "media.network" });
     xhr.send(form);
   });
 }
@@ -79,6 +78,7 @@ function MediaSection({
     form.set("ownerId", owner.id);
   };
   const limits = MEDIA_LIMITS[kind];
+  const { t, msg, fmt } = useI18n();
   const revalidator = useRevalidator();
   const input = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState<number | null>(null);
@@ -89,7 +89,10 @@ function MediaSection({
     setError(null);
     if (file.size > limits.maxBytes) {
       setError(
-        `Fichier trop lourd : ${formatBytes(file.size)} (${formatBytes(limits.maxBytes)} maximum).`,
+        t("media.tooBig", {
+          size: fmt.bytes(file.size),
+          max: fmt.bytes(limits.maxBytes),
+        }),
       );
       return;
     }
@@ -120,10 +123,13 @@ function MediaSection({
     <section aria-labelledby={`media-${kind}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 id={`media-${kind}`} className="font-medium">
-          {limits.plural}{" "}
+          {t(`media.kind.${kind}`)}{" "}
           <span className="text-sm font-normal text-muted">
-            ({items.length} / {limits.max}, {formatBytes(limits.maxBytes)} max.
-            chacun)
+            {t("media.count", {
+              count: items.length,
+              max: limits.max,
+              size: fmt.bytes(limits.maxBytes),
+            })}
           </span>
         </h3>
         <div className="flex gap-2">
@@ -138,7 +144,7 @@ function MediaSection({
             onClick={() => input.current?.click()}
             className="flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-sm hover:border-accent disabled:opacity-40"
           >
-            <Upload size={14} aria-hidden /> Ajouter
+            <Upload size={14} aria-hidden /> {t("media.add")}
           </button>
         </div>
       </div>
@@ -164,14 +170,14 @@ function MediaSection({
           </div>
           <p className="mt-1 text-xs text-muted">
             {progress < 1
-              ? `Envoi… ${Math.round(progress * 100)} %`
-              : "Traitement…"}
+              ? t("media.uploading", { percent: Math.round(progress * 100) })
+              : t("media.processing")}
           </p>
         </div>
       )}
       {error && (
         <p role="alert" className="mt-2 text-sm text-red-400">
-          {error}
+          {msg(error)}
         </p>
       )}
 
@@ -183,10 +189,10 @@ function MediaSection({
         >
           <Plus size={16} aria-hidden />
           {kind === "photo"
-            ? "Ajoutez une photo de vous"
+            ? t("media.emptyPhoto")
             : kind === "audio"
-              ? "Ajoutez un extrait ou enregistrez un vocal"
-              : "Ajoutez une vidéo de vous en train de jouer"}
+              ? t("media.emptyAudio")
+              : t("media.emptyVideo")}
         </button>
       ) : (
         <ul
@@ -206,7 +212,7 @@ function MediaSection({
                   (i === 0 ? (
                     <span className="flex items-center gap-1 text-amber-200">
                       <Star size={12} className="fill-current" aria-hidden />{" "}
-                      Principale
+                      {t("media.main")}
                     </span>
                   ) : (
                     <button
@@ -214,16 +220,16 @@ function MediaSection({
                       onClick={() => act("main", m.id)}
                       className="text-muted hover:text-ink"
                     >
-                      Mettre en principale
+                      {t("media.makeMain")}
                     </button>
                   ))}
                 <button
                   type="button"
                   onClick={() => act("delete", m.id)}
-                  aria-label="Supprimer ce média"
-                  className="ml-auto flex items-center gap-1 text-muted hover:text-red-300"
+                  aria-label={t("media.deleteLabel")}
+                  className="ms-auto flex items-center gap-1 text-muted hover:text-red-300"
                 >
-                  <Trash2 size={12} aria-hidden /> Supprimer
+                  <Trash2 size={12} aria-hidden /> {t("media.delete")}
                 </button>
               </div>
             </li>
@@ -333,22 +339,23 @@ function VoiceRecorder({
       setSeconds(0);
       setRecording(true);
     } catch {
-      setError("Micro inaccessible. Autorisez-le dans votre navigateur.");
+      setError("media.micDenied");
     }
   }
 
+  const { t, msg } = useI18n();
   const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   return (
     <span className="flex items-center gap-2">
-      {error && <span className="text-xs text-red-400">{error}</span>}
+      {error && <span className="text-xs text-red-400">{msg(error)}</span>}
       {recording ? (
         <button
           type="button"
           onClick={() => recorder.current?.stop()}
           className="flex items-center gap-1.5 rounded-md bg-red-500 px-3 py-1.5 text-sm font-medium text-white"
         >
-          <Square size={12} className="fill-current" aria-hidden /> Arrêter (
-          {time} / 2:00)
+          <Square size={12} className="fill-current" aria-hidden />{" "}
+          {t("media.stop", { time })}
         </button>
       ) : (
         <button
@@ -356,7 +363,7 @@ function VoiceRecorder({
           onClick={start}
           className="flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-sm hover:border-accent"
         >
-          <Mic size={14} aria-hidden /> Enregistrer un vocal
+          <Mic size={14} aria-hidden /> {t("media.record")}
         </button>
       )}
     </span>

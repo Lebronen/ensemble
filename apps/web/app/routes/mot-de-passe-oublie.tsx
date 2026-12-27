@@ -1,8 +1,9 @@
 import { forgotPasswordSchema } from "@app/shared";
 import { data, Form, Link } from "react-router";
 import { z } from "zod";
-import { Alert, AuthShell, SubmitButton, TextField } from "~/components/form";
+import { AuthShell, SubmitButton, TextField } from "~/components/form";
 import { type FormResult, text } from "~/lib/forms";
+import { metaI18n, useI18n } from "~/lib/i18n";
 import { clientIp, HOUR, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin, publicUrl } from "~/lib/security.server";
 import { createSupabase } from "~/lib/supabase.server";
@@ -10,8 +11,8 @@ import type { Route } from "./+types/mot-de-passe-oublie";
 
 type Result = FormResult<{ email: string }> & { sent?: boolean };
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Mot de passe oublié" },
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: metaI18n(matches).t("auth.forgot.title") },
 ];
 
 export async function action({ request }: Route.ActionArgs) {
@@ -47,25 +48,23 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function ForgotPassword({ actionData }: Route.ComponentProps) {
+  const { t } = useI18n();
   if (actionData?.sent) {
     return (
-      <AuthShell title="Vérifiez vos e-mails">
-        <p>
-          Si un compte existe pour cette adresse, un lien pour choisir un
-          nouveau mot de passe vient d'être envoyé.
-        </p>
+      <AuthShell title={t("auth.forgot.sentTitle")}>
+        <p>{t("auth.forgot.sentBody")}</p>
       </AuthShell>
     );
   }
 
   return (
     <AuthShell
-      title="Mot de passe oublié"
-      subtitle="Indiquez votre adresse e-mail pour recevoir un lien de réinitialisation."
+      title={t("auth.forgot.title")}
+      subtitle={t("auth.forgot.subtitle")}
     >
       <Form method="post" className="space-y-5" noValidate>
         <TextField
-          label="Adresse e-mail"
+          label={t("auth.field.email")}
           name="email"
           type="email"
           autoComplete="email"
@@ -73,14 +72,16 @@ export default function ForgotPassword({ actionData }: Route.ComponentProps) {
           defaultValue={actionData?.values?.email}
           errors={actionData?.errors?.email}
         />
-        <SubmitButton pendingLabel="Envoi…">Envoyer le lien</SubmitButton>
+        <SubmitButton pendingLabel={t("auth.forgot.pending")}>
+          {t("auth.forgot.submit")}
+        </SubmitButton>
       </Form>
       <p className="mt-6 text-sm">
         <Link
           to="/connexion"
           className="text-muted hover:text-ink hover:underline"
         >
-          Retour à la connexion
+          {t("auth.forgot.back")}
         </Link>
       </p>
     </AuthShell>
