@@ -1,4 +1,5 @@
 import { signInSchema } from "@app/shared";
+import { isLocale } from "@app/shared/i18n";
 import { data, Form, Link, redirect, useSearchParams } from "react-router";
 import { z } from "zod";
 import {
@@ -9,6 +10,8 @@ import {
   TextField,
 } from "~/components/form";
 import { type FormResult, text } from "~/lib/forms";
+import { metaI18n, useI18n } from "~/lib/i18n";
+import { getLocale, localeCookie } from "~/lib/i18n.server";
 import { clientIp, MINUTE, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin, safeRedirect } from "~/lib/security.server";
 import { createSupabase, getUser } from "~/lib/supabase.server";
@@ -16,7 +19,9 @@ import type { Route } from "./+types/connexion";
 
 type Values = { email: string };
 
-export const meta: Route.MetaFunction = () => [{ title: "Se connecter" }];
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: metaI18n(matches).t("auth.signIn.title") },
+];
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { user, headers } = await getUser(request);
@@ -48,7 +53,7 @@ export async function action({ request }: Route.ActionArgs) {
     ])
   ) {
     return data<FormResult<Values>>(
-      { formError: "Trop de tentatives. Réessayez dans 15 minutes.", values },
+      { formError: "auth.signIn.tooMany15", values },
       { status: 429 },
     );
   }
@@ -58,48 +63,58 @@ export async function action({ request }: Route.ActionArgs) {
   if (error) {
     const formError =
       error.code === "email_not_confirmed"
-        ? "Confirmez d'abord votre adresse avec le lien reçu par e-mail."
+        ? "auth.signIn.notConfirmed"
         : error.code === "user_banned"
-          ? "Votre compte est suspendu par l'équipe de modération. Le motif vous a été envoyé par e-mail."
+          ? "auth.signIn.banned"
           : error.status === 429
-            ? "Trop de tentatives. Réessayez dans quelques minutes."
+            ? "auth.signIn.tooMany"
             : // Message identique que l'adresse existe ou non.
-              "Adresse e-mail ou mot de passe incorrect.";
+              "auth.signIn.invalid";
     return data<FormResult<Values>>({ formError, values }, { status: 400 });
   }
+
+  // Langue du compte : celle choisie sur un autre appareil, sinon celle utilisée maintenant.
+  const { data: prefs } = await supabase
+    .from("private_profiles")
+    .select("locale")
+    .maybeSingle<{ locale: string | null }>();
+  if (prefs && isLocale(prefs.locale))
+    headers.append("Set-Cookie", localeCookie(prefs.locale));
+  else if (prefs)
+    await supabase.rpc("set_my_locale", { p_locale: getLocale(request) });
 
   return redirect(safeRedirect(formData.get("redirectTo")), { headers });
 }
 
-const notices: Record<string, { tone: "error" | "success"; text: string }> = {
-  confirme: {
-    tone: "success",
-    text: "Adresse confirmée. Vous pouvez vous connecter.",
-  },
-  lien: {
-    tone: "error",
-    text: "Ce lien est invalide ou a expiré. Recommencez la démarche.",
-  },
+const notices: Record<
+  string,
+  { tone: "error" | "success"; text: "auth.signIn.confirmed" | "auth.signIn.badLink" }
+> = {
+  confirme: { tone: "success", text: "auth.signIn.confirmed" },
+  lien: { tone: "error", text: "auth.signIn.badLink" },
 };
 
 export default function SignIn({ actionData }: Route.ComponentProps) {
   const [searchParams] = useSearchParams();
   const notice = notices[searchParams.get("info") ?? ""];
   const errors = actionData?.errors ?? {};
+  const { t } = useI18n();
 
   return (
     <AuthShell
-      title="Se connecter"
+      title={t("auth.signIn.title")}
       subtitle={
         <>
-          Pas encore de compte ?{" "}
+          {t("auth.signIn.noAccount")}{" "}
           <Link to="/inscription" className="text-accent hover:underline">
-            Créer un compte
+            {t("auth.signIn.createAccount")}
           </Link>
         </>
       }
     >
-      {notice && !actionData && <Alert tone={notice.tone}>{notice.text}</Alert>}
+      {notice && !actionData && (
+        <Alert tone={notice.tone}>{t(notice.text)}</Alert>
+      )}
       {actionData?.formError && <Alert>{actionData.formError}</Alert>}
       <Form method="post" className="space-y-5" noValidate>
         <input
@@ -108,7 +123,7 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
           value={searchParams.get("redirectTo") ?? "/"}
         />
         <TextField
-          label="Adresse e-mail"
+          label={t("auth.field.email")}
           name="email"
           type="email"
           autoComplete="username"
@@ -117,20 +132,22 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
           errors={errors.email}
         />
         <PasswordField
-          label="Mot de passe"
+          label={t("auth.field.password")}
           name="password"
           autoComplete="current-password"
           errors={errors.password}
         />
-        <p className="text-right text-sm">
+        <p className="text-end text-sm">
           <Link
             to="/mot-de-passe-oublie"
             className="text-muted hover:text-ink hover:underline"
           >
-            Mot de passe oublié ?
+            {t("auth.signIn.forgot")}
           </Link>
         </p>
-        <SubmitButton pendingLabel="Connexion…">Se connecter</SubmitButton>
+        <SubmitButton pendingLabel={t("auth.signIn.pending")}>
+          {t("auth.signIn.title")}
+        </SubmitButton>
       </Form>
     </AuthShell>
   );

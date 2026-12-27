@@ -1,7 +1,6 @@
 import {
   MODERATION_NOTE_MAX_LENGTH,
   moderationWarningSchema,
-  REPORT_REASONS,
   reportDecisionSchema,
   suspensionSchema,
 } from "@app/shared";
@@ -16,13 +15,16 @@ import {
   Section,
   Select,
 } from "~/components/page";
-import { formatDay } from "~/lib/dates";
 import { text } from "~/lib/forms";
-import { sendEmail, simpleEmail, siteUrl } from "~/lib/mail.server";
+import {
+  localesOf,
+  sendEmail,
+  simpleEmail,
+  siteUrl,
+} from "~/lib/mail.server";
 import { deleteAdFiles } from "~/lib/media.server";
 import {
   PERMANENT_UNTIL,
-  REPORT_STATUS_LABELS,
   SUSPENSION_OPTIONS,
 } from "~/lib/moderation";
 import { requireModerator } from "~/lib/moderation.server";
@@ -32,6 +34,10 @@ import {
 } from "~/lib/moderation-reports.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import type { Route } from "./+types/moderation-signalement";
+import type { Locale } from "@app/shared/i18n";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { i18nFor } from "~/lib/i18n.server";
+import { metaI18n, useI18n } from "~/lib/i18n";
 
 type Intent = "decide" | "delete-content" | "warn" | "suspend" | "lift";
 type Result = {
@@ -41,7 +47,9 @@ type Result = {
   errors?: Partial<Record<string, string[]>>;
 };
 
-export const meta: Route.MetaFunction = () => [{ title: "Signalement" }];
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: metaI18n(matches).t("moderation.report.metaTitle") },
+];
 
 async function loadReport(request: Request, id: string) {
   const session = await requireModerator(request);
@@ -112,7 +120,7 @@ export async function action({ request, params }: Route.ActionArgs) {
           moderator,
           "Message supprimé.",
         );
-        return reply({ ok: true, message: "Le message est supprimé." });
+        return reply({ ok: true, message: "moderation.result.messageDeleted" });
       }
       if (report.ad_id && report.ad_exists) {
         await deleteAdFiles(admin, [report.ad_id]);
@@ -127,9 +135,9 @@ export async function action({ request, params }: Route.ActionArgs) {
           moderator,
           "Annonce supprimée.",
         );
-        return reply({ ok: true, message: "L'annonce est supprimée." });
+        return reply({ ok: true, message: "moderation.result.adDeleted" });
       }
-      return reply({ ok: false, message: "Aucun contenu à supprimer." }, 400);
+      return reply({ ok: false, message: "moderation.result.nothing" }, 400);
     }
     case "warn": {
       const parsed = moderationWarningSchema.safeParse({
@@ -141,20 +149,23 @@ export async function action({ request, params }: Route.ActionArgs) {
           400,
         );
       if (!report.reported_email)
-        return reply({ ok: false, message: "Ce compte n'existe plus." }, 400);
+        return reply({ ok: false, message: "moderation.result.gone" }, 400);
       try {
+        const locale = await recipientLocale(admin, report.reported_id);
+        const { t } = i18nFor(locale);
         await sendEmail(
           simpleEmail({
             to: report.reported_email,
             firstName: report.reported_name,
-            subject: "Avertissement de l'équipe de modération d'Ensemble",
+            locale,
+            subject: t("emails.warning.subject"),
             paragraphs: [
-              "Un de vos contenus ou de vos comportements sur Ensemble nous a été signalé. Après examen, l'équipe de modération vous adresse cet avertissement :",
+              t("emails.warning.p1"),
               parsed.data.message,
-              "En cas de nouveau manquement aux conditions d'utilisation, votre compte pourra être suspendu.",
+              t("emails.warning.p3"),
             ],
             action: {
-              label: "Relire les conditions",
+              label: t("emails.warning.cta"),
               url: `${siteUrl()}/conditions`,
             },
           }),
@@ -162,7 +173,7 @@ export async function action({ request, params }: Route.ActionArgs) {
       } catch (error) {
         console.error("[modération] Avertissement non envoyé :", error);
         return reply(
-          { ok: false, message: "L'e-mail n'a pas pu être envoyé." },
+          { ok: false, message: "moderation.result.mailFailed" },
           500,
         );
       }
@@ -172,7 +183,7 @@ export async function action({ request, params }: Route.ActionArgs) {
         moderator,
         `Avertissement envoyé : ${parsed.data.message}`,
       );
-      return reply({ ok: true, message: "L'avertissement est envoyé." });
+      return reply({ ok: true, message: "moderation.result.warned" });
     }
     case "suspend": {
       const parsed = suspensionSchema.safeParse({
@@ -185,7 +196,7 @@ export async function action({ request, params }: Route.ActionArgs) {
           400,
         );
       if (!report.reported_id || !report.reported_email)
-        return reply({ ok: false, message: "Ce compte n'existe plus." }, 400);
+        return reply({ ok: false, message: "moderation.result.gone" }, 400);
       const option = SUSPENSION_OPTIONS.find(
         (o) => o.value === parsed.data.duration,
       );
@@ -210,20 +221,23 @@ export async function action({ request, params }: Route.ActionArgs) {
       if (banError)
         console.error("[modération] Connexion non bloquée :", banError.message);
       try {
+        const locale = await recipientLocale(admin, report.reported_id);
+        const { t, fmt } = i18nFor(locale);
         await sendEmail(
           simpleEmail({
             to: report.reported_email,
             firstName: report.reported_name,
+            locale,
             subject:
               days === null
-                ? "Votre compte Ensemble est fermé"
-                : "Votre compte Ensemble est suspendu",
+                ? t("emails.suspended.subjectClosed")
+                : t("emails.suspended.subject"),
             paragraphs: [
               days === null
-                ? "Après examen d'un signalement, l'équipe de modération a fermé définitivement votre compte, pour non-respect des conditions d'utilisation."
-                : `Après examen d'un signalement, l'équipe de modération a suspendu votre compte jusqu'au ${formatDay(until)}, pour non-respect des conditions d'utilisation.`,
-              `Motif : ${parsed.data.reason}`,
-              "Pendant la suspension, vos annonces et votre profil ne sont plus visibles et vous ne pouvez pas vous connecter. Pour contester cette décision, répondez à cet e-mail.",
+                ? t("emails.suspended.closed")
+                : t("emails.suspended.until", { date: fmt.day(until) }),
+              t("emails.suspended.reason", { reason: parsed.data.reason }),
+              t("emails.suspended.details"),
             ],
           }),
         );
@@ -239,11 +253,11 @@ export async function action({ request, params }: Route.ActionArgs) {
         moderator,
         `Compte suspendu (${option?.label ?? parsed.data.duration}) : ${parsed.data.reason}`,
       );
-      return reply({ ok: true, message: "Le compte est suspendu." });
+      return reply({ ok: true, message: "moderation.result.suspended" });
     }
     case "lift": {
       if (!report.reported_id)
-        return reply({ ok: false, message: "Ce compte n'existe plus." }, 400);
+        return reply({ ok: false, message: "moderation.result.gone" }, 400);
       const { error } = await admin
         .from("private_profiles")
         .update({ suspended_until: null, suspension_reason: null })
@@ -258,10 +272,10 @@ export async function action({ request, params }: Route.ActionArgs) {
         moderator,
         "Suspension levée.",
       );
-      return reply({ ok: true, message: "La suspension est levée." });
+      return reply({ ok: true, message: "moderation.result.lifted" });
     }
     default:
-      return reply({ ok: false, message: "Requête invalide." }, 400);
+      return reply({ ok: false, message: "moderation.result.invalid" }, 400);
   }
 }
 
@@ -276,8 +290,8 @@ export default function ReportPage({
   const suspended =
     report.reported_suspended_until &&
     new Date(report.reported_suspended_until).getTime() > Date.now();
-  const reason =
-    REPORT_REASONS.find((r) => r.id === report.reason)?.label ?? report.reason;
+  const { t, label, fmt } = useI18n();
+  const reason = label("reason", report.reason);
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -285,14 +299,17 @@ export default function ReportPage({
         to="/moderation"
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"
       >
-        <ArrowLeft size={14} /> Modération
+        <ArrowLeft size={14} className="rtl:rotate-180" /> {t("moderation.back")}
       </Link>
       <PageHeader
         title={reason}
-        subtitle={`Signalement n° ${report.id}, le ${formatDay(report.created_at)}`}
+        subtitle={t("moderation.report.subtitle", {
+          id: report.id,
+          date: fmt.day(report.created_at),
+        })}
         actions={
           <Pill tone={report.status === "ouvert" ? "accent" : "neutral"}>
-            {REPORT_STATUS_LABELS[report.status]}
+            {t(`moderation.status.${report.status}`)}
           </Pill>
         }
       />
@@ -304,64 +321,74 @@ export default function ReportPage({
         </div>
       )}
 
-      <Section title="Signalement">
+      <Section title={t("moderation.report.section")}>
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[180px_1fr]">
-          <dt className="text-muted">Signalé par</dt>
-          <dd>{report.reporter_name ?? "Compte supprimé"}</dd>
-          <dt className="text-muted">Personne visée</dt>
+          <dt className="text-muted">{t("moderation.report.by")}</dt>
           <dd>
-            {report.reported_name ?? "Compte supprimé"}
+            {report.reporter_name ?? t("moderation.report.deletedAccount")}
+          </dd>
+          <dt className="text-muted">{t("moderation.report.target")}</dt>
+          <dd>
+            {report.reported_name ?? t("moderation.report.deletedAccount")}
             {report.reported_email && (
               <span className="text-muted"> · {report.reported_email}</span>
             )}
             {report.reports_against > 1 && (
               <span className="text-muted">
                 {" "}
-                · {report.reports_against} signalements au total
+                ·{" "}
+                {t("moderation.report.total", { count: report.reports_against })}
               </span>
             )}
             {suspended && (
-              <span className="ml-2">
+              <span className="ms-2">
                 <Pill tone="accent">
-                  Suspendu jusqu'au{" "}
-                  {formatDay(report.reported_suspended_until ?? "")}
+                  {t("moderation.report.suspendedUntil", {
+                    date: fmt.day(report.reported_suspended_until ?? ""),
+                  })}
                 </Pill>
               </span>
             )}
           </dd>
           {report.details && (
             <>
-              <dt className="text-muted">Précisions</dt>
+              <dt className="text-muted">{t("moderation.report.details")}</dt>
               <dd className="whitespace-pre-line">{report.details}</dd>
             </>
           )}
           {report.message_body && (
             <>
               <dt className="text-muted">
-                Message signalé{report.message_exists ? "" : " (supprimé)"}
+                {report.message_exists
+                  ? t("moderation.report.message")
+                  : t("moderation.report.messageDeleted")}
               </dt>
               <dd className="whitespace-pre-line rounded-md border border-line px-3 py-2 italic">
-                « {report.message_body} »
+                {t("moderation.report.quote", { text: report.message_body })}
               </dd>
             </>
           )}
           {report.ad_id && (
             <>
-              <dt className="text-muted">Annonce signalée</dt>
+              <dt className="text-muted">{t("moderation.report.ad")}</dt>
               <dd>
                 {report.ad_exists ? (
                   <Link to={`/annonces/${report.ad_id}`} className="underline">
-                    « {report.ad_title} »
+                    {t("moderation.report.quote", { text: report.ad_title ?? "" })}
                   </Link>
                 ) : (
-                  <span>« {report.ad_title} » (supprimée)</span>
+                  <span>
+                    {t("moderation.report.adDeleted", {
+                      title: report.ad_title ?? "",
+                    })}
+                  </span>
                 )}
               </dd>
             </>
           )}
           {report.moderator_note && (
             <>
-              <dt className="text-muted">Journal de modération</dt>
+              <dt className="text-muted">{t("moderation.report.journal")}</dt>
               <dd className="whitespace-pre-line text-muted">
                 {report.moderator_note}
               </dd>
@@ -372,11 +399,11 @@ export default function ReportPage({
 
       {((report.message_id && report.message_exists) ||
         (report.ad_id && report.ad_exists)) && (
-        <Section title="Supprimer le contenu">
+        <Section title={t("moderation.deleteContent.title")}>
           <Form
             method="post"
             onSubmit={(e) => {
-              if (!window.confirm("Supprimer définitivement ce contenu ?"))
+              if (!window.confirm(t("moderation.deleteContent.confirm")))
                 e.preventDefault();
             }}
           >
@@ -388,7 +415,9 @@ export default function ReportPage({
               className={buttonClass.danger}
             >
               <Trash2 size={16} />{" "}
-              {report.ad_id ? "Supprimer l'annonce" : "Supprimer le message"}
+              {report.ad_id
+                ? t("moderation.deleteContent.ad")
+                : t("moderation.deleteContent.message")}
             </button>
           </Form>
         </Section>
@@ -396,24 +425,24 @@ export default function ReportPage({
 
       {report.reported_email && (
         <Section
-          title="Avertir la personne"
-          description="Envoyé par e-mail au nom de l'équipe de modération."
+          title={t("moderation.warn.title")}
+          description={t("moderation.warn.desc")}
         >
           <Form method="post" className="space-y-3" noValidate>
             <input type="hidden" name="intent" value="warn" />
             <TextAreaField
-              label="Avertissement"
+              label={t("moderation.warn.label")}
               name="message"
               maxLength={MODERATION_NOTE_MAX_LENGTH}
               errors={errorsFor("warn").message}
-              placeholder="Ce qui pose problème et ce qui est attendu."
+              placeholder={t("moderation.warn.placeholder")}
             />
             <button
               type="submit"
               disabled={busy}
               className={buttonClass.secondary}
             >
-              <Mail size={16} /> Envoyer l'avertissement
+              <Mail size={16} /> {t("moderation.warn.submit")}
             </button>
           </Form>
         </Section>
@@ -421,8 +450,12 @@ export default function ReportPage({
 
       {report.reported_id && (
         <Section
-          title={suspended ? "Suspension en cours" : "Suspendre le compte"}
-          description="Ses annonces et son profil sont masqués, ses conversations fermées, et la connexion est bloquée. La personne est prévenue par e-mail avec le motif."
+          title={
+            suspended
+              ? t("moderation.suspend.titleActive")
+              : t("moderation.suspend.title")
+          }
+          description={t("moderation.suspend.desc")}
         >
           {suspended ? (
             <Form method="post">
@@ -433,21 +466,25 @@ export default function ReportPage({
                 disabled={busy}
                 className={buttonClass.secondary}
               >
-                <Undo2 size={16} /> Lever la suspension
+                <Undo2 size={16} /> {t("moderation.suspend.lift")}
               </button>
             </Form>
           ) : (
             <Form method="post" className="space-y-3" noValidate>
               <input type="hidden" name="intent" value="suspend" />
-              <Select label="Durée" name="duration" defaultValue="7">
+              <Select
+                label={t("moderation.suspend.duration")}
+                name="duration"
+                defaultValue="7"
+              >
                 {SUSPENSION_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
-                    {o.label}
+                    {t(`moderation.duration.${o.value}`)}
                   </option>
                 ))}
               </Select>
               <TextAreaField
-                label="Motif (envoyé à la personne)"
+                label={t("moderation.suspend.reason")}
                 name="reason"
                 maxLength={1000}
                 errors={errorsFor("suspend").reason}
@@ -457,7 +494,7 @@ export default function ReportPage({
                 disabled={busy}
                 className={buttonClass.danger}
               >
-                <Ban size={16} /> Suspendre
+                <Ban size={16} /> {t("moderation.suspend.submit")}
               </button>
             </Form>
           )}
@@ -465,11 +502,11 @@ export default function ReportPage({
       )}
 
       {report.status === "ouvert" && (
-        <Section title="Classer le signalement">
+        <Section title={t("moderation.decide.title")}>
           <Form method="post" className="space-y-3" noValidate>
             <input type="hidden" name="intent" value="decide" />
             <TextAreaField
-              label="Note interne (facultative)"
+              label={t("moderation.decide.note")}
               name="note"
               maxLength={MODERATION_NOTE_MAX_LENGTH}
               errors={errorsFor("decide").note}
@@ -482,7 +519,7 @@ export default function ReportPage({
                 disabled={busy}
                 className={buttonClass.primary}
               >
-                <Check size={16} /> Traité
+                <Check size={16} /> {t("moderation.decide.handled")}
               </button>
               <button
                 type="submit"
@@ -491,7 +528,7 @@ export default function ReportPage({
                 disabled={busy}
                 className={buttonClass.secondary}
               >
-                <X size={16} /> Sans suite
+                <X size={16} /> {t("moderation.decide.dismissed")}
               </button>
             </div>
           </Form>
@@ -499,4 +536,13 @@ export default function ReportPage({
       )}
     </div>
   );
+}
+
+/** Langue de la personne signalée, pour lui écrire (français si inconnue). */
+async function recipientLocale(
+  admin: SupabaseClient,
+  id: string | null,
+): Promise<Locale> {
+  if (!id) return "fr";
+  return (await localesOf(admin, [id])).get(id) ?? "fr";
 }

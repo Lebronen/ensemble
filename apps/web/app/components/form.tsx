@@ -1,7 +1,8 @@
-import { PASSWORD_RULES } from "@app/shared";
+import { PASSWORD_MIN_LENGTH, PASSWORD_RULES } from "@app/shared";
 import { Check, Circle, Eye, EyeOff } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { useNavigation } from "react-router";
+import { useI18n } from "~/lib/i18n";
 import { cn } from "~/lib/utils";
 
 export function AuthShell({
@@ -26,11 +27,12 @@ const inputClass =
   "w-full rounded-md border border-line bg-panel px-3 py-2 text-ink outline-none placeholder:text-muted focus:border-accent aria-[invalid=true]:border-red-500";
 
 export function FieldErrors({ id, errors }: { id: string; errors?: string[] }) {
+  const { msg } = useI18n();
   if (!errors?.length) return null;
   return (
     <ul id={id} className="mt-1 text-sm text-red-400">
       {errors.map((e) => (
-        <li key={e}>{e}</li>
+        <li key={e}>{msg(e)}</li>
       ))}
     </ul>
   );
@@ -95,6 +97,7 @@ export function PasswordField({
   showRules?: boolean;
 }) {
   const id = useId();
+  const { t } = useI18n();
   const [visible, setVisible] = useState(false);
   const [value, setValue] = useState("");
   const describedBy =
@@ -122,17 +125,17 @@ export function PasswordField({
           maxLength={256}
           aria-invalid={errors?.length ? true : undefined}
           aria-describedby={describedBy}
-          className={cn(inputClass, "pr-12 [&::-ms-reveal]:hidden")}
+          className={cn(inputClass, "pe-12 [&::-ms-reveal]:hidden")}
         />
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-label={
-            visible ? "Masquer le mot de passe" : "Afficher le mot de passe"
+            visible ? t("common.form.hidePassword") : t("common.form.showPassword")
           }
           aria-controls={id}
           aria-pressed={visible}
-          className="absolute inset-y-0 right-0 z-10 flex w-11 items-center justify-center rounded-r-md text-muted hover:text-ink"
+          className="absolute inset-y-0 end-0 z-10 flex w-11 items-center justify-center rounded-e-md text-muted hover:text-ink"
         >
           {visible ? <EyeOff size={18} /> : <Eye size={18} />}
         </button>
@@ -157,9 +160,11 @@ export function PasswordField({
                 ) : (
                   <Circle size={14} aria-hidden />
                 )}
-                {rule.label}
+                {t(`errors.passwordRule.${rule.id}`, {
+                  min: PASSWORD_MIN_LENGTH,
+                })}
                 <span className="sr-only">
-                  {ok ? " : respecté" : " : manquant"}
+                  {ok ? t("common.form.ruleOk") : t("common.form.ruleMissing")}
                 </span>
               </li>
             );
@@ -282,7 +287,7 @@ export function TextAreaField({
         aria-invalid={errors?.length ? true : undefined}
         className={cn(inputClass, "resize-y")}
       />
-      <p className="mt-1 text-right text-xs text-muted">
+      <p className="mt-1 text-end text-xs text-muted">
         {count} / {maxLength}
       </p>
       <FieldErrors id={`${id}-errors`} errors={errors} />
@@ -317,6 +322,7 @@ export function Alert({
   tone?: "error" | "success";
   children: ReactNode;
 }) {
+  const { msg } = useI18n();
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
@@ -327,7 +333,7 @@ export function Alert({
           : "border-emerald-500/40 bg-emerald-500/10 text-emerald-200",
       )}
     >
-      {children}
+      {typeof children === "string" ? msg(children) : children}
     </div>
   );
 }

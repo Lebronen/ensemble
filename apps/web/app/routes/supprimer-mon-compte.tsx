@@ -6,11 +6,15 @@ import { HOUR, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/supprimer-mon-compte";
+import { messageKey } from "@app/shared/i18n";
+import { getI18n } from "~/lib/i18n.server";
+import { metaI18n, useI18n } from "~/lib/i18n";
 
-const CONFIRMATION = "SUPPRIMER";
+/** Mot à taper pour confirmer, dans la langue de la personne (« SUPPRIMER » est toujours accepté). */
+const confirmationWords = (word: string) => new Set([word.toUpperCase(), "SUPPRIMER"]);
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Supprimer mon compte" },
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: metaI18n(matches).t("profile.deleteAccount") },
 ];
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -22,15 +26,21 @@ export async function action({ request }: Route.ActionArgs) {
   assertSameOrigin(request);
   const { supabase, user, headers } = await requireUser(request);
   const formData = await request.formData();
-  if (text(formData, "confirmation").trim().toUpperCase() !== CONFIRMATION) {
+  const { t } = getI18n(request);
+  const word = t("profile.delete.confirmWord");
+  if (
+    !confirmationWords(word).has(
+      text(formData, "confirmation").trim().toLocaleUpperCase(),
+    )
+  ) {
     return data(
-      { error: `Tapez ${CONFIRMATION} pour confirmer.` },
+      { error: messageKey("profile.delete.typeToConfirm", { word }) },
       { status: 400, headers },
     );
   }
   if (!withinLimits([[`delete:${user.id}`, 5, HOUR]])) {
     return data(
-      { error: "Trop de tentatives. Réessayez plus tard." },
+      { error: "profile.delete.tooMany" },
       { status: 429, headers },
     );
   }
@@ -45,7 +55,7 @@ export async function action({ request }: Route.ActionArgs) {
       error.message,
     );
     return data(
-      { error: "La suppression a échoué. Réessayez ou contactez-nous." },
+      { error: "profile.delete.failed" },
       { status: 500, headers },
     );
   }
@@ -55,32 +65,26 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function DeleteAccount({ actionData }: Route.ComponentProps) {
+  const { t, rich } = useI18n();
+  const word = t("profile.delete.confirmWord");
   return (
-    <AuthShell title="Supprimer mon compte">
-      <p>La suppression est immédiate et définitive. Elle efface :</p>
-      <ul className="mt-2 list-disc space-y-1 pl-6 text-muted">
-        <li>
-          votre compte, votre profil, votre adresse e-mail, vos photos, vocaux
-          et vidéos ;
-        </li>
-        <li>
-          toutes vos conversations, y compris chez les personnes avec qui vous
-          avez échangé ;
-        </li>
-        <li>vos annonces et vos réponses aux annonces ;</li>
-        <li>
-          votre place dans vos groupes (un groupe dont vous êtes le dernier
-          membre inscrit est supprimé) ;
-        </li>
-        <li>les personnes que vous avez bloquées.</li>
+    <AuthShell title={t("profile.deleteAccount")}>
+      <p>{t("profile.delete.intro")}</p>
+      <ul className="mt-2 list-disc space-y-1 ps-6 text-muted">
+        <li>{t("profile.delete.item1")}</li>
+        <li>{t("profile.delete.item2")}</li>
+        <li>{t("profile.delete.item3")}</li>
+        <li>{t("profile.delete.item4")}</li>
+        <li>{t("profile.delete.item5")}</li>
       </ul>
       <p className="mt-3 text-sm text-muted">
-        Les signalements qui vous concernent sont conservés un an, sans lien
-        avec votre compte. Pensez à{" "}
-        <a href="/api/mes-donnees" className="text-accent underline">
-          télécharger vos données
-        </a>{" "}
-        avant.
+        {rich("profile.delete.reports", {
+          download: (c) => (
+            <a href="/api/mes-donnees" className="text-accent underline">
+              {c}
+            </a>
+          ),
+        })}
       </p>
       {actionData?.error && (
         <div className="mt-6">
@@ -90,7 +94,11 @@ export default function DeleteAccount({ actionData }: Route.ComponentProps) {
       <Form method="post" className="mt-6 space-y-4">
         <label className="block text-sm">
           <span className="mb-1 block font-medium">
-            Tapez <strong>{CONFIRMATION}</strong> pour confirmer
+            {rich(
+              "profile.delete.typeLabel",
+              { word: (c) => <strong>{c}</strong> },
+              { word },
+            )}
           </span>
           <input
             name="confirmation"
@@ -104,13 +112,13 @@ export default function DeleteAccount({ actionData }: Route.ComponentProps) {
             type="submit"
             className="rounded-md bg-red-500 px-4 py-2.5 font-medium text-white hover:bg-red-400"
           >
-            Supprimer définitivement mon compte
+            {t("profile.delete.submit")}
           </button>
           <Link
             to="/mon-profil"
             className="rounded-md px-4 py-2.5 text-muted hover:text-ink"
           >
-            Annuler
+            {t("profile.cancel")}
           </Link>
         </div>
       </Form>

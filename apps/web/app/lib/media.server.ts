@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { detectMedia, MEDIA_LIMITS, type MediaKind } from "@app/shared/media";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import sharp from "sharp";
+import { messageKey } from "@app/shared/i18n";
 
 export const MEDIA_BUCKET = "profile-media";
 
@@ -76,15 +77,18 @@ export async function uploadMedia(
   if (owner.type === "ad" && kind !== "photo")
     return {
       ok: false,
-      error: "Seules les photos sont acceptées sur une annonce.",
+      error: "media.adPhotosOnly",
     };
   const limits = MEDIA_LIMITS[kind];
   const { table, column, folder } = target(owner);
-  if (file.size === 0) return { ok: false, error: "Le fichier est vide." };
+  if (file.size === 0) return { ok: false, error: "media.emptyFile" };
   if (file.size > limits.maxBytes) {
     return {
       ok: false,
-      error: `Fichier trop lourd (${Math.round(limits.maxBytes / 1024 / 1024)} Mo maximum pour une ${limits.label}).`,
+      error: messageKey("media.tooBigFor", {
+        max: Math.round(limits.maxBytes / 1024 / 1024),
+        kind,
+      }),
     };
   }
 
@@ -96,7 +100,7 @@ export async function uploadMedia(
   if ((count ?? 0) >= limits.max) {
     return {
       ok: false,
-      error: `Vous avez atteint la limite de ${limits.max} pour ce type de média. Supprimez-en un d'abord.`,
+      error: messageKey("media.limitReached", { max: limits.max }),
     };
   }
 
@@ -110,7 +114,7 @@ export async function uploadMedia(
     }[kind];
     return {
       ok: false,
-      error: `Format non reconnu. Formats acceptés : ${expected}.`,
+      error: messageKey("media.badFormat", { formats: expected }),
     };
   }
 
@@ -126,7 +130,7 @@ export async function uploadMedia(
       console.warn("Photo illisible :", error);
       return {
         ok: false,
-        error: "Cette image n'a pas pu être lue. Essayez un autre fichier.",
+        error: "media.unreadableImage",
       };
     }
   }
@@ -141,7 +145,7 @@ export async function uploadMedia(
     });
   if (uploadError) {
     console.error("Envoi vers le stockage impossible :", uploadError.message);
-    return { ok: false, error: "L'envoi a échoué. Réessayez." };
+    return { ok: false, error: "media.uploadFailed" };
   }
 
   const { data: last } = await supabase
@@ -178,8 +182,8 @@ export async function uploadMedia(
     return {
       ok: false,
       error: limit
-        ? "Limite atteinte pour ce type de média."
-        : "L'envoi a échoué. Réessayez.",
+        ? "media.limitShort"
+        : "media.uploadFailed",
     };
   }
   return { ok: true, id };

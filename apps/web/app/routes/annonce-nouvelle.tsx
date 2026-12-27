@@ -22,6 +22,7 @@ import { HOUR, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/annonce-nouvelle";
+import { metaI18n, useI18n } from "~/lib/i18n";
 
 type Values = {
   bandId: string;
@@ -39,8 +40,8 @@ type Values = {
   cityCodeLabel: string;
 };
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Publier une annonce" },
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: metaI18n(matches).t("ads.new.title") },
 ];
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -107,7 +108,7 @@ export async function action({ request }: Route.ActionArgs) {
     return data<FormResult<Values>>(
       {
         errors: z.flattenError(parsed.error).fieldErrors,
-        formError: "Certains champs sont à corriger.",
+        formError: "ads.new.fixFields",
         values,
       },
       { status: 400, headers },
@@ -115,7 +116,7 @@ export async function action({ request }: Route.ActionArgs) {
   }
   if (!withinLimits([[`ads:${user.id}`, 10, HOUR]])) {
     return data<FormResult<Values>>(
-      { formError: "Trop d'annonces publiées. Réessayez plus tard.", values },
+      { formError: "ads.new.tooMany", values },
       { status: 429, headers },
     );
   }
@@ -124,7 +125,7 @@ export async function action({ request }: Route.ActionArgs) {
     return data<FormResult<Values>>(
       {
         errors: {
-          cityCode: ["Commune introuvable. Réessayez dans un instant."],
+          cityCode: ["ads.new.cityNotFound"],
         },
         values,
       },
@@ -155,8 +156,8 @@ export async function action({ request }: Route.ActionArgs) {
   if (error || !ad) {
     const message =
       error?.code === "42501"
-        ? "Vous ne pouvez publier qu'en votre nom ou au nom d'un groupe que vous administrez."
-        : rpcError(error, "La publication a échoué. Réessayez.");
+        ? "ads.new.notYourBand"
+        : rpcError(error, "ads.new.failed");
     return data<FormResult<Values>>(
       { formError: message, values },
       { status: 400, headers },
@@ -172,17 +173,18 @@ export default function NewAd({
   const { adminBands, preselected, genres, city } = loaderData;
   const values: Partial<Values> = actionData?.values ?? {};
   const errors = actionData?.errors ?? {};
+  const { t } = useI18n();
   return (
     <AuthShell
-      title="Publier une annonce"
-      subtitle={`Elle reste en ligne ${AD_LIFETIME_DAYS} jours. Les personnes intéressées vous répondent ; vous choisissez avec qui ouvrir une conversation. Vous pourrez ajouter des photos juste après.`}
+      title={t("ads.new.title")}
+      subtitle={t("ads.new.subtitle", { days: AD_LIFETIME_DAYS })}
     >
       {actionData?.formError && <Alert>{actionData.formError}</Alert>}
       <Form method="post" className="space-y-6" noValidate>
         {adminBands.length > 0 ? (
           <div>
             <label htmlFor="bandId" className="mb-1 block text-sm font-medium">
-              Publier au nom de
+              {t("ads.new.as")}
             </label>
             <select
               id="bandId"
@@ -190,10 +192,10 @@ export default function NewAd({
               defaultValue={values.bandId ?? preselected}
               className="w-full rounded-md border border-line bg-panel px-3 py-2 text-ink"
             >
-              <option value="">Moi-même</option>
+              <option value="">{t("ads.new.myself")}</option>
               {adminBands.map((b) => (
                 <option key={b.id} value={b.id}>
-                  {b.name} (groupe)
+                  {t("ads.new.bandOption", { name: b.name })}
                 </option>
               ))}
             </select>
@@ -203,31 +205,31 @@ export default function NewAd({
         )}
         <AdFields values={values} defaultGenres={genres} errors={errors} />
         <TextField
-          label="Titre"
+          label={t("ads.new.titleField")}
           name="title"
           required
           maxLength={AD_TITLE_MAX_LENGTH}
-          placeholder="Ex. : Groupe de rock cherche batteur, Vends guitare Fender Telecaster…"
+          placeholder={t("ads.new.titlePlaceholder")}
           defaultValue={values.title}
           errors={errors.title}
         />
         <TextAreaField
-          label="Votre annonce"
+          label={t("ads.new.body")}
           name="body"
           maxLength={AD_BODY_MAX_LENGTH}
           defaultValue={values.body}
           errors={errors.body}
-          placeholder="Votre projet, l'état du matériel, le contenu des cours, les dates, les conditions…"
+          placeholder={t("ads.new.bodyPlaceholder")}
         />
         <CityField
           name="cityCode"
-          label="Ville"
+          label={t("ads.new.city")}
           defaultCode={values.cityCode ?? city.code}
           defaultLabel={values.cityCodeLabel ?? city.label}
           errors={errors.cityCode}
         />
-        <SubmitButton pendingLabel="Publication…">
-          Publier l'annonce
+        <SubmitButton pendingLabel={t("ads.new.pending")}>
+          {t("ads.new.submit")}
         </SubmitButton>
       </Form>
     </AuthShell>

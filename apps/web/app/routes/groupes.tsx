@@ -1,4 +1,4 @@
-import { GENRES, labelOf, optionLabel } from "@app/shared";
+import { GENRES } from "@app/shared";
 import { Check, MapPin, Plus, Users, X } from "lucide-react";
 import { data, Form, Link, useNavigation } from "react-router";
 import { Alert } from "~/components/form";
@@ -16,14 +16,16 @@ import {
   rpcError,
   UUID,
 } from "~/lib/bands.server";
-import { shortDate } from "~/lib/dates";
 import { text } from "~/lib/forms";
 import { MINUTE, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/groupes";
+import { metaI18n, useI18n } from "~/lib/i18n";
 
-export const meta: Route.MetaFunction = () => [{ title: "Groupes" }];
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: metaI18n(matches).t("bands.title") },
+];
 
 /** Changement concernant le membre dans un de ses groupes (voir la fonction `my_band_events`). */
 export type BandEvent = {
@@ -89,10 +91,10 @@ export async function action({ request }: Route.ActionArgs) {
   const band = text(formData, "band");
   const intent = text(formData, "intent");
   if (!UUID.test(band) || !["accept", "decline"].includes(intent))
-    return data({ error: "Requête invalide." }, { status: 400, headers });
+    return data({ error: "bands.invalid" }, { status: 400, headers });
   if (!withinLimits([[`bands:${user.id}`, 60, 10 * MINUTE]]))
     return data(
-      { error: "Trop d'actions. Réessayez dans quelques minutes." },
+      { error: "bands.tooMany" },
       { status: 429, headers },
     );
   const { error } = await supabase.rpc("answer_band_invitation", {
@@ -109,14 +111,15 @@ export default function Bands({
 }: Route.ComponentProps) {
   const { invitations, memberships, others, genre, events } = loaderData;
   const busy = useNavigation().state === "submitting";
+  const { t, rich, label, fmt } = useI18n();
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader
-        title="Groupes"
-        subtitle="Créez la page de votre groupe, invitez ses membres et publiez des annonces en son nom."
+        title={t("bands.title")}
+        subtitle={t("bands.subtitle")}
         actions={
           <Link to="/groupes/nouveau" className={buttonClass.primary}>
-            <Plus size={16} /> Créer un groupe
+            <Plus size={16} /> {t("bands.create")}
           </Link>
         }
       />
@@ -127,7 +130,7 @@ export default function Bands({
       )}
 
       {invitations.length > 0 && (
-        <Section title="Invitations">
+        <Section title={t("bands.invitations")}>
           <ul className="space-y-3">
             {invitations.map(({ band }) => (
               <li
@@ -135,14 +138,20 @@ export default function Bands({
                 className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/50 bg-accent/5 p-4"
               >
                 <p>
-                  Vous êtes invité à rejoindre{" "}
-                  <Link
-                    to={`/groupes/${band.id}`}
-                    className="font-semibold underline"
-                  >
-                    {band.name}
-                  </Link>
-                  .
+                  {rich(
+                    "bands.invited",
+                    {
+                      band: (c) => (
+                        <Link
+                          to={`/groupes/${band.id}`}
+                          className="font-semibold underline"
+                        >
+                          {c}
+                        </Link>
+                      ),
+                    },
+                    { name: band.name },
+                  )}
                 </p>
                 <Form method="post" className="flex gap-2">
                   <input type="hidden" name="band" value={band.id} />
@@ -153,7 +162,7 @@ export default function Bands({
                     disabled={busy}
                     className={buttonClass.primary}
                   >
-                    <Check size={16} /> Rejoindre
+                    <Check size={16} /> {t("bands.join")}
                   </button>
                   <button
                     type="submit"
@@ -162,7 +171,7 @@ export default function Bands({
                     disabled={busy}
                     className={buttonClass.secondary}
                   >
-                    <X size={16} /> Refuser
+                    <X size={16} /> {t("bands.refuse")}
                   </button>
                 </Form>
               </li>
@@ -173,8 +182,8 @@ export default function Bands({
 
       {events.length > 0 && (
         <Section
-          title="Nouveautés"
-          description="Ce qui a changé pour vous dans vos groupes ces 30 derniers jours."
+          title={t("bands.news")}
+          description={t("bands.newsDesc")}
         >
           <ul className="divide-y divide-line rounded-xl border border-line bg-panel">
             {events.map((e) => (
@@ -186,9 +195,9 @@ export default function Bands({
                   <BandEventText event={e} />
                 </p>
                 <div className="flex items-center gap-2">
-                  {e.is_new && <Pill tone="new">Nouveau</Pill>}
+                  {e.is_new && <Pill tone="new">{t("bands.newTag")}</Pill>}
                   <span className="text-xs text-muted">
-                    {shortDate(e.created_at)}
+                    {fmt.shortDate(e.created_at)}
                   </span>
                 </div>
               </li>
@@ -197,45 +206,43 @@ export default function Bands({
         </Section>
       )}
 
-      <Section title="Mes groupes">
+      <Section title={t("bands.mine")}>
         {memberships.length === 0 ? (
-          <EmptyState>
-            Vous ne faites encore partie d'aucun groupe sur Ensemble.
-          </EmptyState>
+          <EmptyState>{t("bands.noneMine")}</EmptyState>
         ) : (
           <BandGrid
             bands={memberships.map((m) => ({
               ...m.band,
-              badge: m.role === "admin" ? "Administrateur" : "Membre",
+              badge: m.role === "admin" ? t("bands.admin") : t("bands.member"),
             }))}
           />
         )}
       </Section>
 
-      <Section title="Découvrir des groupes">
+      <Section title={t("bands.discover")}>
         <Form
           method="get"
           className="mb-4 flex flex-wrap gap-2 text-sm"
           onChange={(e) => e.currentTarget.requestSubmit()}
         >
           <label className="flex items-center gap-2">
-            <span className="sr-only">Style</span>
+            <span className="sr-only">{t("bands.style")}</span>
             <select
               name="style"
               defaultValue={genre}
               className="rounded-md border border-line bg-panel px-2 py-1.5 text-ink"
             >
-              <option value="">Tous les styles</option>
+              <option value="">{t("bands.allStyles")}</option>
               {GENRES.map((g) => (
                 <option key={g.id} value={g.id}>
-                  {g.label}
+                  {label("genre", g.id)}
                 </option>
               ))}
             </select>
           </label>
         </Form>
         {others.length === 0 ? (
-          <EmptyState>Aucun groupe pour l'instant.</EmptyState>
+          <EmptyState>{t("bands.noneOthers")}</EmptyState>
         ) : (
           <BandGrid bands={others} />
         )}
@@ -254,6 +261,7 @@ type BandSummary = {
 };
 
 function BandGrid({ bands }: { bands: BandSummary[] }) {
+  const { t, option, instrument, fmt } = useI18n();
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {bands.map((band) => (
@@ -277,14 +285,15 @@ function BandGrid({ bands }: { bands: BandSummary[] }) {
             {band.genres.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {band.genres.map((g) => (
-                  <Pill key={g}>{optionLabel(g)}</Pill>
+                  <Pill key={g}>{option(g)}</Pill>
                 ))}
               </div>
             )}
             {band.seeking && band.seeking.length > 0 && (
               <p className="mt-3 text-sm">
-                Recherche :{" "}
-                {band.seeking.map((s) => labelOf(s).toLowerCase()).join(", ")}
+                {t("bands.seeking", {
+                  what: fmt.list(band.seeking.map((s) => instrument(s))),
+                })}
               </p>
             )}
           </Link>
@@ -296,43 +305,25 @@ function BandGrid({ bands }: { bands: BandSummary[] }) {
 
 /** Phrase décrivant un changement ; lien vers le groupe s'il existe encore et qu'on y a accès. */
 function BandEventText({ event }: { event: BandEvent }) {
-  const who = event.actor_name ?? "Ensemble";
-  const name = event.band_name ?? "un groupe";
-  const band =
-    event.band_id && event.kind !== "band_deleted" ? (
-      <Link
-        to={`/groupes/${event.band_id}`}
-        className="font-semibold underline-offset-2 hover:underline"
-      >
-        {name}
-      </Link>
-    ) : (
-      <span className="font-semibold">{name}</span>
-    );
-  switch (event.kind) {
-    case "band_admin":
-      return (
-        <>
-          {who} vous a nommé administrateur de {band}.
-        </>
-      );
-    case "band_unadmin":
-      return (
-        <>
-          {who} vous a retiré le rôle d'administrateur de {band}.
-        </>
-      );
-    case "band_removed":
-      return (
-        <>
-          {who} vous a retiré du groupe {band}.
-        </>
-      );
-    case "band_deleted":
-      return (
-        <>
-          {who} a supprimé le groupe {band}.
-        </>
-      );
-  }
+  const { t, rich } = useI18n();
+  const who = event.actor_name ?? t("bands.event.someone");
+  const name = event.band_name ?? t("bands.event.aBand");
+  const linked = event.band_id && event.kind !== "band_deleted";
+  return rich(
+    `bands.event.${event.kind}`,
+    {
+      band: (c) =>
+        linked ? (
+          <Link
+            to={`/groupes/${event.band_id}`}
+            className="font-semibold underline-offset-2 hover:underline"
+          >
+            {c}
+          </Link>
+        ) : (
+          <span className="font-semibold">{c}</span>
+        ),
+    },
+    { who, name },
+  );
 }

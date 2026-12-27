@@ -18,6 +18,7 @@ import { HOUR, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/annonce-modifier";
+import { metaI18n, useI18n } from "~/lib/i18n";
 
 type Values = {
   category: string;
@@ -51,7 +52,9 @@ type AdRow = {
   city_code: string | null;
 };
 
-export const meta: Route.MetaFunction = () => [{ title: "Modifier l'annonce" }];
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: metaI18n(matches).t("ads.edit.title") },
+];
 
 /**
  * Annonce gérée par le membre connecté (la base ne renvoie que ses annonces et celles des groupes
@@ -122,7 +125,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     return data<FormResult<Values>>(
       {
         errors: z.flattenError(parsed.error).fieldErrors,
-        formError: "Certains champs sont à corriger.",
+        formError: "ads.new.fixFields",
         values,
       },
       { status: 400, headers },
@@ -130,7 +133,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   }
   if (!withinLimits([[`ad-edit:${user.id}`, 30, HOUR]])) {
     return data<FormResult<Values>>(
-      { formError: "Trop de modifications. Réessayez plus tard.", values },
+      { formError: "ads.edit.tooMany", values },
       { status: 429, headers },
     );
   }
@@ -140,7 +143,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     const commune = await getCommune(input.cityCode);
     if (!commune) {
       return data<FormResult<Values>>(
-        { errors: { cityCode: ["Commune introuvable."] }, values },
+        { errors: { cityCode: ["ads.edit.cityNotFound"] }, values },
         { status: 400, headers },
       );
     }
@@ -170,7 +173,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   if (error) {
     return data<FormResult<Values>>(
       {
-        formError: rpcError(error, "La modification a échoué. Réessayez."),
+        formError: rpcError(error, "ads.edit.failed"),
         values,
       },
       { status: 400, headers },
@@ -186,16 +189,14 @@ export default function EditAd({
   const { id } = loaderData;
   const values: Partial<Values> = actionData?.values ?? loaderData.values;
   const errors = actionData?.errors ?? {};
+  const { t } = useI18n();
   return (
-    <AuthShell
-      title="Modifier l'annonce"
-      subtitle="Les réponses déjà reçues sont conservées. L'annonce indiquera la date de modification ; sa date de fin ne change pas."
-    >
+    <AuthShell title={t("ads.edit.title")} subtitle={t("ads.edit.subtitle")}>
       <Link
         to={`/annonces/${id}`}
         className="mb-6 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"
       >
-        <ArrowLeft size={14} /> Retour à l'annonce
+        <ArrowLeft size={14} className="rtl:rotate-180" /> {t("ads.edit.back")}
       </Link>
       {actionData?.formError && <Alert>{actionData.formError}</Alert>}
       <Form method="post" className="space-y-6" noValidate>
@@ -205,7 +206,7 @@ export default function EditAd({
           errors={errors}
         />
         <TextField
-          label="Titre"
+          label={t("ads.new.titleField")}
           name="title"
           required
           maxLength={AD_TITLE_MAX_LENGTH}
@@ -213,7 +214,7 @@ export default function EditAd({
           errors={errors.title}
         />
         <TextAreaField
-          label="Votre annonce"
+          label={t("ads.new.body")}
           name="body"
           maxLength={AD_BODY_MAX_LENGTH}
           defaultValue={values.body}
@@ -221,13 +222,13 @@ export default function EditAd({
         />
         <CityField
           name="cityCode"
-          label="Ville"
+          label={t("ads.new.city")}
           defaultCode={values.cityCode ?? ""}
           defaultLabel={values.cityCodeLabel ?? ""}
           errors={errors.cityCode}
         />
-        <SubmitButton pendingLabel="Enregistrement…">
-          Enregistrer les modifications
+        <SubmitButton pendingLabel={t("ads.edit.saving")}>
+          {t("ads.edit.submit")}
         </SubmitButton>
       </Form>
     </AuthShell>

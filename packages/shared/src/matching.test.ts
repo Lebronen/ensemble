@@ -69,7 +69,7 @@ test("un guitariste voit d'abord la vente de guitare, avant celle de batterie", 
   ];
   expect(order(guitarist, ads)).toBe("guitar-sale,drums-sale");
   expect(rankAds(guitarist, ads, now)[0]?.reasons[0]).toBe(
-    "Matériel de guitare, que vous jouez",
+    'reasons.gearYouPlay|{"instruments":"guitare"}',
   );
 });
 
@@ -81,7 +81,7 @@ test("une demande de cours est mise en avant pour qui maîtrise l'instrument, pa
     instruments: ["violon"],
   });
   expect(suggestAds(viewer, [lesson], now)[0]?.reasons[0]).toBe(
-    "Cherche des cours de violon, que vous maîtrisez",
+    'reasons.wantsLessons|{"instruments":"violon"}',
   );
   const beginner: Viewer = {
     ...viewer,
@@ -110,7 +110,7 @@ test("des cours proposés intéressent davantage un débutant qu'un confirmé", 
 test("un lieu qui cherche des artistes sans préciser d'instrument est mis en avant pour tous", () => {
   const gig = ad({ id: "bar", category: "prestations", direction: "request" });
   expect(suggestAds(viewer, [gig], now)[0]?.reasons[0]).toBe(
-    "Cherche des artistes",
+    "reasons.seeksArtists",
   );
 });
 
@@ -186,9 +186,9 @@ test("réponses : d'abord celles qui jouent l'instrument recherché, au meilleur
     "drums-pro,drums-beginner,guitar",
   );
   expect(ranked[0]?.reasons[0]).toBe(
-    "Joue batterie (professionnel), comme recherché",
+    'reasons.playsWithLevel|{"instruments":"batterie","level":"professionnel"}',
   );
-  expect(ranked[2]?.reasons[0]).toBe("Ne joue pas ce que recherche l'annonce");
+  expect(ranked[2]?.reasons[0]).toBe("reasons.doesNotPlay");
 });
 
 test("les poids totalisent 1", () => {

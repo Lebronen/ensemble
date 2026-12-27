@@ -6,21 +6,23 @@ import { text } from "~/lib/forms";
 import { HOUR, withinLimits } from "~/lib/rate-limit.server";
 import { createSupabase } from "~/lib/supabase.server";
 import type { Route } from "./+types/notifications-desabonner";
+import { metaI18n, useI18n } from "~/lib/i18n";
 
-const KINDS: Record<string, string> = {
-  message: "pour vos messages non lus",
-  ad_response: "pour les annonces",
-  ad_accepted: "pour les annonces",
-  band_invite: "pour vos groupes",
-  band_admin: "pour vos groupes",
-  band_unadmin: "pour vos groupes",
-  band_removed: "pour vos groupes",
-  band_deleted: "pour vos groupes",
-  all: "de notification",
+/** Type de notification du lien → groupe de textes. */
+const KINDS: Record<string, "messages" | "ads" | "bands" | "all"> = {
+  message: "messages",
+  ad_response: "ads",
+  ad_accepted: "ads",
+  band_invite: "bands",
+  band_admin: "bands",
+  band_unadmin: "bands",
+  band_removed: "bands",
+  band_deleted: "bands",
+  all: "all",
 };
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Se désabonner des e-mails" },
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: metaI18n(matches).t("profile.unsub.metaTitle") },
 ];
 
 export function loader({ request }: Route.LoaderArgs) {
@@ -66,31 +68,29 @@ export default function Unsubscribe({
 }: Route.ComponentProps) {
   const { token, type } = loaderData;
   const busy = useNavigation().state === "submitting";
-  const what = KINDS[actionData?.type ?? type];
+  const what = KINDS[actionData?.type ?? type] ?? "all";
+  const { t, rich } = useI18n();
   return (
-    <AuthShell title="Se désabonner">
+    <AuthShell title={t("profile.unsub.title")}>
       {actionData?.ok ? (
         <>
-          <Alert tone="success">
-            C'est fait : vous ne recevrez plus d'e-mails {what}.
-          </Alert>
+          <Alert tone="success">{t(`profile.unsub.done.${what}`)}</Alert>
           <p className="text-muted">
-            Vous pouvez changer d'avis à tout moment dans{" "}
-            <Link to="/mon-profil#notifications" className="underline">
-              Mon profil
-            </Link>
-            .
+            {rich("profile.unsub.changeMind", {
+              profile: (c) => (
+                <Link to="/mon-profil#notifications" className="underline">
+                  {c}
+                </Link>
+              ),
+            })}
           </p>
         </>
       ) : (
         <>
           {actionData && (
-            <Alert>
-              Ce lien n'est plus valide. Gérez vos notifications depuis Mon
-              profil.
-            </Alert>
+            <Alert>{t("profile.unsub.invalid")}</Alert>
           )}
-          <p>Ne plus recevoir d'e-mails {KINDS[type]} ?</p>
+          <p>{t(`profile.unsub.question.${KINDS[type] ?? "all"}`)}</p>
           <Form method="post" className="mt-6 flex flex-wrap gap-2">
             <input type="hidden" name="jeton" value={token} />
             <button
@@ -100,7 +100,7 @@ export default function Unsubscribe({
               disabled={busy}
               className={buttonClass.primary}
             >
-              Me désabonner
+              {t("profile.unsub.submit")}
             </button>
             {type !== "all" && (
               <button
@@ -110,7 +110,7 @@ export default function Unsubscribe({
                 disabled={busy}
                 className={buttonClass.secondary}
               >
-                Ne plus recevoir aucun e-mail de notification
+                {t("profile.unsub.all")}
               </button>
             )}
           </Form>

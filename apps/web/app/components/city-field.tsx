@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "~/lib/utils";
+import { useI18n } from "~/lib/i18n";
 
 type Suggestion = { code: string; label: string };
 
@@ -9,7 +10,7 @@ type Suggestion = { code: string; label: string };
  */
 export function CityField({
   name,
-  label = "Ville",
+  label,
   defaultCode = "",
   defaultLabel = "",
   errors,
@@ -22,6 +23,7 @@ export function CityField({
   errors?: string[];
   hint?: string;
 }) {
+  const { t, msg } = useI18n();
   const id = useId();
   const [text, setText] = useState(defaultLabel);
   const [code, setCode] = useState(defaultCode);
@@ -75,7 +77,7 @@ export function CityField({
   return (
     <div className="relative">
       <label htmlFor={id} className="mb-1 block text-sm font-medium">
-        {label}
+        {label ?? t("profile.city.label")}
       </label>
       <input
         id={id}
@@ -87,7 +89,7 @@ export function CityField({
         aria-controls={listId}
         aria-activedescendant={showList ? `${listId}-${active}` : undefined}
         aria-invalid={errors?.length ? true : undefined}
-        placeholder="Nom de la commune ou code postal"
+        placeholder={t("profile.city.placeholder")}
         value={text}
         onChange={(e) => {
           setText(e.currentTarget.value);
@@ -142,7 +144,7 @@ export function CityField({
       )}
       {hint && <p className="mt-1 text-sm text-muted">{hint}</p>}
       {errors?.length ? (
-        <p className="mt-1 text-sm text-red-400">{errors[0]}</p>
+        <p className="mt-1 text-sm text-red-400">{msg(errors[0] ?? "")}</p>
       ) : null}
     </div>
   );

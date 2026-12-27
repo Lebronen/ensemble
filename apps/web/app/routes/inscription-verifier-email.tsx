@@ -1,32 +1,34 @@
 import { Link } from "react-router";
 import { AuthShell } from "~/components/form";
 import type { Route } from "./+types/inscription-verifier-email";
+import { metaI18n, useI18n } from "~/lib/i18n";
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Vérifiez vos e-mails" },
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: metaI18n(matches).t("auth.checkEmail.title") },
 ];
 
 export default function CheckEmail() {
+  const { t, rich } = useI18n();
   return (
-    <AuthShell title="Vérifiez vos e-mails">
-      <p>
-        Si cette adresse peut être utilisée, un lien de confirmation vient de
-        vous être envoyé.
-      </p>
+    <AuthShell title={t("auth.checkEmail.title")}>
+      <p>{t("auth.checkEmail.body")}</p>
+      <p className="mt-3 text-muted">{t("auth.checkEmail.open")}</p>
       <p className="mt-3 text-muted">
-        Ouvrez-le pour activer votre compte. Pensez à regarder dans les
-        courriers indésirables.
-      </p>
-      <p className="mt-3 text-muted">
-        Vous avez déjà un compte avec cette adresse ?{" "}
-        <Link to="/connexion" className="text-accent hover:underline">
-          Connectez-vous
-        </Link>{" "}
-        ou{" "}
-        <Link to="/mot-de-passe-oublie" className="text-accent hover:underline">
-          réinitialisez votre mot de passe
-        </Link>
-        .
+        {rich("auth.checkEmail.already", {
+          signin: (c) => (
+            <Link to="/connexion" className="text-accent hover:underline">
+              {c}
+            </Link>
+          ),
+          reset: (c) => (
+            <Link
+              to="/mot-de-passe-oublie"
+              className="text-accent hover:underline"
+            >
+              {c}
+            </Link>
+          ),
+        })}
       </p>
     </AuthShell>
   );

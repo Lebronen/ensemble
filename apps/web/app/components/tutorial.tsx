@@ -9,58 +9,37 @@ import {
 import { useFetcher } from "react-router";
 import { buttonClass } from "~/components/page";
 import { cn } from "~/lib/utils";
+import { useI18n } from "~/lib/i18n";
 
 /**
  * Une étape du tutoriel : un texte court et, s'il y en a un, l'élément de la page à montrer
  * (repéré par son attribut `data-tutoriel`). Sans élément visible, l'encadré s'affiche au centre.
  */
-export type TutorialStep = { target?: string; title: string; text: string };
+export type TutorialStep = {
+  /** Textes : home.tutorial.<id>.title et .text. */
+  id:
+    | "welcome"
+    | "ads"
+    | "publish"
+    | "bands"
+    | "events"
+    | "places"
+    | "messages"
+    | "profile"
+    | "palette";
+  target?: string;
+};
 
 export const TUTORIAL_STEPS: TutorialStep[] = [
-  {
-    title: "Bienvenue sur Ensemble !",
-    text: "Un tour rapide des fonctionnalités, en quelques étapes. Vous pouvez le passer à tout moment.",
-  },
-  {
-    target: "/annonces",
-    title: "Annonces",
-    text: "Le cœur du site : musiciens et groupes, matériel, cours, concerts, salles… Toutes les annonces dans un seul fil, classées selon votre profil. Répondez-y directement depuis le fil.",
-  },
-  {
-    target: "publier",
-    title: "Publier une annonce",
-    text: "Cherchez un musicien, vendez du matériel, proposez des cours ou une prestation, en votre nom ou au nom de votre groupe.",
-  },
-  {
-    target: "/groupes",
-    title: "Groupes",
-    text: "Créez la page de votre groupe, invitez ses membres et publiez des annonces en son nom.",
-  },
-  {
-    target: "/evenements",
-    title: "Concerts et événements",
-    text: "Bientôt : les concerts et événements musicaux près de chez vous.",
-  },
-  {
-    target: "/lieux",
-    title: "Conservatoires et magasins",
-    text: "Bientôt : un annuaire des conservatoires, écoles de musique et magasins d'instruments.",
-  },
-  {
-    target: "/messages",
-    title: "Messages",
-    text: "Quand l'auteur d'une annonce accepte votre réponse, une conversation s'ouvre ici.",
-  },
-  {
-    target: "/mon-profil",
-    title: "Mon profil",
-    text: "Votre profil musical, vos photos, vocaux et vidéos, vos notifications et vos données.",
-  },
-  {
-    target: "palette",
-    title: "Tout à portée de main",
-    text: "Ctrl + K ouvre la palette de commandes : tapez où vous voulez aller, depuis n'importe quelle page.",
-  },
+  { id: "welcome" },
+  { id: "ads", target: "/annonces" },
+  { id: "publish", target: "publier" },
+  { id: "bands", target: "/groupes" },
+  { id: "events", target: "/evenements" },
+  { id: "places", target: "/lieux" },
+  { id: "messages", target: "/messages" },
+  { id: "profile", target: "/mon-profil" },
+  { id: "palette", target: "palette" },
 ];
 
 const GAP = 12;
@@ -123,6 +102,7 @@ export function Tutorial({
 }: {
   steps?: TutorialStep[];
 }) {
+  const { t } = useI18n();
   const fetcher = useFetcher();
   const [open, setOpen] = useState(false);
   const [steps, setSteps] = useState(allSteps);
@@ -231,19 +211,19 @@ export function Tutorial({
         }
       >
         <p className="text-xs text-muted">
-          Étape {index + 1} sur {steps.length}
+          {t("home.tutorial.step", { index: index + 1, total: steps.length })}
         </p>
         <h2 id={titleId} className="mt-1 font-semibold">
-          {step.title}
+          {t(`home.tutorial.${step.id}.title`)}
         </h2>
         <p id={textId} className="mt-1 text-sm text-muted">
-          {step.text}
+          {t(`home.tutorial.${step.id}.text`)}
         </p>
 
         <div className="mt-3 flex gap-1" aria-hidden="true">
           {steps.map((s, i) => (
             <span
-              key={s.title}
+              key={s.id}
               className={cn(
                 "h-1 flex-1 rounded-full",
                 i <= index ? "bg-accent" : "bg-line",
@@ -258,7 +238,7 @@ export function Tutorial({
             onClick={finish}
             className="text-sm text-muted underline-offset-2 hover:text-ink hover:underline"
           >
-            Passer le tutoriel
+            {t("home.tutorial.skip")}
           </button>
           <div className="flex gap-2">
             {index > 0 && (
@@ -267,7 +247,7 @@ export function Tutorial({
                 onClick={() => setIndex(index - 1)}
                 className={buttonClass.small}
               >
-                Précédent
+                {t("home.tutorial.previous")}
               </button>
             )}
             <button
@@ -276,7 +256,7 @@ export function Tutorial({
               onClick={() => (isLast ? finish() : setIndex(index + 1))}
               className="inline-flex items-center rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-black transition hover:brightness-110"
             >
-              {isLast ? "Terminer" : "Suivant"}
+              {isLast ? t("home.tutorial.finish") : t("home.tutorial.next")}
             </button>
           </div>
         </div>

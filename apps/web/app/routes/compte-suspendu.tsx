@@ -2,14 +2,11 @@ import { Link } from "react-router";
 import { AuthShell } from "~/components/form";
 import { PERMANENT_UNTIL } from "~/lib/moderation";
 import type { Route } from "./+types/compte-suspendu";
+import { metaI18n, useI18n } from "~/lib/i18n";
 
-export const meta: Route.MetaFunction = () => [{ title: "Compte suspendu" }];
-
-const day = new Intl.DateTimeFormat("fr-FR", {
-  dateStyle: "long",
-  timeStyle: "short",
-  timeZone: "Europe/Paris",
-});
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: metaI18n(matches).t("auth.suspended.title") },
+];
 
 export function loader({ request }: Route.LoaderArgs) {
   const until = new URL(request.url).searchParams.get("jusqu");
@@ -19,31 +16,31 @@ export function loader({ request }: Route.LoaderArgs) {
     until:
       date.getTime() >= new Date(PERMANENT_UNTIL).getTime() - 86_400_000
         ? "definitive"
-        : day.format(date),
+        : date.toISOString(),
   };
 }
 
 export default function SuspendedAccount({ loaderData }: Route.ComponentProps) {
   const { until } = loaderData;
+  const { t, rich, fmt } = useI18n();
   return (
-    <AuthShell title="Compte suspendu">
+    <AuthShell title={t("auth.suspended.title")}>
       <p>
         {until === "definitive"
-          ? "Votre compte a été fermé définitivement par l'équipe de modération, pour non-respect des conditions d'utilisation."
-          : `Votre compte est suspendu par l'équipe de modération${until ? ` jusqu'au ${until}` : ""}, pour non-respect des conditions d'utilisation.`}
+          ? t("auth.suspended.permanent")
+          : until
+            ? t("auth.suspended.until", { date: fmt.dateTime(until) })
+            : t("auth.suspended.noDate")}
       </p>
+      <p className="mt-4 text-muted">{t("auth.suspended.details")}</p>
       <p className="mt-4 text-muted">
-        Le motif vous a été envoyé par e-mail. Pendant la suspension, vos
-        annonces et votre profil ne sont plus visibles et vous ne pouvez pas
-        vous connecter.
-      </p>
-      <p className="mt-4 text-muted">
-        Pour contester cette décision ou exercer vos droits sur vos données,
-        écrivez-nous à l'adresse indiquée dans les{" "}
-        <Link to="/mentions-legales" className="underline">
-          mentions légales
-        </Link>
-        .
+        {rich("auth.suspended.contest", {
+          notice: (c) => (
+            <Link to="/mentions-legales" className="underline">
+              {c}
+            </Link>
+          ),
+        })}
       </p>
     </AuthShell>
   );

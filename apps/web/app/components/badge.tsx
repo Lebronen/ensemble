@@ -1,4 +1,5 @@
 import { useRouteLoaderData } from "react-router";
+import type { I18n } from "~/lib/i18n";
 import { cn } from "~/lib/utils";
 import type { Badges, loader as layoutLoader } from "~/routes/layout";
 
@@ -25,7 +26,7 @@ export function CountBadge({
     <span
       aria-hidden="true"
       className={cn(
-        "absolute -top-1.5 -right-2 min-w-4 rounded-full bg-red-500 px-1 text-center text-[10px] font-semibold leading-4 text-white",
+        "absolute -top-1.5 -end-2 min-w-4 rounded-full bg-red-500 px-1 text-center text-[10px] font-semibold leading-4 text-white",
         className,
       )}
     >
@@ -36,12 +37,15 @@ export function CountBadge({
 
 /** Libellé lu par les lecteurs d'écran : « Groupes, 2 nouveautés ». */
 export function badgeLabel(
+  i18n: I18n,
   label: string,
   count: number,
-  singular: string,
-  plural: string,
+  kind: "news" | "unread" = "news",
 ): string {
   return count > 0
-    ? `${label}, ${count} ${count > 1 ? plural : singular}`
+    ? i18n.t(kind === "news" ? "common.badge.news" : "common.badge.unread", {
+        label,
+        count,
+      })
     : label;
 }

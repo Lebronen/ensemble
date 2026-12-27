@@ -1,0 +1,41 @@
+import { defineMessages } from "./define";
+
+/** Raisons affichées à côté des annonces et des réponses classées (clés renvoyées par packages/shared/src/matching.ts). */
+export default defineMessages({
+  fr: {
+    seeksYouPlay: "Recherche {instruments}, que vous jouez",
+    seeksBand: "Cherche un groupe, et vous en avez un",
+    gearYouPlay: "Matériel de {instruments}, que vous jouez",
+    wantsGear: "Cherche du matériel de {instruments} : vous en avez peut-être",
+    lessonsYouPlay: "Cours de {instruments}, que vous jouez",
+    wantsLessons: "Cherche des cours de {instruments}, que vous maîtrisez",
+    seeksArtists: "Cherche des artistes",
+    space: "Une salle pour répéter ou enregistrer",
+    aboutYouPlay: "Concerne {instruments}, que vous jouez",
+    alsoLikes: "Aime aussi {genres}",
+    plays: "Joue {instruments}, comme recherché",
+    playsWithLevel: "Joue {instruments} ({level}), comme recherché",
+    hasBand: "A un groupe, comme recherché",
+    doesNotPlay: "Ne joue pas ce que recherche l'annonce",
+    likes: "Aime {genres}",
+    distance: "{distance}",
+  },
+  en: {
+    seeksYouPlay: "Looking for {instruments}, which you play",
+    seeksBand: "Looking for a band, and you have one",
+    gearYouPlay: "{instruments} gear, which you play",
+    wantsGear: "Wants {instruments} gear: you may have some",
+    lessonsYouPlay: "{instruments} lessons, which you play",
+    wantsLessons: "Wants {instruments} lessons, which you master",
+    seeksArtists: "Looking for artists",
+    space: "A space to rehearse or record",
+    aboutYouPlay: "About {instruments}, which you play",
+    alsoLikes: "Also likes {genres}",
+    plays: "Plays {instruments}, as wanted",
+    playsWithLevel: "Plays {instruments} ({level}), as wanted",
+    hasBand: "Has a band, as wanted",
+    doesNotPlay: "Doesn't play what the listing is looking for",
+    likes: "Likes {genres}",
+    distance: "{distance}",
+  },
+});

@@ -1,16 +1,44 @@
 import { expect, test } from "vitest";
+import { interpolate } from "./i18n";
 import {
   type DueNotification,
+  type EmailTranslator,
   type NotificationPlan,
   planNotifications,
   renderNotificationEmail,
 } from "./notifications";
 
+/** Extrait du catalogue « emails » du site (en français), pour vérifier les textes rédigés. */
+const FR: Record<string, string> = {
+  "emails.quote": "« {title} »",
+  "emails.site": "Ensemble",
+  "emails.message.subjectMany": "Nouveaux messages de {names}",
+  "emails.ad_accepted.subjectOne": "Votre réponse à {title} a été acceptée",
+  "emails.ad_response.subjectOne": "Nouvelle réponse à votre annonce {title}",
+  "emails.ad_response.lineOne": "{name} a répondu à votre annonce {title}.",
+  "emails.band_admin.subjectOne": "Vous êtes administrateur de {band}",
+  "emails.band_admin.lineOne":
+    "{name} vous a nommé administrateur du groupe {band}.",
+  "emails.band_removed.subjectOne": "Vous ne faites plus partie de {band}",
+  "emails.band_deleted.subjectMany":
+    "Des groupes dont vous faisiez partie ont été supprimés",
+  "emails.band_deleted.lineMany": "{bands} ont été supprimés.",
+};
+const fr: EmailTranslator = {
+  t: (key, params) => interpolate(FR[key] ?? key, params),
+  list: (items) =>
+    items.length <= 1
+      ? items.join("")
+      : `${items.slice(0, -1).join(", ")} et ${items.at(-1)}`,
+  lang: "fr",
+  dir: "ltr",
+};
+
 /** Rédige l'e-mail prévu à cette position ; échoue s'il n'existe pas. */
 const render = (plan: NotificationPlan, index: number, baseUrl: string) => {
   const email = plan.emails[index];
   if (!email) throw new Error("E-mail absent du plan");
-  return renderNotificationEmail(email, baseUrl);
+  return renderNotificationEmail(email, baseUrl, fr);
 };
 
 const row = (

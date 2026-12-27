@@ -1,4 +1,3 @@
-import { labelOf } from "@app/shared";
 import { MessageCircle } from "lucide-react";
 import {
   data,
@@ -8,14 +7,16 @@ import {
   useParams,
   useSearchParams,
 } from "react-router";
-import { shortDate } from "~/lib/dates";
 import { mainPhotos } from "~/lib/media.server";
 import { requireUser } from "~/lib/supabase.server";
 import { usePolling } from "~/lib/use-polling";
 import { cn } from "~/lib/utils";
 import type { Route } from "./+types/messages";
+import { metaI18n, useI18n } from "~/lib/i18n";
 
-export const meta: Route.MetaFunction = () => [{ title: "Messages" }];
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: metaI18n(matches).t("messages.title") },
+];
 
 type ConversationRow = {
   id: string;
@@ -59,33 +60,35 @@ export default function Messages({ loaderData }: Route.ComponentProps) {
   const [searchParams] = useSearchParams();
   const ended = searchParams.get("info") === "termine";
   usePolling(4000);
+  const { t, instrument, fmt } = useI18n();
 
   return (
     <div className="-m-6 flex h-[calc(100%+3rem)] min-h-0">
       <aside
-        aria-label="Conversations"
+        aria-label={t("messages.conversations")}
         className={cn(
-          "w-full shrink-0 overflow-y-auto border-r border-line md:block md:w-80",
+          "w-full shrink-0 overflow-y-auto border-e border-line md:block md:w-80",
           id ? "hidden" : "block",
         )}
       >
-        <h1 className="px-5 pt-6 pb-3 text-2xl font-semibold">Messages</h1>
+        <h1 className="px-5 pt-6 pb-3 text-2xl font-semibold">
+          {t("messages.title")}
+        </h1>
         {ended && (
           <p
             role="status"
             className="mx-5 mb-3 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200"
           >
-            C'est fait : cette conversation est fermée.
+            {t("messages.ended")}
           </p>
         )}
         {conversations.length === 0 ? (
           <div className="px-5 text-sm text-muted">
-            <p>Pas encore de conversation.</p>
+            <p>{t("messages.none")}</p>
             <p className="mt-2">
-              Une conversation s'ouvre quand l'auteur d'une annonce accepte
-              votre réponse, ou quand vous acceptez une réponse à votre annonce.{" "}
+              {t("messages.howItOpens")}{" "}
               <Link to="/annonces" className="text-accent hover:underline">
-                Voir les annonces
+                {t("messages.seeAds")}
               </Link>
             </p>
           </div>
@@ -93,10 +96,12 @@ export default function Messages({ loaderData }: Route.ComponentProps) {
           <ul>
             {conversations.map((c) => {
               const preview = c.last_body
-                ? `${c.last_from_me ? "Vous : " : ""}${c.last_body}`
+                ? c.last_from_me
+                  ? t("messages.fromMe", { body: c.last_body })
+                  : c.last_body
                 : c.ad_title
-                  ? `Annonce « ${c.ad_title} » : dites bonjour !`
-                  : "Nouveau contact : dites bonjour !";
+                  ? t("messages.sayHelloAd", { title: c.ad_title })
+                  : t("messages.sayHello");
               return (
                 <li key={c.id}>
                   <NavLink
@@ -120,7 +125,7 @@ export default function Messages({ loaderData }: Route.ComponentProps) {
                           {c.first_name}
                         </span>
                         <span className="shrink-0 text-xs text-muted">
-                          {shortDate(c.last_at ?? c.connected_at)}
+                          {fmt.shortDate(c.last_at ?? c.connected_at)}
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-2">
@@ -137,13 +142,13 @@ export default function Messages({ loaderData }: Route.ComponentProps) {
                             {c.unread}
                             <span className="sr-only">
                               {" "}
-                              non lu{c.unread > 1 ? "s" : ""}
+                              {t("messages.unread", { count: c.unread })}
                             </span>
                           </span>
                         )}
                       </div>
                       <p className="truncate text-xs text-muted">
-                        {c.instruments.map(labelOf).join(", ")}
+                        {c.instruments.map(instrument).join(", ")}
                         {c.city ? ` · ${c.city}` : ""}
                       </p>
                     </div>
@@ -196,10 +201,11 @@ export function Avatar({
 }
 
 export function EmptyConversation() {
+  const { t } = useI18n();
   return (
     <div className="m-auto flex flex-col items-center gap-3 p-6 text-center text-muted">
       <MessageCircle size={40} aria-hidden />
-      <p>Choisissez une conversation.</p>
+      <p>{t("messages.choose")}</p>
     </div>
   );
 }

@@ -15,15 +15,16 @@ import { Tutorial } from "~/components/tutorial";
 import { getUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/home";
 import type { loader as layoutLoader } from "./layout";
+import { LanguageSelect } from "~/components/language-select";
+import { metaI18n, useI18n } from "~/lib/i18n";
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Ensemble : trouvez avec qui jouer" },
-  {
-    name: "description",
-    content:
-      "Ensemble met en relation musiciens, groupes et lieux près de chez vous : trouvez un batteur, un pianiste, un groupe ou une scène.",
-  },
-];
+export const meta: Route.MetaFunction = ({ matches }) => {
+  const { t } = metaI18n(matches);
+  return [
+    { title: t("home.metaTitle") },
+    { name: "description", content: t("home.metaDescription") },
+  ];
+};
 
 /** Le tutoriel s'affiche tant que le membre connecté ne l'a ni terminé ni passé. */
 export async function loader({ request }: Route.LoaderArgs) {
@@ -43,24 +44,22 @@ export async function loader({ request }: Route.LoaderArgs) {
   );
 }
 
-const TAGLINE = "Trouvez avec qui jouer.";
-const DESCRIPTION =
-  "Ensemble met en relation musiciens, groupes et lieux près de chez vous. Un groupe de rock cherche un batteur, une violoniste un pianiste pour de la musique de chambre, un bar un artiste pour ses soirées : tout passe par des annonces, classées selon votre profil.";
-
 export default function Home({ loaderData }: Route.ComponentProps) {
   const [searchParams] = useSearchParams();
   const account =
     useRouteLoaderData<typeof layoutLoader>("routes/layout")?.account;
+  const { t } = useI18n();
 
   return (
     <>
       {searchParams.get("info") === "compte-supprime" && (
-        <Alert tone="success">
-          Votre compte et toutes vos données ont été supprimés.
-        </Alert>
+        <Alert tone="success">{t("home.accountDeleted")}</Alert>
       )}
       {account ? (
-        <MemberHome firstName={account.firstName} unread={account.unread} />
+        <MemberHome
+          firstName={account.firstName ?? ""}
+          unread={account.unread}
+        />
       ) : (
         <VisitorHome />
       )}
@@ -70,46 +69,49 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 }
 
 function VisitorHome() {
+  const { t } = useI18n();
   return (
     <div className="mx-auto max-w-4xl py-6">
       <p className="text-sm font-medium uppercase tracking-wide text-accent">
         Ensemble
       </p>
-      <h1 className="mt-2 text-4xl font-semibold md:text-5xl">{TAGLINE}</h1>
-      <p className="mt-4 max-w-2xl text-lg text-muted">{DESCRIPTION}</p>
+      <h1 className="mt-2 text-4xl font-semibold md:text-5xl">
+        {t("home.tagline")}
+      </h1>
+      <p className="mt-4 max-w-2xl text-lg text-muted">
+        {t("home.description")}
+      </p>
       <div className="mt-8 flex flex-wrap gap-3">
         <Link to="/inscription" className={buttonClass.primary}>
-          Créer un compte
+          {t("home.signUp")}
         </Link>
         <Link to="/connexion" className={buttonClass.secondary}>
-          Se connecter
+          {t("home.signIn")}
         </Link>
+        <LanguageSelect className="ms-auto" />
       </div>
 
       <div className="mt-14 grid gap-4 sm:grid-cols-3">
         <Card
           to="/annonces"
           icon={Megaphone}
-          title="Des annonces pour tout"
-          text="Musiciens et groupes, matériel, cours, concerts, salles et studios, dans un seul fil classé pour vous."
+          title={t("home.visitor.ads.title")}
+          text={t("home.visitor.ads.text")}
         />
         <Card
           to="/groupes"
           icon={Users}
-          title="Votre groupe en ligne"
-          text="Une page pour présenter votre groupe, ses membres, ses médias et les postes à pourvoir."
+          title={t("home.visitor.bands.title")}
+          text={t("home.visitor.bands.text")}
         />
         <Card
           to="/inscription"
           icon={MessageCircle}
-          title="Des contacts choisis"
-          text="On répond à une annonce, l'auteur accepte ou non : pas de message sans votre accord."
+          title={t("home.visitor.contacts.title")}
+          text={t("home.visitor.contacts.text")}
         />
       </div>
-      <p className="mt-6 text-sm text-muted">
-        Bientôt : les concerts et événements, les conservatoires et les magasins
-        d'instruments.
-      </p>
+      <p className="mt-6 text-sm text-muted">{t("home.soon")}</p>
     </div>
   );
 }
@@ -121,65 +123,65 @@ function MemberHome({
   firstName: string;
   unread: number;
 }) {
+  const { t } = useI18n();
   return (
     <div className="mx-auto max-w-5xl py-6">
       <h1 className="text-3xl font-semibold md:text-4xl">
-        Bonjour {firstName} !
+        {t("home.member.hello", { name: firstName })}
       </h1>
       <p className="mt-3 max-w-2xl text-muted">
-        <span className="text-ink">{TAGLINE}</span> Parcourez les annonces
-        classées pour vous, publiez la vôtre ou retrouvez vos conversations.
+        <span className="text-ink">{t("home.tagline")}</span>{" "}
+        {t("home.member.intro")}
       </p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Card
           to="/annonces"
           icon={Megaphone}
-          title="Fil d'annonces"
-          text="Les annonces les plus pertinentes pour vous, en premier."
+          title={t("home.member.feed.title")}
+          text={t("home.member.feed.text")}
           highlight
         />
         <Card
           to="/annonces/nouvelle"
           icon={SquarePen}
-          title="Publier une annonce"
-          text="Chercher un musicien, vendre du matériel, proposer des cours ou une prestation."
+          title={t("home.member.publish.title")}
+          text={t("home.member.publish.text")}
           tutorial="publier"
         />
         <Card
           to="/annonces/mes-annonces"
           icon={NotebookPen}
-          title="Mes annonces et réponses"
-          text="Suivez vos annonces et les réponses que vous avez reçues ou envoyées."
+          title={t("home.member.mine.title")}
+          text={t("home.member.mine.text")}
         />
         <Card
           to="/messages"
           icon={MessageCircle}
-          title="Messages"
+          title={t("home.member.messages.title")}
           text={
             unread > 0
-              ? `${unread} message${unread > 1 ? "s" : ""} non lu${unread > 1 ? "s" : ""}.`
-              : "Vos conversations avec les musiciens que vous avez rencontrés."
+              ? t("home.member.messages.unread", { count: unread })
+              : t("home.member.messages.text")
           }
         />
         <Card
           to="/groupes"
           icon={Users}
-          title="Groupes"
-          text="Découvrez les groupes ou créez la page du vôtre."
+          title={t("home.member.bands.title")}
+          text={t("home.member.bands.text")}
         />
         <Card
           to="/mon-profil"
           icon={User}
-          title="Mon profil"
-          text="Profil musical, médias, notifications et données."
+          title={t("home.member.profile.title")}
+          text={t("home.member.profile.text")}
         />
       </div>
 
       <p className="mt-6 flex items-center gap-2 text-sm text-muted">
         <CalendarDays size={16} className="shrink-0" />
-        Bientôt : les concerts et événements, les conservatoires et les magasins
-        d'instruments.
+        {t("home.soon")}
       </p>
     </div>
   );

@@ -4,6 +4,7 @@ import {
 } from "@app/shared/notifications";
 import { useFetcher } from "react-router";
 import type { NotificationSettingsResult } from "~/routes/api-notifications";
+import { useI18n } from "~/lib/i18n";
 
 /** Choix des notifications par e-mail, enregistrés dès qu'une case change. */
 export function NotificationSettings({
@@ -13,6 +14,7 @@ export function NotificationSettings({
 }) {
   const fetcher = useFetcher<NotificationSettingsResult>();
   const saving = fetcher.state !== "idle";
+  const { t, msg } = useI18n();
   return (
     <fetcher.Form
       method="post"
@@ -29,26 +31,26 @@ export function NotificationSettings({
             className="mt-1 size-4 shrink-0 accent-amber-500"
           />
           <span>
-            <span className="text-sm">{s.label}</span>
-            {"hint" in s && s.hint && (
-              <span className="block text-xs text-muted">{s.hint}</span>
-            )}
+            <span className="text-sm">{t(`profile.notify.${s.id}.label`)}</span>
+            <span className="block text-xs text-muted">
+              {t(`profile.notify.${s.id}.hint`)}
+            </span>
           </span>
         </label>
       ))}
       <p aria-live="polite" className="h-5 text-xs text-muted">
         {saving
-          ? "Enregistrement…"
+          ? t("profile.notify.saving")
           : fetcher.data?.ok
-            ? "Enregistré."
-            : fetcher.data?.error}
+            ? t("profile.notify.saved")
+            : fetcher.data?.error && msg(fetcher.data.error)}
       </p>
       <noscript>
         <button
           type="submit"
           className="rounded-md border border-line px-3 py-1 text-sm"
         >
-          Enregistrer
+          {t("profile.notify.save")}
         </button>
       </noscript>
     </fetcher.Form>

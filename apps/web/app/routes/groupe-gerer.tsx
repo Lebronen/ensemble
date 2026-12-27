@@ -5,7 +5,6 @@ import {
   GENRES,
   INSTRUMENTS,
   inviteMemberSchema,
-  labelOf,
   namedMemberSchema,
 } from "@app/shared";
 import {
@@ -42,6 +41,8 @@ import { MINUTE, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/groupe-gerer";
+import { useOptions } from "~/components/musical-fields";
+import { metaI18n, useI18n } from "~/lib/i18n";
 
 type Intent = "update" | "invite" | "add-named" | "remove" | "role" | "delete";
 type Result = {
@@ -51,9 +52,16 @@ type Result = {
   errors?: Partial<Record<string, string[]>>;
 };
 
-export const meta: Route.MetaFunction = ({ data }) => [
-  { title: data ? `Gérer ${data.band.name}` : "Gérer le groupe" },
-];
+export const meta: Route.MetaFunction = ({ data, matches }) => {
+  const { t } = metaI18n(matches);
+  return [
+    {
+      title: data
+        ? t("bands.manage.title", { name: data.band.name })
+        : t("bands.manage.fallbackTitle"),
+    },
+  ];
+};
 
 async function requireAdmin(request: Request, bandId: string) {
   const session = await requireUser(request);
@@ -113,7 +121,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     return reply(
       {
         ok: false,
-        message: "Trop d'actions. Réessayez dans quelques minutes.",
+        message: "bands.tooMany",
       },
       429,
     );
@@ -131,7 +139,7 @@ export async function action({ request, params }: Route.ActionArgs) {
         return reply(
           {
             ok: false,
-            message: "Certains champs sont à corriger.",
+            message: "bands.manage.fixFields",
             errors: z.flattenError(parsed.error).fieldErrors,
           },
           400,
@@ -145,7 +153,7 @@ export async function action({ request, params }: Route.ActionArgs) {
             {
               ok: false,
               errors: {
-                cityCode: ["Commune introuvable. Réessayez dans un instant."],
+                cityCode: ["bands.new.cityNotFound"],
               },
             },
             400,
@@ -168,7 +176,7 @@ export async function action({ request, params }: Route.ActionArgs) {
         .eq("id", band.id);
       return error
         ? reply({ ok: false, message: rpcError(error) }, 400)
-        : reply({ ok: true, message: "Modifications enregistrées." });
+        : reply({ ok: true, message: "bands.manage.saved" });
     }
     case "invite": {
       const parsed = inviteMemberSchema.safeParse({
@@ -177,7 +185,7 @@ export async function action({ request, params }: Route.ActionArgs) {
       });
       if (!parsed.success)
         return reply(
-          { ok: false, message: "Choisissez une personne à inviter." },
+          { ok: false, message: "bands.manage.choosePerson" },
           400,
         );
       const { data: profile } = await supabase
@@ -192,7 +200,7 @@ export async function action({ request, params }: Route.ActionArgs) {
       });
       return error
         ? reply({ ok: false, message: rpcError(error) }, 400)
-        : reply({ ok: true, message: "Invitation envoyée." });
+        : reply({ ok: true, message: "bands.manage.inviteSent" });
     }
     case "add-named": {
       const instrument = text(formData, "instrument");
@@ -212,13 +220,13 @@ export async function action({ request, params }: Route.ActionArgs) {
       });
       return error
         ? reply({ ok: false, message: rpcError(error) }, 400)
-        : reply({ ok: true, message: "Membre ajouté." });
+        : reply({ ok: true, message: "bands.manage.memberAdded" });
     }
     case "remove":
     case "role": {
       const member = text(formData, "member");
       if (!UUID.test(member))
-        return reply({ ok: false, message: "Requête invalide." }, 400);
+        return reply({ ok: false, message: "bands.invalid" }, 400);
       const { error } =
         intent === "remove"
           ? await supabase.rpc("remove_band_member", { p_member: member })
@@ -235,7 +243,7 @@ export async function action({ request, params }: Route.ActionArgs) {
         return reply(
           {
             ok: false,
-            errors: { confirmation: ["Recopiez exactement le nom du groupe."] },
+            errors: { confirmation: ["bands.manage.retypeName"] },
           },
           400,
         );
@@ -247,7 +255,7 @@ export async function action({ request, params }: Route.ActionArgs) {
       return redirect("/groupes", { headers });
     }
     default:
-      return reply({ ok: false, message: "Requête invalide." }, 400);
+      return reply({ ok: false, message: "bands.invalid" }, 400);
   }
 }
 
@@ -264,6 +272,8 @@ export default function ManageBand({
   const adminCount = members.filter(
     (m) => m.role === "admin" && m.status === "active",
   ).length;
+  const { t, msg, instrument, label, fmt } = useI18n();
+  const options = useOptions();
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -271,14 +281,12 @@ export default function ManageBand({
         to={`/groupes/${band.id}`}
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"
       >
-        <ArrowLeft size={14} /> Voir la page du groupe
+        <ArrowLeft size={14} className="rtl:rotate-180" /> {t("bands.manage.back")}
       </Link>
-      <PageHeader title={`Gérer ${band.name}`} />
+      <PageHeader title={t("bands.manage.title", { name: band.name })} />
       {created && !actionData && (
         <div className="mt-6">
-          <Alert tone="success">
-            Le groupe est créé. Ajoutez des photos et invitez ses membres.
-          </Alert>
+          <Alert tone="success">{t("bands.manage.created")}</Alert>
         </div>
       )}
       {actionData?.message &&
@@ -290,14 +298,14 @@ export default function ManageBand({
           </div>
         )}
 
-      <Section title="Informations">
+      <Section title={t("bands.manage.info")}>
         {update?.message && (
           <Alert tone={update.ok ? "success" : "error"}>{update.message}</Alert>
         )}
         <Form method="post" className="space-y-6" noValidate>
           <input type="hidden" name="intent" value="update" />
           <TextField
-            label="Nom du groupe"
+            label={t("bands.field.name")}
             name="name"
             required
             maxLength={BAND_NAME_MAX_LENGTH}
@@ -306,50 +314,50 @@ export default function ManageBand({
           />
           <CityField
             name="cityCode"
-            label="Ville où le groupe répète"
+            label={t("bands.field.city")}
             defaultCode={band.city_code ?? ""}
             defaultLabel={band.city ?? ""}
             errors={errors.cityCode}
           />
           <ChipGroup
-            legend="Styles du groupe"
+            legend={t("bands.field.genres")}
             name="genres"
-            options={GENRES}
+            options={options("genre", GENRES)}
             defaultValue={band.genres}
             errors={errors.genres}
-            hint="8 maximum."
+            hint={t("bands.field.genresHint")}
           />
           <ChipGroup
-            legend="Postes à pourvoir"
+            legend={t("bands.field.seeking")}
             name="seeking"
-            options={INSTRUMENTS}
+            options={options("instrument", INSTRUMENTS)}
             defaultValue={band.seeking}
             errors={errors.seeking}
-            hint="Laissez vide si le groupe est complet."
+            hint={t("bands.field.seekingHint")}
           />
           <TextAreaField
-            label="Présentation"
+            label={t("bands.field.bio")}
             name="bio"
             maxLength={BAND_BIO_MAX_LENGTH}
             defaultValue={band.bio}
             errors={errors.bio}
           />
           <button type="submit" disabled={busy} className={buttonClass.primary}>
-            Enregistrer
+            {t("bands.manage.save")}
           </button>
         </Form>
       </Section>
 
       <Section
-        title="Photos, vocaux et vidéos"
-        description="Visibles sur la page du groupe."
+        title={t("bands.manage.media")}
+        description={t("bands.manage.mediaDesc")}
       >
         <MediaManager media={media} owner={{ type: "band", id: band.id }} />
       </Section>
 
       <Section
-        title="Membres"
-        description="Les membres inscrits peuvent être administrateurs : ils gèrent alors le groupe et ses annonces."
+        title={t("bands.manage.members")}
+        description={t("bands.manage.membersDesc")}
       >
         <ul className="divide-y divide-line rounded-xl border border-line bg-panel">
           {members.map((m) => (
@@ -358,23 +366,31 @@ export default function ManageBand({
               className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
             >
               <div>
-                <span className="font-medium">{m.name}</span>
-                {m.isMe && <span className="text-muted"> (vous)</span>}
+                <span className="font-medium">
+                  {m.name ?? t("bands.memberFallback")}
+                </span>
+                {m.isMe && (
+                  <span className="text-muted"> {t("bands.manage.you")}</span>
+                )}
                 {m.instruments.length > 0 && (
                   <span className="text-sm text-muted">
                     {" "}
                     ·{" "}
-                    {m.instruments
-                      .map((i) => labelOf(i).toLowerCase())
-                      .join(", ")}
+                    {fmt.list(
+                      m.instruments.map((i) =>
+                        instrument(i).toLocaleLowerCase(),
+                      ),
+                    )}
                   </span>
                 )}
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {m.role === "admin" && (
-                    <Pill tone="accent">Administrateur</Pill>
+                    <Pill tone="accent">{t("bands.manage.adminPill")}</Pill>
                   )}
-                  {m.status === "invited" && <Pill>Invitation envoyée</Pill>}
-                  {!m.hasAccount && <Pill>Sans compte</Pill>}
+                  {m.status === "invited" && (
+                    <Pill>{t("bands.manage.invitedPill")}</Pill>
+                  )}
+                  {!m.hasAccount && <Pill>{t("bands.manage.noAccount")}</Pill>}
                 </div>
               </div>
               {!m.isMe && (
@@ -401,7 +417,9 @@ export default function ManageBand({
                         ) : (
                           <ShieldCheck size={14} />
                         )}
-                        {m.role === "admin" ? "Retirer admin" : "Nommer admin"}
+                        {m.role === "admin"
+                          ? t("bands.manage.unadmin")
+                          : t("bands.manage.makeAdmin")}
                       </button>
                     </Form>
                   )}
@@ -411,8 +429,12 @@ export default function ManageBand({
                       if (
                         !window.confirm(
                           m.status === "invited"
-                            ? `Annuler l'invitation de ${m.name} ?`
-                            : `Retirer ${m.name} du groupe ?`,
+                            ? t("bands.manage.cancelInviteConfirm", {
+                                name: m.name ?? "",
+                              })
+                            : t("bands.manage.removeConfirm", {
+                                name: m.name ?? "",
+                              }),
                         )
                       )
                         e.preventDefault();
@@ -427,7 +449,9 @@ export default function ManageBand({
                       className={buttonClass.small}
                     >
                       <Trash2 size={14} />{" "}
-                      {m.status === "invited" ? "Annuler" : "Retirer"}
+                      {m.status === "invited"
+                        ? t("bands.manage.cancelInvite")
+                        : t("bands.manage.remove")}
                     </button>
                   </Form>
                 </div>
@@ -442,21 +466,18 @@ export default function ManageBand({
             className="space-y-3 rounded-xl border border-line p-4"
           >
             <input type="hidden" name="intent" value="invite" />
-            <h3 className="font-medium">Inviter un membre inscrit</h3>
+            <h3 className="font-medium">{t("bands.manage.inviteTitle")}</h3>
             {contacts.length === 0 ? (
-              <p className="text-sm text-muted">
-                Vous pouvez inviter les personnes avec qui vous êtes en contact
-                (réponse à une annonce acceptée). Vous n'en avez pas encore.
-              </p>
+              <p className="text-sm text-muted">{t("bands.manage.noContacts")}</p>
             ) : (
               <>
                 <Select
-                  label="Personne à inviter"
+                  label={t("bands.manage.personToInvite")}
                   name="profileId"
                   defaultValue=""
                 >
                   <option value="" disabled>
-                    Choisir parmi vos contacts
+                    {t("bands.manage.chooseContact")}
                   </option>
                   {contacts.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -469,7 +490,7 @@ export default function ManageBand({
                   disabled={busy}
                   className={buttonClass.secondary}
                 >
-                  <UserPlus size={16} /> Inviter
+                  <UserPlus size={16} /> {t("bands.manage.invite")}
                 </button>
               </>
             )}
@@ -481,7 +502,7 @@ export default function ManageBand({
                     : "text-sm text-red-300"
                 }
               >
-                {result("invite")?.message}
+                {msg(result("invite")?.message ?? "")}
               </p>
             )}
           </Form>
@@ -492,19 +513,23 @@ export default function ManageBand({
             noValidate
           >
             <input type="hidden" name="intent" value="add-named" />
-            <h3 className="font-medium">Ajouter un membre sans compte</h3>
+            <h3 className="font-medium">{t("bands.manage.addNamedTitle")}</h3>
             <TextField
-              label="Nom"
+              label={t("bands.manage.name")}
               name="name"
               maxLength={50}
               required
               errors={result("add-named")?.errors?.name}
             />
-            <Select label="Instrument" name="instrument" defaultValue="">
-              <option value="">Instrument (facultatif)</option>
+            <Select
+              label={t("bands.manage.instrument")}
+              name="instrument"
+              defaultValue=""
+            >
+              <option value="">{t("bands.manage.instrumentOptional")}</option>
               {INSTRUMENTS.map((i) => (
                 <option key={i.id} value={i.id}>
-                  {i.label}
+                  {label("instrument", i.id)}
                 </option>
               ))}
             </Select>
@@ -513,7 +538,7 @@ export default function ManageBand({
               disabled={busy}
               className={buttonClass.secondary}
             >
-              <UserPlus size={16} /> Ajouter
+              <UserPlus size={16} /> {t("bands.manage.add")}
             </button>
             {result("add-named")?.message && (
               <p
@@ -523,7 +548,7 @@ export default function ManageBand({
                     : "text-sm text-red-300"
                 }
               >
-                {result("add-named")?.message}
+                {msg(result("add-named")?.message ?? "")}
               </p>
             )}
           </Form>
@@ -531,8 +556,8 @@ export default function ManageBand({
       </Section>
 
       <Section
-        title="Supprimer le groupe"
-        description="La page, les médias, les membres et les annonces du groupe sont effacés définitivement. Les conversations déjà ouvertes restent."
+        title={t("bands.manage.deleteTitle")}
+        description={t("bands.manage.deleteDesc")}
       >
         <Form
           method="post"
@@ -541,13 +566,13 @@ export default function ManageBand({
         >
           <input type="hidden" name="intent" value="delete" />
           <TextField
-            label={`Recopiez « ${band.name} » pour confirmer`}
+            label={t("bands.manage.retypeLabel", { name: band.name })}
             name="confirmation"
             autoComplete="off"
             errors={result("delete")?.errors?.confirmation}
           />
           <button type="submit" disabled={busy} className={buttonClass.danger}>
-            <Trash2 size={16} /> Supprimer le groupe
+            <Trash2 size={16} /> {t("bands.manage.deleteTitle")}
           </button>
         </Form>
       </Section>

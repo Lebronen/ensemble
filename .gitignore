@@ -14,3 +14,9 @@ supabase/snippets/
 
 # Fichier source des communes (data.gouv.fr) : seul apps/web/app/data/communes.tsv est committé
 communes-france-*.csv*
+
+# Fichiers GeoNames bruts (téléchargés pour générer la liste des villes, trop gros pour le dépôt)
+/cities*.txt
+/cities*.zip
+/countryInfo.txt
+/admin1CodesASCII.txt

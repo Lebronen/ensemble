@@ -51,6 +51,7 @@ export default [
   ]),
   // Route de données (sans page) : autocomplétion des communes.
   route("api/communes", "routes/api-communes.ts"),
+  route("api/langue", "routes/api-langue.ts"),
   route("api/safety", "routes/api-safety.ts"),
   route("api/mes-donnees", "routes/api-mes-donnees.ts"),
   route("api/media", "routes/api-media.ts"),

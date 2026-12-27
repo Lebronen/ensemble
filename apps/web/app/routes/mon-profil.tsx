@@ -20,6 +20,7 @@ import {
   Alert,
   AuthShell,
   ChipGroup,
+  FieldErrors,
   RadioGroup,
   TextAreaField,
   TextField,
@@ -38,8 +39,12 @@ import { MINUTE, withinLimits } from "~/lib/rate-limit.server";
 import { assertSameOrigin } from "~/lib/security.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/mon-profil";
+import { LanguageSelect } from "~/components/language-select";
+import { metaI18n, useI18n } from "~/lib/i18n";
 
-export const meta: Route.MetaFunction = () => [{ title: "Mon profil" }];
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: metaI18n(matches).t("profile.title") },
+];
 
 type Profile = {
   first_name: string;
@@ -96,7 +101,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     }>
   ).map((b) => ({
     id: b.blocked_id,
-    firstName: b.blocked?.first_name ?? "Membre",
+    firstName: b.blocked?.first_name ?? null,
   }));
 
   return data(
@@ -138,14 +143,14 @@ export async function action({ request }: Route.ActionArgs) {
     return data<Result>(
       {
         errors: z.flattenError(parsed.error).fieldErrors,
-        formError: "Certains champs sont à corriger.",
+        formError: "profile.fixFields",
       },
       { status: 400, headers },
     );
   }
   if (!withinLimits([[`profile:${user.id}`, 20, 10 * MINUTE]])) {
     return data<Result>(
-      { formError: "Trop de modifications. Réessayez dans quelques minutes." },
+      { formError: "profile.tooMany" },
       { status: 429, headers },
     );
   }
@@ -164,7 +169,7 @@ export async function action({ request }: Route.ActionArgs) {
       return data<Result>(
         {
           errors: {
-            cityCode: ["Commune introuvable. Réessayez dans un instant."],
+            cityCode: ["profile.cityNotFound"],
           },
         },
         { status: 400, headers },
@@ -208,16 +213,15 @@ export async function action({ request }: Route.ActionArgs) {
       error.message,
     );
     return data<Result>(
-      { formError: "Le profil n'a pas pu être enregistré. Réessayez." },
+      { formError: "profile.saveFailed" },
       { status: 500, headers },
     );
   }
   return data<Result>({ saved: true }, { headers });
 }
 
-const notices: Record<string, string> = {
-  "mot-de-passe":
-    "Votre mot de passe a été modifié. Vos autres appareils ont été déconnectés.",
+const notices: Record<string, "profile.passwordChanged"> = {
+  "mot-de-passe": "profile.passwordChanged",
 };
 
 export default function MyProfile({
@@ -234,35 +238,30 @@ export default function MyProfile({
     profile.search_radius_km === null
       ? "tout"
       : String(profile.search_radius_km);
+  const { t, instrument } = useI18n();
 
   return (
-    <AuthShell title={`Bonjour ${profile.first_name}`}>
-      {notice && !actionData && <Alert tone="success">{notice}</Alert>}
+    <AuthShell title={t("profile.hello", { name: profile.first_name })}>
+      {notice && !actionData && <Alert tone="success">{t(notice)}</Alert>}
       {actionData?.saved && (
-        <Alert tone="success">Vos modifications sont enregistrées.</Alert>
+        <Alert tone="success">{t("profile.saved")}</Alert>
       )}
       {actionData?.formError && <Alert>{actionData.formError}</Alert>}
       {!profile.city && !actionData && (
-        <Alert>
-          Indiquez votre ville pour qu'on vous propose des musiciens près de
-          chez vous.
-        </Alert>
+        <Alert>{t("profile.addCity")}</Alert>
       )}
       {profile.genres.length === 0 && !actionData && (
-        <Alert>
-          Complétez votre pratique musicale (styles, niveau, objectifs) pour
-          recevoir des suggestions plus justes.
-        </Alert>
+        <Alert>{t("profile.completeMusical")}</Alert>
       )}
 
       <Form method="post" className="space-y-10" noValidate>
         <Section
-          title="Mon profil"
-          description="Seuls le prénom et la commune sont visibles par les autres membres, pas le nom."
+          title={t("profile.section.profile")}
+          description={t("profile.section.profileDesc")}
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <TextField
-              label="Prénom"
+              label={t("auth.field.firstName")}
               name="firstName"
               autoComplete="given-name"
               required
@@ -271,14 +270,14 @@ export default function MyProfile({
               errors={errors.firstName}
             />
             <TextField
-              label="Nom"
+              label={t("auth.field.lastName")}
               name="lastName"
               autoComplete="family-name"
               required
               maxLength={50}
               defaultValue={lastName}
               errors={errors.lastName}
-              hint="Jamais affiché publiquement."
+              hint={t("auth.field.lastNameHint")}
             />
           </div>
           <CityField
@@ -286,7 +285,7 @@ export default function MyProfile({
             defaultCode={profile.city_code ?? ""}
             defaultLabel={profile.city ?? ""}
             errors={errors.cityCode}
-            hint="Seule la commune est utilisée, jamais votre adresse."
+            hint={t("profile.cityHint")}
           />
           <InstrumentsField
             instruments={profile.instruments}
@@ -294,17 +293,17 @@ export default function MyProfile({
             errors={errors}
           />
           <RadioGroup
-            legend="Faites-vous déjà partie d'un groupe ?"
+            legend={t("auth.field.inBand")}
             name="inBand"
             options={[
-              { value: "oui", label: "Oui" },
-              { value: "non", label: "Non" },
+              { value: "oui", label: t("auth.yes") },
+              { value: "non", label: t("auth.no") },
             ]}
             defaultValue={profile.in_band ? "oui" : "non"}
             errors={errors.inBand}
           />
           <TextAreaField
-            label="Votre bio"
+            label={t("auth.field.bio")}
             name="bio"
             maxLength={BIO_MAX_LENGTH}
             defaultValue={profile.bio}
@@ -313,30 +312,33 @@ export default function MyProfile({
         </Section>
 
         <Section
-          title="Ma pratique musicale"
-          description="Utilisée pour vous proposer des musiciens qui vous ressemblent."
+          title={t("profile.section.musical")}
+          description={t("profile.section.musicalDesc")}
         >
           <MusicalFields values={profile} errors={errors} />
         </Section>
 
         <Section
-          title="Ma recherche"
-          description="Visible sur votre profil ; le rayon sert de filtre par défaut aux annonces."
+          title={t("profile.section.search")}
+          description={t("profile.section.searchDesc")}
         >
           <ChipGroup
-            legend="Vous recherchez"
+            legend={t("auth.field.lookingFor")}
             name="lookingFor"
-            options={LOOKING_FOR_OPTIONS}
+            options={LOOKING_FOR_OPTIONS.map((o) => ({
+              id: o.id,
+              label: instrument(o.id),
+            }))}
             defaultValue={profile.looking_for}
             errors={errors.lookingFor}
-            hint="Un groupe à rejoindre, ou des musiciens qui jouent de ces instruments."
+            hint={t("auth.field.lookingForHint")}
           />
           <div>
             <label
               htmlFor="searchRadius"
               className="mb-1 block text-sm font-medium"
             >
-              Rayon de recherche par défaut
+              {t("profile.radius")}
             </label>
             <select
               id="searchRadius"
@@ -347,15 +349,13 @@ export default function MyProfile({
               {RADIUS_OPTIONS.map((r) => (
                 <option key={String(r)} value={r === null ? "tout" : String(r)}>
                   {r === null
-                    ? "Toute la France"
-                    : `${r} km autour de chez moi`}
+                    ? t("profile.radiusAll")
+                    : t("profile.radiusKm", { km: r })}
                 </option>
               ))}
             </select>
             {errors.searchRadius && (
-              <p className="mt-1 text-sm text-red-400">
-                {errors.searchRadius[0]}
-              </p>
+              <FieldErrors id="searchRadius-errors" errors={errors.searchRadius} />
             )}
           </div>
         </Section>
@@ -366,32 +366,40 @@ export default function MyProfile({
             disabled={saving}
             className="w-full rounded-md bg-accent px-4 py-2.5 font-medium text-black transition hover:brightness-110 disabled:opacity-60 sm:w-auto"
           >
-            {saving ? "Enregistrement…" : "Enregistrer les modifications"}
+            {saving ? t("auth.saving") : t("profile.saveChanges")}
           </button>
         </div>
       </Form>
 
       <Section
-        title="Photos, vocaux et vidéos"
+        title={t("profile.section.media")}
         className="mt-10"
-        description="Visibles par les membres connectés. Les informations cachées des photos (dont la position GPS) sont retirées."
+        description={t("profile.section.mediaDesc")}
       >
         <MediaManager media={media} />
       </Section>
 
       <div id="notifications" className="scroll-mt-6">
         <Section
-          title="Notifications par e-mail"
+          title={t("profile.section.notifications")}
           className="mt-10"
-          description={`Envoyées à ${email}. Chaque e-mail contient aussi un lien pour se désabonner.`}
+          description={t("profile.section.notificationsDesc", { email })}
         >
           <NotificationSettings values={notifications} />
         </Section>
       </div>
 
-      <Section title="Mon compte" className="mt-10">
+      <Section
+        title={t("profile.section.language")}
+        className="mt-10"
+        description={t("profile.section.languageDesc")}
+      >
+        <LanguageSelect className="max-w-xs" />
+      </Section>
+
+      <Section title={t("profile.section.account")} className="mt-10">
         <div>
-          <p className="text-sm text-muted">Adresse e-mail (privée)</p>
+          <p className="text-sm text-muted">{t("profile.privateEmail")}</p>
           <p className="mt-1">{email}</p>
         </div>
         <Link
@@ -399,44 +407,44 @@ export default function MyProfile({
           className="inline-flex items-center gap-2 text-sm text-accent hover:underline"
         >
           <KeyRound size={16} aria-hidden />
-          Changer mon mot de passe
+          {t("profile.changePassword")}
         </Link>
       </Section>
 
       <Section
-        title="Mes données"
+        title={t("profile.section.data")}
         className="mt-10"
-        description="Vos droits RGPD, sans avoir à nous écrire."
+        description={t("profile.section.dataDesc")}
       >
         <a
           href="/api/mes-donnees"
           className="inline-flex items-center gap-2 text-sm text-accent hover:underline"
         >
           <Download size={16} aria-hidden />
-          Télécharger mes données (JSON)
+          {t("profile.download")}
         </a>
         <Link
           to="/confidentialite"
           className="block text-sm text-muted hover:text-ink hover:underline"
         >
-          Comment vos données sont utilisées
+          {t("profile.howUsed")}
         </Link>
         <Link
           to="/supprimer-mon-compte"
           className="inline-flex items-center gap-2 text-sm text-red-300 hover:underline"
         >
           <Trash2 size={16} aria-hidden />
-          Supprimer mon compte
+          {t("profile.deleteAccount")}
         </Link>
       </Section>
 
       <Section
-        title="Personnes bloquées"
+        title={t("profile.section.blocked")}
         className="mt-10"
-        description="Elles ne voient plus votre profil et ne peuvent plus vous écrire."
+        description={t("profile.section.blockedDesc")}
       >
         {blocked.length === 0 ? (
-          <p className="text-sm text-muted">Vous n'avez bloqué personne.</p>
+          <p className="text-sm text-muted">{t("profile.noneBlocked")}</p>
         ) : (
           <ul className="divide-y divide-line rounded-lg border border-line">
             {blocked.map((b) => (
@@ -469,12 +477,19 @@ function Section({
   );
 }
 
-function BlockedRow({ id, firstName }: { id: string; firstName: string }) {
+function BlockedRow({
+  id,
+  firstName,
+}: {
+  id: string;
+  firstName: string | null;
+}) {
   const fetcher = useFetcher();
+  const { t } = useI18n();
   const pending = fetcher.state !== "idle";
   return (
     <li className="flex items-center justify-between gap-3 px-4 py-3">
-      <span>{firstName}</span>
+      <span>{firstName ?? t("profile.member")}</span>
       <fetcher.Form method="post" action="/api/safety">
         <input type="hidden" name="intent" value="unblock" />
         <input type="hidden" name="other" value={id} />
@@ -483,7 +498,7 @@ function BlockedRow({ id, firstName }: { id: string; firstName: string }) {
           disabled={pending}
           className="text-sm text-accent hover:underline disabled:opacity-60"
         >
-          {pending ? "…" : "Débloquer"}
+          {pending ? "…" : t("profile.unblock")}
         </button>
       </fetcher.Form>
     </li>

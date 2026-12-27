@@ -1,0 +1,121 @@
+import { defineMessages } from "./define";
+
+/** Textes communs : navigation, barre latérale, palette, langue, erreurs génériques. */
+export default defineMessages({
+  fr: {
+    appName: "Ensemble",
+    nav: {
+      main: "Navigation principale",
+      home: "Accueil",
+      ads: "Annonces",
+      bands: "Groupes",
+      events: "Concerts et événements",
+      places: "Conservatoires et magasins",
+      messages: "Messages",
+      moderation: "Modération",
+      profile: "Mon profil",
+      signOut: "Se déconnecter",
+      signIn: "Se connecter",
+      signUp: "Créer un compte",
+      myAccount: "Mon compte",
+      paletteHint: "Ctrl + K pour tout atteindre",
+    },
+    badge: {
+      news: { one: "{label}, {count} nouveauté", other: "{label}, {count} nouveautés" },
+      unread: { one: "{label}, {count} non lu", other: "{label}, {count} non lus" },
+    },
+    palette: {
+      label: "Palette de commandes",
+      placeholder: "Où voulez-vous aller ?",
+      empty: "Aucun résultat",
+      language: "Langue : {name}",
+    },
+    language: {
+      label: "Langue",
+      choose: "Choisir la langue",
+    },
+    legal: {
+      nav: "Informations légales",
+      notice: "Mentions légales",
+      privacy: "Confidentialité et cookies",
+      terms: "Conditions d'utilisation",
+      updated: "Dernière mise à jour : {date}",
+      frenchPrevails:
+        "Traduction fournie pour information : seule la version française de ce texte fait foi.",
+      readFrench: "Lire la version française",
+    },
+    errors: {
+      notFound: "Page introuvable",
+      generic: "Une erreur est survenue",
+      backHome: "Retour à l'accueil",
+    },
+    pricePerUnit: "{price} {unit}",
+    distanceUnder1: "À moins d'1 km",
+    distanceKm: "À {km} km",
+    or: "ou",
+    form: {
+      showPassword: "Afficher le mot de passe",
+      hidePassword: "Masquer le mot de passe",
+      ruleOk: " : respecté",
+      ruleMissing: " : manquant",
+    },
+  },
+  en: {
+    appName: "Ensemble",
+    nav: {
+      main: "Main navigation",
+      home: "Home",
+      ads: "Listings",
+      bands: "Bands",
+      events: "Gigs and events",
+      places: "Music schools and shops",
+      messages: "Messages",
+      moderation: "Moderation",
+      profile: "My profile",
+      signOut: "Sign out",
+      signIn: "Sign in",
+      signUp: "Create an account",
+      myAccount: "My account",
+      paletteHint: "Ctrl + K to go anywhere",
+    },
+    badge: {
+      news: { one: "{label}, {count} new item", other: "{label}, {count} new items" },
+      unread: { one: "{label}, {count} unread", other: "{label}, {count} unread" },
+    },
+    palette: {
+      label: "Command palette",
+      placeholder: "Where do you want to go?",
+      empty: "No results",
+      language: "Language: {name}",
+    },
+    language: {
+      label: "Language",
+      choose: "Choose the language",
+    },
+    legal: {
+      nav: "Legal information",
+      notice: "Legal notice",
+      privacy: "Privacy and cookies",
+      terms: "Terms of use",
+      updated: "Last updated: {date}",
+      frenchPrevails:
+        "Translation provided for information only: the French version of this text is the only legally binding one.",
+      readFrench: "Read the French version",
+    },
+    errors: {
+      notFound: "Page not found",
+      generic: "Something went wrong",
+      backHome: "Back to home",
+    },
+    pricePerUnit: "{price} {unit}",
+    distanceUnder1: "Less than 1 km away",
+    distanceKm: "{km} km away",
+    or: "or",
+    form: {
+      showPassword: "Show password",
+      hidePassword: "Hide password",
+      ruleOk: ": met",
+      ruleMissing: ": missing",
+    },
+  },
+});

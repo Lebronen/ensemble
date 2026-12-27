@@ -25,11 +25,11 @@ export async function action({ request }: Route.ActionArgs) {
   const { user, supabase, headers } = await getUser(request);
   const fail = (error: string, status: number) =>
     data<MediaResponse>({ ok: false, error }, { status, headers });
-  if (!user) return fail("Connectez-vous pour continuer.", 401);
+  if (!user) return fail("media.signIn", 401);
 
   const length = Number(request.headers.get("Content-Length") ?? "0");
   if (length > MAX_REQUEST_BYTES)
-    return fail("Fichier trop lourd (20 Mo maximum).", 413);
+    return fail("media.fileTooLarge20", 413);
 
   const formData = await request.formData();
   const intent = text(formData, "intent");
@@ -38,19 +38,19 @@ export async function action({ request }: Route.ActionArgs) {
   const ownerId = text(formData, "ownerId");
   let owner: MediaOwner = { type: "profile", id: user.id };
   if (ownerType === "band" || ownerType === "ad") {
-    if (!UUID.test(ownerId)) return fail("Requête invalide.", 400);
+    if (!UUID.test(ownerId)) return fail("media.invalid", 400);
     owner = { type: ownerType, id: ownerId };
   } else if (ownerType) {
-    return fail("Requête invalide.", 400);
+    return fail("media.invalid", 400);
   }
 
   if (intent === "upload") {
     const kind = text(formData, "kind") as MediaKind;
     const file = formData.get("file");
     if (!KINDS.includes(kind) || !(file instanceof File))
-      return fail("Requête invalide.", 400);
+      return fail("media.invalid", 400);
     if (!withinLimits([[`media:${user.id}`, 30, HOUR]]))
-      return fail("Trop d'envois. Réessayez dans une heure.", 429);
+      return fail("media.tooManyUploads", 429);
     const result = await uploadMedia(supabase, owner, kind, file);
     return result.ok
       ? data<MediaResponse>({ ok: true }, { headers })
@@ -58,18 +58,18 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   const id = text(formData, "id");
-  if (!UUID.test(id)) return fail("Requête invalide.", 400);
+  if (!UUID.test(id)) return fail("media.invalid", 400);
   if (intent === "delete") {
     return (await deleteMedia(supabase, owner, id))
       ? data<MediaResponse>({ ok: true }, { headers })
-      : fail("Suppression impossible.", 400);
+      : fail("media.deleteFailed", 400);
   }
   if (intent === "main") {
     return (await makeMainPhoto(supabase, owner, id))
       ? data<MediaResponse>({ ok: true }, { headers })
-      : fail("Modification impossible.", 400);
+      : fail("media.updateFailed", 400);
   }
-  return fail("Requête invalide.", 400);
+  return fail("media.invalid", 400);
 }
 
 export function loader() {

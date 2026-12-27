@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, Music } from "lucide-react";
 import { useState } from "react";
 import { cn } from "~/lib/utils";
 import type { ManagedMedia } from "./media-manager";
+import { useI18n } from "~/lib/i18n";
 
 /** Photos (avec défilement), vocaux et vidéos d'un profil, tels que les voient les autres membres. */
 export function ProfileMedia({
@@ -13,6 +14,7 @@ export function ProfileMedia({
   name: string;
   compact?: boolean;
 }) {
+  const { t } = useI18n();
   const photos = media.filter((m) => m.kind === "photo");
   const audios = media.filter((m) => m.kind === "audio");
   const videos = media.filter((m) => m.kind === "video");
@@ -25,7 +27,11 @@ export function ProfileMedia({
         <div className="relative overflow-hidden rounded-lg bg-black">
           <img
             src={`/media/${photo.id}`}
-            alt={`${name}${photos.length > 1 ? ` (${index + 1} sur ${photos.length})` : ""}`}
+            alt={
+              photos.length > 1
+                ? t("media.photoOf", { name, index: index + 1, total: photos.length })
+                : name
+            }
             loading="lazy"
             className={cn(
               "w-full object-cover",
@@ -36,24 +42,24 @@ export function ProfileMedia({
             <>
               <button
                 type="button"
-                aria-label="Photo précédente"
+                aria-label={t("media.previous")}
                 onClick={() =>
                   setIndex((i) => (i - 1 + photos.length) % photos.length)
                 }
-                className="absolute top-1/2 left-2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white"
+                className="absolute top-1/2 start-2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white"
               >
-                <ChevronLeft size={18} />
+                <ChevronLeft size={18} className="rtl:rotate-180" />
               </button>
               <button
                 type="button"
-                aria-label="Photo suivante"
+                aria-label={t("media.next")}
                 onClick={() => setIndex((i) => (i + 1) % photos.length)}
-                className="absolute top-1/2 right-2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white"
+                className="absolute top-1/2 end-2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white"
               >
-                <ChevronRight size={18} />
+                <ChevronRight size={18} className="rtl:rotate-180" />
               </button>
               <div
-                className="absolute bottom-2 left-0 flex w-full justify-center gap-1"
+                className="absolute bottom-2 start-0 flex w-full justify-center gap-1"
                 aria-hidden
               >
                 {photos.map((p, i) => (
@@ -78,7 +84,7 @@ export function ProfileMedia({
             controls
             preload="none"
             className="w-full"
-            aria-label={`Extrait audio ${i + 1} de ${name}`}
+            aria-label={t("media.audioOf", { index: i + 1, name })}
           />
         </div>
       ))}

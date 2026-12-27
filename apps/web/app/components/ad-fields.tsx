@@ -6,12 +6,13 @@ import {
   GENRES,
   INSTRUMENTS,
   LOOKING_FOR_OPTIONS,
-  PRICE_UNITS,
   priceRequired,
 } from "@app/shared";
 import { useId, useState } from "react";
 import { ChipGroup, FieldErrors, TextField } from "~/components/form";
 import { cn } from "~/lib/utils";
+import { useI18n } from "~/lib/i18n";
+import { useOptions } from "~/components/musical-fields";
 
 export type AdFieldValues = {
   category?: string;
@@ -48,11 +49,15 @@ export function AdFields({
   const effectiveDirection = category === "musique" ? "request" : direction;
   const sale = category === "materiel" && effectiveDirection === "offer";
   const units = current.priceUnits as readonly string[];
+  const { t, label, instrument } = useI18n();
+  const options = useOptions();
 
   return (
     <>
       <fieldset>
-        <legend className="mb-2 text-sm font-medium">Catégorie</legend>
+        <legend className="mb-2 text-sm font-medium">
+          {t("ads.fields.category")}
+        </legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {AD_CATEGORIES.map((c) => (
             <label key={c.id} className="relative cursor-pointer">
@@ -65,7 +70,7 @@ export function AdFields({
                 className="peer sr-only"
               />
               <span className="block rounded-lg border border-line px-3 py-2 text-sm text-muted transition peer-checked:border-accent peer-checked:bg-accent/15 peer-checked:text-ink peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
-                {c.label}
+                {label("category", c.id)}
               </span>
             </label>
           ))}
@@ -77,7 +82,9 @@ export function AdFields({
         <input type="hidden" name="direction" value="request" />
       ) : (
         <fieldset>
-          <legend className="mb-2 text-sm font-medium">Vous…</legend>
+          <legend className="mb-2 text-sm font-medium">
+            {t("ads.fields.direction")}
+          </legend>
           <div className="flex flex-wrap gap-2">
             {(["offer", "request"] as const).map((d) => (
               <label key={d} className="relative cursor-pointer">
@@ -90,7 +97,7 @@ export function AdFields({
                   className="peer sr-only"
                 />
                 <span className="inline-block rounded-full border border-line px-3 py-1 text-sm text-muted transition peer-checked:border-accent peer-checked:bg-accent/15 peer-checked:text-ink peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
-                  {d === "offer" ? current.offer : current.request}
+                  {label(d === "offer" ? "categoryOffer" : "categoryRequest", current.id)}
                 </span>
               </label>
             ))}
@@ -101,9 +108,12 @@ export function AdFields({
 
       {category === "musique" ? (
         <ChipGroup
-          legend="Vous recherchez"
+          legend={t("ads.fields.seeking")}
           name="seeking"
-          options={LOOKING_FOR_OPTIONS}
+          options={LOOKING_FOR_OPTIONS.map((o) => ({
+            id: o.id,
+            label: instrument(o.id),
+          }))}
           defaultValue={values.seeking}
           errors={errors.seeking}
         />
@@ -111,11 +121,11 @@ export function AdFields({
         <ChipGroup
           legend={
             category === "prestations" && effectiveDirection === "request"
-              ? "Instruments recherchés (facultatif)"
-              : "Instruments concernés (facultatif)"
+              ? t("ads.fields.instrumentsSought")
+              : t("ads.fields.instrumentsConcerned")
           }
           name="instruments"
-          options={INSTRUMENTS}
+          options={options("instrument", INSTRUMENTS)}
           defaultValue={values.instruments}
           errors={errors.instruments}
         />
@@ -123,12 +133,12 @@ export function AdFields({
 
       {category !== "materiel" && (
         <ChipGroup
-          legend="Styles"
+          legend={t("ads.fields.genres")}
           name="genres"
-          options={GENRES}
+          options={options("genre", GENRES)}
           defaultValue={values.genres ?? defaultGenres}
           errors={errors.genres}
-          hint="Facultatif, 8 maximum."
+          hint={t("ads.fields.genresHint")}
         />
       )}
 
@@ -137,15 +147,17 @@ export function AdFields({
           <TextField
             label={
               sale
-                ? "Prix de vente (€)"
+                ? t("ads.fields.salePrice")
                 : category === "materiel"
-                  ? "Budget (€, facultatif)"
-                  : "Prix (€, facultatif)"
+                  ? t("ads.fields.budget")
+                  : t("ads.fields.price")
             }
             name="price"
             inputMode="decimal"
             autoComplete="off"
-            placeholder={sale ? "Ex. : 350" : "Ex. : 30"}
+            placeholder={
+              sale ? t("ads.fields.priceExampleSale") : t("ads.fields.priceExample")
+            }
             required={priceRequired(category, effectiveDirection)}
             defaultValue={values.price}
             errors={errors.price}
@@ -156,7 +168,7 @@ export function AdFields({
                 htmlFor={`${id}-unit`}
                 className="mb-1 block text-sm font-medium"
               >
-                Unité
+                {t("ads.fields.unit")}
               </label>
               <select
                 id={`${id}-unit`}
@@ -170,7 +182,7 @@ export function AdFields({
               >
                 {units.map((u) => (
                   <option key={u} value={u}>
-                    {PRICE_UNITS.find((p) => p.id === u)?.label || "au total"}
+                    {u === "total" ? t("ads.fields.unitTotal") : label("priceUnit", u)}
                   </option>
                 ))}
               </select>
@@ -181,7 +193,9 @@ export function AdFields({
 
       {sale && (
         <fieldset>
-          <legend className="mb-2 text-sm font-medium">État</legend>
+          <legend className="mb-2 text-sm font-medium">
+            {t("ads.fields.condition")}
+          </legend>
           <div className="flex flex-wrap gap-2">
             {CONDITIONS.map((c) => (
               <label key={c.id} className="relative cursor-pointer">
@@ -198,7 +212,7 @@ export function AdFields({
                     "peer-checked:border-accent peer-checked:bg-accent/15 peer-checked:text-ink peer-focus-visible:ring-2 peer-focus-visible:ring-accent",
                   )}
                 >
-                  {c.label}
+                  {label("condition", c.id)}
                 </span>
               </label>
             ))}
