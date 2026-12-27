@@ -6,6 +6,7 @@ import {
   DEFAULT_TIME_ZONE,
   decodeMessage,
   INTL_LOCALE,
+  interpolate,
   type Locale,
   localeDir,
   type Params,
@@ -66,20 +67,27 @@ export function makeI18n({ locale, timeZone, catalog }: I18nData) {
     tags: Record<string, (chunk: string) => ReactNode>,
     params?: Params,
   ): ReactNode => {
-    const text = translate(key, params);
+    // Les paramètres saisis par les membres (titre d'annonce, nom de groupe) sont insérés après
+    // l'analyse des balises : un « </ad> » reste du texte. Seul `count` sert avant, pour le pluriel.
+    const text = translate(
+      key,
+      params && "count" in params ? { count: params.count ?? 0 } : undefined,
+    );
+    const fill = (chunk: string) => interpolate(chunk, params);
     const parts: ReactNode[] = [];
     const re = /<(\w+)>(.*?)<\/\1>/gs;
     let last = 0;
     let i = 0;
     for (let m = re.exec(text); m; m = re.exec(text)) {
-      if (m.index > last) parts.push(text.slice(last, m.index));
+      if (m.index > last) parts.push(fill(text.slice(last, m.index)));
       const render = tags[m[1] ?? ""];
+      const chunk = fill(m[2] ?? "");
       parts.push(
-        <Fragment key={i++}>{render ? render(m[2] ?? "") : m[2]}</Fragment>,
+        <Fragment key={i++}>{render ? render(chunk) : chunk}</Fragment>,
       );
       last = m.index + m[0].length;
     }
-    if (last < text.length) parts.push(text.slice(last));
+    if (last < text.length) parts.push(fill(text.slice(last)));
     return <>{parts}</>;
   };
 
@@ -171,6 +179,11 @@ export function makeI18n({ locale, timeZone, catalog }: I18nData) {
       );
     if (all.genres !== undefined)
       all.genres = listOf(ids(all.genres).map((id) => inline(option(id))));
+    // Formats de fichiers acceptés : liste avec le « ou » de la langue.
+    if (all.formats !== undefined)
+      all.formats = new Intl.ListFormat(intl, { type: "disjunction" }).format(
+        ids(all.formats),
+      );
     if (all.level !== undefined) all.level = inline(option(String(all.level)));
     if (all.km !== undefined) all.distance = fmt.distance(Number(all.km));
     // Règles du mot de passe manquantes : identifiants à remplacer par leur libellé.

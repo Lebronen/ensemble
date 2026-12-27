@@ -133,8 +133,10 @@ export function rpcError(
   fallback = "db.failed",
 ): string {
   if (!error) return fallback;
-  if (["42501", "23514", "22023", "P0002", "23505"].includes(error.code))
-    return DB_MESSAGES[error.message] ?? fallback;
+  if (["42501", "23514", "22023", "P0002", "23505"].includes(error.code)) {
+    const known = DB_MESSAGES[error.message];
+    if (known) return known;
+  }
   console.error("Erreur de la base :", error.code, error.message);
   return fallback;
 }

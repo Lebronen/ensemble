@@ -1,6 +1,5 @@
 import {
   BIO_MAX_LENGTH,
-  INSTRUMENTS,
   LOOKING_FOR_OPTIONS,
   profileUpdateSchema,
   RADIUS_OPTIONS,

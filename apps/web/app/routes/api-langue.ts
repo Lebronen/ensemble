@@ -18,11 +18,13 @@ export async function action({ request }: Route.ActionArgs) {
 
   const { user, supabase, headers } = await getUser(request);
   if (user) {
-    await Promise.all([
+    const results = await Promise.all([
       supabase.rpc("set_my_locale", { p_locale: locale }),
       // Langue des e-mails envoyés par Supabase (confirmation, mot de passe oublié).
       supabase.auth.updateUser({ data: { locale } }),
     ]);
+    for (const { error } of results)
+      if (error) console.error("Langue non enregistrée :", error.message);
   }
   headers.append("Set-Cookie", localeCookie(locale));
   return redirect(back, { headers });

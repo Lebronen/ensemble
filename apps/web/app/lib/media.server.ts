@@ -108,9 +108,9 @@ export async function uploadMedia(
   const detected = detectMedia(kind, original.subarray(0, 64));
   if (!detected) {
     const expected = {
-      photo: "JPEG, PNG, WebP ou GIF",
-      audio: "MP3, M4A, WAV, OGG, FLAC ou WebM",
-      video: "MP4, MOV ou WebM",
+      photo: "JPEG,PNG,WebP,GIF",
+      audio: "MP3,M4A,WAV,OGG,FLAC,WebM",
+      video: "MP4,MOV,WebM",
     }[kind];
     return {
       ok: false,

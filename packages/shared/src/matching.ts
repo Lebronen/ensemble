@@ -61,11 +61,6 @@ function offered(
   return matches;
 }
 
-export function formatDistance(km: number): string {
-  if (km < 1) return "À moins de 1 km";
-  return `À ${Math.round(km)} km`;
-}
-
 /**
  * Raisons affichées à côté d'une annonce ou d'une réponse : des clés de traduction (« reasons.* » du
  * site). Les paramètres `instruments` et `genres` sont des listes d'identifiants, `level` un niveau et

@@ -1,7 +1,7 @@
 import { forgotPasswordSchema } from "@app/shared";
 import { data, Form, Link } from "react-router";
 import { z } from "zod";
-import { Alert, AuthShell, SubmitButton, TextField } from "~/components/form";
+import { AuthShell, SubmitButton, TextField } from "~/components/form";
 import { type FormResult, text } from "~/lib/forms";
 import { metaI18n, useI18n } from "~/lib/i18n";
 import { clientIp, HOUR, withinLimits } from "~/lib/rate-limit.server";

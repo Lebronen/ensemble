@@ -59,7 +59,10 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   const { supabase, headers } = createSupabase(request);
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data: session, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
   if (error) {
     const formError =
       error.code === "email_not_confirmed"
@@ -78,10 +81,26 @@ export async function action({ request }: Route.ActionArgs) {
     .from("private_profiles")
     .select("locale")
     .maybeSingle<{ locale: string | null }>();
-  if (prefs && isLocale(prefs.locale))
-    headers.append("Set-Cookie", localeCookie(prefs.locale));
-  else if (prefs)
-    await supabase.rpc("set_my_locale", { p_locale: getLocale(request) });
+  if (prefs) {
+    const saved = isLocale(prefs.locale) ? prefs.locale : null;
+    const locale = saved ?? getLocale(request);
+    if (saved) headers.append("Set-Cookie", localeCookie(saved));
+    else {
+      const { error: localeError } = await supabase.rpc("set_my_locale", {
+        p_locale: locale,
+      });
+      if (localeError)
+        console.error("Langue non enregistrée :", localeError.message);
+    }
+    // Les e-mails envoyés par Supabase (mot de passe oublié) lisent user_metadata.locale.
+    if (session.user.user_metadata.locale !== locale) {
+      const { error: metaError } = await supabase.auth.updateUser({
+        data: { locale },
+      });
+      if (metaError)
+        console.error("Langue des e-mails non modifiée :", metaError.message);
+    }
+  }
 
   return redirect(safeRedirect(formData.get("redirectTo")), { headers });
 }
