@@ -58,6 +58,19 @@ export default defineMessages({
       km: "{km} km",
       submit: "Filtrer",
     },
+    place: {
+      around: "Autour de :",
+      myCity: "Ma ville",
+      myPosition: "Ma position",
+      locating: "Localisation…",
+      otherCity: "Autre ville",
+      cityLabel: "Ville autour de laquelle chercher",
+      denied:
+        "Accès à votre position refusé. Autorisez-le dans votre navigateur, ou choisissez une ville.",
+      failed: "Position introuvable. Réessayez, ou choisissez une ville.",
+      unavailable:
+        "La recherche autour d'un autre lieu n'est pas encore disponible.",
+    },
     empty:
       "Aucune annonce ne correspond. Élargissez le rayon ou retirez un filtre.",
     loading: "Chargement…",
@@ -232,6 +245,18 @@ export default defineMessages({
       km: "{km} km",
       submit: "Filter",
     },
+    place: {
+      around: "Around:",
+      myCity: "My city",
+      myPosition: "My location",
+      locating: "Locating…",
+      otherCity: "Another city",
+      cityLabel: "City to search around",
+      denied:
+        "Access to your location was denied. Allow it in your browser, or choose a city.",
+      failed: "Couldn't find your location. Try again, or choose a city.",
+      unavailable: "Searching around another place isn't available yet.",
+    },
     empty: "No listings match. Widen the radius or remove a filter.",
     loading: "Loading…",
     allSeen: "You've seen everything.",
@@ -399,6 +424,19 @@ export default defineMessages({
       everywhere: "En cualquier lugar",
       km: "{km} km",
       submit: "Filtrar",
+    },
+    place: {
+      around: "Cerca de:",
+      myCity: "Mi ciudad",
+      myPosition: "Mi ubicación",
+      locating: "Localizando…",
+      otherCity: "Otra ciudad",
+      cityLabel: "Ciudad en torno a la que buscar",
+      denied:
+        "Se ha denegado el acceso a tu ubicación. Permítelo en tu navegador o elige una ciudad.",
+      failed:
+        "No se ha encontrado tu ubicación. Inténtalo de nuevo o elige una ciudad.",
+      unavailable: "La búsqueda cerca de otro lugar aún no está disponible.",
     },
     empty: "Ningún anuncio coincide. Amplía el radio o quita un filtro.",
     loading: "Cargando…",
@@ -569,6 +607,19 @@ export default defineMessages({
       everywhere: "Überall",
       km: "{km} km",
       submit: "Filtern",
+    },
+    place: {
+      around: "In der Nähe von:",
+      myCity: "Meine Stadt",
+      myPosition: "Mein Standort",
+      locating: "Standort wird ermittelt…",
+      otherCity: "Andere Stadt",
+      cityLabel: "Stadt, in deren Umkreis gesucht wird",
+      denied:
+        "Der Zugriff auf deinen Standort wurde abgelehnt. Erlaube ihn in deinem Browser oder wähle eine Stadt.",
+      failed:
+        "Standort nicht gefunden. Versuche es erneut oder wähle eine Stadt.",
+      unavailable: "Die Suche um einen anderen Ort ist noch nicht verfügbar.",
     },
     empty:
       "Keine passenden Anzeigen. Vergrößere den Umkreis oder entferne einen Filter.",
@@ -744,6 +795,19 @@ export default defineMessages({
       km: "{km} km",
       submit: "Filtra",
     },
+    place: {
+      around: "Intorno a:",
+      myCity: "La mia città",
+      myPosition: "La mia posizione",
+      locating: "Localizzazione…",
+      otherCity: "Altra città",
+      cityLabel: "Città intorno a cui cercare",
+      denied:
+        "Accesso alla tua posizione negato. Autorizzalo nel browser o scegli una città.",
+      failed: "Posizione non trovata. Riprova o scegli una città.",
+      unavailable:
+        "La ricerca intorno a un altro luogo non è ancora disponibile.",
+    },
     empty: "Nessun annuncio corrisponde. Allarga il raggio o togli un filtro.",
     loading: "Caricamento…",
     allSeen: "Hai visto tutto.",
@@ -913,6 +977,20 @@ export default defineMessages({
       everywhere: "Em qualquer lugar",
       km: "{km} km",
       submit: "Filtrar",
+    },
+    place: {
+      around: "Perto de:",
+      myCity: "A minha cidade",
+      myPosition: "A minha localização",
+      locating: "A localizar…",
+      otherCity: "Outra cidade",
+      cityLabel: "Cidade à volta da qual procurar",
+      denied:
+        "O acesso à sua localização foi recusado. Autorize-o no navegador ou escolha uma cidade.",
+      failed:
+        "Não foi possível encontrar a sua localização. Tente novamente ou escolha uma cidade.",
+      unavailable:
+        "A pesquisa à volta de outro local ainda não está disponível.",
     },
     empty: "Nenhum anúncio corresponde. Alargue o raio ou retire um filtro.",
     loading: "A carregar…",
@@ -1084,6 +1162,19 @@ export default defineMessages({
       km: "{km} km",
       submit: "Szűrés",
     },
+    place: {
+      around: "Keresés itt:",
+      myCity: "A városom",
+      myPosition: "A helyzetem",
+      locating: "Helymeghatározás…",
+      otherCity: "Másik város",
+      cityLabel: "Város, amelynek környékén keres",
+      denied:
+        "A helyadatokhoz való hozzáférés elutasítva. Engedélyezze a böngészőben, vagy válasszon várost.",
+      failed:
+        "Nem sikerült meghatározni a helyzetét. Próbálja újra, vagy válasszon várost.",
+      unavailable: "A más helyszín körüli keresés még nem érhető el.",
+    },
     empty:
       "Nincs megfelelő hirdetés. Növeld a sugarat, vagy vegyél ki egy szűrőt.",
     loading: "Betöltés…",
@@ -1254,6 +1345,19 @@ export default defineMessages({
       km: "{km} km",
       submit: "絞り込む",
     },
+    place: {
+      around: "検索の中心：",
+      myCity: "登録した都市",
+      myPosition: "現在地",
+      locating: "現在地を取得中…",
+      otherCity: "別の都市",
+      cityLabel: "検索の中心にする都市",
+      denied:
+        "現在地の利用が拒否されました。ブラウザで許可するか、都市を選んでください。",
+      failed:
+        "現在地を取得できませんでした。もう一度試すか、都市を選んでください。",
+      unavailable: "別の場所を中心にした検索は、まだご利用いただけません。",
+    },
     empty:
       "該当する投稿はありません。範囲を広げるか、絞り込みを外してください。",
     loading: "読み込み中…",
@@ -1422,6 +1526,17 @@ export default defineMessages({
       km: "{km} 公里",
       submit: "筛选",
     },
+    place: {
+      around: "搜索中心：",
+      myCity: "我的城市",
+      myPosition: "我的位置",
+      locating: "正在定位…",
+      otherCity: "其他城市",
+      cityLabel: "作为搜索中心的城市",
+      denied: "无法访问您的位置。请在浏览器中允许访问，或选择一个城市。",
+      failed: "无法获取您的位置。请重试，或选择一个城市。",
+      unavailable: "暂时无法以其他地点为中心进行搜索。",
+    },
     empty: "没有匹配的信息。请扩大范围或去掉一个筛选条件。",
     loading: "正在加载…",
     allSeen: "已经全部看完了。",
@@ -1580,6 +1695,17 @@ export default defineMessages({
       everywhere: "في أي مكان",
       km: "{km} كم",
       submit: "تصفية",
+    },
+    place: {
+      around: "البحث حول:",
+      myCity: "مدينتي",
+      myPosition: "موقعي",
+      locating: "جارٍ تحديد الموقع…",
+      otherCity: "مدينة أخرى",
+      cityLabel: "المدينة التي تريد البحث حولها",
+      denied: "تم رفض الوصول إلى موقعك. اسمح به في متصفحك أو اختر مدينة.",
+      failed: "تعذّر تحديد موقعك. حاول مرة أخرى أو اختر مدينة.",
+      unavailable: "البحث حول مكان آخر غير متاح بعد.",
     },
     empty: "لا توجد إعلانات مطابقة. وسّع النطاق أو أزل أحد المرشّحات.",
     loading: "جارٍ التحميل…",

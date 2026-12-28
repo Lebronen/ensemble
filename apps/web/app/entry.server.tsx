@@ -27,7 +27,7 @@ function setSecurityHeaders(headers: Headers) {
   headers.set("Cross-Origin-Opener-Policy", "same-origin");
   headers.set(
     "Permissions-Policy",
-    "camera=(), microphone=(self), geolocation=(), payment=()",
+    "camera=(), microphone=(self), geolocation=(self), payment=()",
   );
   if (process.env.NODE_ENV === "production") {
     headers.set(

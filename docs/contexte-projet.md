@@ -75,6 +75,9 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
   fermeture et suppression ; signalement d'une annonce par les autres membres.
 - **Fil d'annonces** : défilement continu, photos et texte complets, réponse directement depuis le fil, badge
   « Pour vous » sur les plus pertinentes, filtres (tri, catégorie, instrument, style, rayon).
+- **Lieu de recherche** du fil, au choix : la ville du profil, la position actuelle (géolocalisation) ou une autre
+  ville ; le rayon en km s'applique dans les trois cas. La position n'est pas enregistrée : elle est remplacée par la
+  ville la plus proche (`/api/ville-proche`).
 - Page d'une annonce : détail ; pour l'auteur, les réponses classées avec les raisons, acceptation ou refus.
 - Page « Mes annonces et réponses ».
 
@@ -297,3 +300,4 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 | 27 déc. 2026    | Informations légales complétées : site édité par la micro-entreprise de Ronen Shay                          |
 | 27 déc. 2026    | Site en 10 langues, textes légaux traduits, villes du monde entier                                          |
 | 28 déc. 2026    | Tickets GitHub implémentés par un agent développeur ; build ajouté à la revue                               |
+| 28 déc. 2026    | Annonces : recherche autour de sa ville, de sa position ou d'une autre ville, avec un rayon en km           |

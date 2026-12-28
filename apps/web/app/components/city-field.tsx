@@ -15,6 +15,7 @@ export function CityField({
   defaultLabel = "",
   errors,
   hint,
+  onSelect,
 }: {
   name: string;
   label?: string;
@@ -22,6 +23,8 @@ export function CityField({
   defaultLabel?: string;
   errors?: string[];
   hint?: string;
+  /** Appelé quand une ville est choisie dans la liste. */
+  onSelect?: (code: string) => void;
 }) {
   const { t, msg } = useI18n();
   const id = useId();
@@ -76,6 +79,7 @@ export function CityField({
     setText(s.label);
     setCode(s.code);
     setOpen(false);
+    onSelect?.(s.code);
   }
 
   const listId = `${id}-list`;

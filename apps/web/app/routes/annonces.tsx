@@ -11,9 +11,12 @@ import { data, Form, Link, useSubmit } from "react-router";
 import { AdFeedItem } from "~/components/ad-feed-item";
 import { badgeLabel, CountBadge, useBadges } from "~/components/badge";
 import { buttonClass, EmptyState, PageHeader, Select } from "~/components/page";
+import { type PlaceSource, SearchPlace } from "~/components/search-place";
 import type { AdCardData } from "~/lib/ads";
-import { adFeed, rankAdsFor } from "~/lib/ads.server";
+import { adFeed, adFeedAround, rankAdsFor } from "~/lib/ads.server";
+import { cityLabel, getCommune } from "~/lib/geo.server";
 import { metaI18n, useI18n } from "~/lib/i18n";
+import { getLocale } from "~/lib/i18n.server";
 import { mediaByAd } from "~/lib/media.server";
 import { requireUser } from "~/lib/supabase.server";
 import type { Route } from "./+types/annonces";
@@ -49,7 +52,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const { data: me, error } = await supabase
     .from("profiles")
     .select(
-      "instruments, looking_for, in_band, genres, instrument_levels, search_radius_km",
+      "instruments, looking_for, in_band, genres, instrument_levels, search_radius_km, city",
     )
     .eq("id", user.id)
     .single<{
@@ -59,6 +62,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       genres: string[];
       instrument_levels: Record<string, string>;
       search_radius_km: number | null;
+      city: string | null;
     }>();
   if (error) throw error;
   const radius = parseRadius(
@@ -66,7 +70,21 @@ export async function loader({ request }: Route.LoaderArgs) {
     me.search_radius_km ?? DEFAULT_RADIUS_KM,
   );
 
-  const rows = (await adFeed(supabase, radius))
+  // Lieu de recherche : la ville du profil, sauf si une autre (ou la position) a été choisie.
+  const place = await getCommune(url.searchParams.get("lieu") ?? "");
+  const around = place && (await adFeedAround(supabase, place, radius));
+  let source: PlaceSource = "profile";
+  if (around) {
+    source = url.searchParams.get("position") === "1" ? "position" : "city";
+  }
+  const placeCode = place && around ? place.code : "";
+  const placeLabel = placeCode
+    ? cityLabel(placeCode, getLocale(request))
+    : me.city;
+  // Migration pas encore appliquée : on reste sur la ville du profil et on le dit.
+  const placeUnavailable = place !== null && around === null;
+
+  const rows = (around ?? (await adFeed(supabase, radius)))
     .filter((r) => !category || r.category === category)
     .filter(
       (r) =>
@@ -98,7 +116,19 @@ export async function loader({ request }: Route.LoaderArgs) {
   );
 
   return data(
-    { sort, radius, instrument, category, genre, ads, photos },
+    {
+      sort,
+      radius,
+      instrument,
+      category,
+      genre,
+      ads,
+      photos,
+      source,
+      placeCode,
+      placeLabel,
+      placeUnavailable,
+    },
     { headers },
   );
 }
@@ -106,6 +136,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function Ads({ loaderData }: Route.ComponentProps) {
   const newOnMyAds = useBadges().ads;
   const { sort, radius, instrument, category, genre, ads, photos } = loaderData;
+  const { source, placeCode, placeLabel, placeUnavailable } = loaderData;
   const submit = useSubmit();
   const [visible, setVisible] = useState(PAGE);
   const sentinel = useRef<HTMLDivElement>(null);
@@ -154,13 +185,24 @@ export default function Ads({ loaderData }: Route.ComponentProps) {
         }
       />
 
+      <SearchPlace source={source} label={placeLabel ?? "—"} />
+      {placeUnavailable && (
+        <p role="alert" className="mt-2 text-sm text-red-400">
+          {t("ads.place.unavailable")}
+        </p>
+      )}
+
       <Form
         method="get"
         onChange={(e) =>
           submit(e.currentTarget, { replace: true, preventScrollReset: true })
         }
-        className="sticky top-0 z-10 -mx-2 mt-6 flex flex-wrap gap-2 bg-surface/95 px-2 py-2 text-sm backdrop-blur"
+        className="sticky top-0 z-10 -mx-2 mt-3 flex flex-wrap gap-2 bg-surface/95 px-2 py-2 text-sm backdrop-blur"
       >
+        {placeCode && <input type="hidden" name="lieu" value={placeCode} />}
+        {source === "position" && (
+          <input type="hidden" name="position" value="1" />
+        )}
         <Select label={t("ads.filter.sort")} name="tri" defaultValue={sort}>
           <option value="pertinence">{t("ads.filter.relevant")}</option>
           <option value="recentes">{t("ads.filter.recent")}</option>
