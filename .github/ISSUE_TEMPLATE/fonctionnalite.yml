@@ -1,0 +1,39 @@
+name: Fonctionnalité
+description: Une fonctionnalité ou une modification à faire implémenter par l'agent développeur.
+title: "[Fonctionnalité] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Décris ce que tu veux comme à un développeur qui découvre la demande. Quand le ticket est prêt,
+        pose l'étiquette **à-faire** : l'agent l'implémentera sur `dev`, la revue automatique le
+        relira, puis il sera fusionné dans `main` (il ne restera qu'à faire `git pull`).
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Besoin
+      description: Ce que l'utilisateur du site doit pouvoir faire, et pourquoi.
+      placeholder: "Ex. : un membre doit pouvoir enregistrer des annonces en favori pour les retrouver plus tard."
+    validations:
+      required: true
+  - type: textarea
+    id: comportement
+    attributes:
+      label: Comportement attendu
+      description: Où ça apparaît, ce qui se passe, les cas particuliers.
+      placeholder: |
+        - Une icône en forme de cœur sur chaque annonce du fil.
+        - Une page « Mes favoris » accessible depuis la barre latérale.
+        - Une annonce supprimée disparaît des favoris.
+    validations:
+      required: true
+  - type: textarea
+    id: contraintes
+    attributes:
+      label: Contraintes ou idées (facultatif)
+      description: Choix déjà faits, maquette, exemples d'autres sites, ce qu'il ne faut surtout pas faire.
+  - type: textarea
+    id: hors-perimetre
+    attributes:
+      label: Hors périmètre (facultatif)
+      description: Ce qui ne fait pas partie de ce ticket.

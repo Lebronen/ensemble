@@ -6,7 +6,7 @@ demander des changements sur la merge request #{{PR}} (dev → main), tour {{TOU
 ## Ce que tu as sous la main
 
 - La revue à traiter : {{TRAVAIL}}/revue.md
-- Les résultats de `pnpm check`, `pnpm typecheck` et `pnpm test` : {{TRAVAIL}}/verifications.txt
+- Les résultats de `pnpm check`, `pnpm typecheck`, `pnpm test` et `pnpm build` : {{TRAVAIL}}/verifications.txt
 - Le diff de la merge request : {{TRAVAIL}}/diff.patch
 - Le dépôt, sur la branche dev, que tu modifies directement.
 
@@ -17,7 +17,7 @@ demander des changements sur la merge request #{{PR}} (dev → main), tour {{TOU
 2. Reste dans le périmètre de la merge request : pas de refonte ni de fonctionnalité nouvelle.
 3. N'écris aucun secret ni aucune donnée personnelle réelle dans le code ou les docs.
    Ne décris jamais l'algorithme de suggestion ou de classement dans le README ou la doc.
-4. Avant de finir, lance `pnpm format`, puis `pnpm check`, `pnpm typecheck` et `pnpm test`,
+4. Avant de finir, lance `pnpm format`, puis `pnpm check`, `pnpm typecheck`, `pnpm test` et `pnpm build`,
    et corrige ce qui échoue.
 5. Ne fais ni commit ni push : le workflow s'en charge.
 

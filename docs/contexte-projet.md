@@ -1,7 +1,7 @@
 # Ensemble : contexte du projet
 
 Document de référence : ce qu'est le projet, ce qui existe, comment on travaille et ce qui reste à faire.
-À tenir à jour quand une décision importante est prise. Dernière mise à jour : 27 décembre 2026.
+À tenir à jour quand une décision importante est prise. Dernière mise à jour : 28 décembre 2026.
 
 > Ce document ne décrit pas le détail de l'algorithme de classement (critères précis, poids) : c'est une
 > décision du projet, à respecter aussi dans le README et le reste de la documentation.
@@ -211,7 +211,16 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 - **Branches :** toute modification se fait sur `dev`, puis passe par une merge request `dev → main`.
 - **Revue automatique :** à chaque push sur `dev`, une boucle GitHub Actions fait travailler deux agents Claude
   (auteur et relecteur, consignes dans `.github/agents`) jusqu'à approbation complète (5 tours maximum), puis
-  fusionne dans `main`. Elle tourne avec l'abonnement Claude (jeton `CLAUDE_CODE_OAUTH_TOKEN`).
+  fusionne dans `main`. Elle tourne avec l'abonnement Claude (jeton `CLAUDE_CODE_OAUTH_TOKEN`). Le build fait
+  partie des vérifications.
+- **Tickets :** les nouvelles fonctionnalités se demandent par des tickets GitHub (modèle « Fonctionnalité »).
+  L'étiquette `à-faire` déclenche l'agent développeur (consignes dans `.github/agents/developpeur.md`) : un
+  commit par ticket sur `dev` (« Closes #N »), puis la revue automatique et la fusion dans `main` ; il reste à
+  faire `git pull`. S'il lui manque une précision, l'agent pose sa question sur le ticket (étiquette
+  `question`) : on répond en commentaire et on remet `à-faire`. Étiquettes suivantes : `en-cours`, `en-revue`.
+  Seuls les tickets et commentaires du propriétaire et des collaborateurs sont pris en compte (dépôt public).
+  Les deux workflows partagent une même file d'attente : chaque exécution, même déclenchée par un simple push
+  sur `dev`, traite d'abord les tickets `à-faire` puis lance la revue, pour qu'aucun ticket ne soit oublié.
 - **Données à retirer du dépôt :** on réécrit l'historique (fixups) pour qu'elles disparaissent aussi des anciens
   commits, puis on pousse avec `--force-with-lease`.
 - **Commits :** un commit par changement de sens, message en français, compilable et testé seul.
@@ -287,3 +296,4 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
 | 22 déc. 2026    | E-mails des changements dans les groupes, pastilles rouges ; build de production réparé                     |
 | 27 déc. 2026    | Informations légales complétées : site édité par la micro-entreprise de Ronen Shay                          |
 | 27 déc. 2026    | Site en 10 langues, textes légaux traduits, villes du monde entier                                          |
+| 28 déc. 2026    | Tickets GitHub implémentés par un agent développeur ; build ajouté à la revue                               |
