@@ -44,7 +44,7 @@ verifier() {
     echo "→ code de sortie : $code"
     echo
   }
-  { lancer pnpm check; lancer pnpm typecheck; lancer pnpm test; } > "$TRAVAIL/verifications.txt"
+  { lancer pnpm check; lancer pnpm typecheck; lancer pnpm test; lancer pnpm build; } > "$TRAVAIL/verifications.txt"
 }
 
 # --- 1. Agent auteur : ouvrir ou retrouver la merge request -------------------
@@ -134,7 +134,7 @@ for tour in $(seq 1 "$TOURS_MAX"); do
   if ! claude -p "$(consignes "$AGENTS/auteur.md")" \
       --add-dir "$TRAVAIL" --max-turns 80 \
       --allowedTools "Read" "Glob" "Grep" "Edit" "MultiEdit" "Write" \
-        "Bash(pnpm check:*)" "Bash(pnpm format:*)" "Bash(pnpm typecheck:*)" "Bash(pnpm test:*)" \
+        "Bash(pnpm check:*)" "Bash(pnpm format:*)" "Bash(pnpm typecheck:*)" "Bash(pnpm test:*)" "Bash(pnpm build:*)" \
         "Bash(git diff:*)" "Bash(git status:*)" "Bash(git log:*)"; then
     commenter "L'agent auteur a échoué pendant les corrections du tour $tour (voir les journaux du workflow)."
     exit 1
