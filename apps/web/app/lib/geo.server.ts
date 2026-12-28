@@ -8,6 +8,7 @@
  *   scripts/generer-villes.mjs.
  * La position retenue est le centre de la ville : on ne stocke jamais l'adresse précise des membres.
  */
+import { nearestPlace, type Position } from "@app/shared/geo";
 import { INTL_LOCALE, type Locale } from "@app/shared/i18n";
 import communesTsv from "~/data/communes.tsv?raw";
 import villesTsv from "~/data/villes.tsv?raw";
@@ -249,6 +250,21 @@ export async function getCommune(code: string): Promise<Commune | null> {
         latitude: c.latitude,
       }
     : null;
+}
+
+/** Libellé d'une ville dans la langue du membre, ou null si le code est inconnu. */
+export function cityLabel(code: string, locale: Locale): string | null {
+  const c = cities.byCode.get(code);
+  return c ? toSuggestion(c, locale).label : null;
+}
+
+/** Ville la plus proche d'une position (géolocalisation), ou null s'il n'y en a pas à proximité. */
+export function nearestCity(
+  position: Position,
+  locale: Locale,
+): CommuneSuggestion | null {
+  const c = nearestPlace(cities.list, position);
+  return c ? toSuggestion(c, locale) : null;
 }
 
 /** Format accepté par PostGIS pour la colonne `location`. */

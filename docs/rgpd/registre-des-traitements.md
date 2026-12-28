@@ -5,7 +5,7 @@ Document interne exigé par l'article 30 du RGPD. Il doit être tenu à jour et 
   8 rue de Douaumont, 78700 Conflans-Sainte-Honorine
 - **Contact RGPD :** ronenshay78@gmail.com (boîte Gmail : Google, aux États-Unis, reçoit les demandes d'exercice des
   droits ; Data Privacy Framework)
-- **Dernière mise à jour :** 27 décembre 2026
+- **Dernière mise à jour :** 28 décembre 2026
 
 ## 1. Gestion des comptes membres
 
@@ -43,6 +43,10 @@ Document interne exigé par l'article 30 du RGPD. Il doit être tenu à jour et 
 | Profilage         | Classement automatique des annonces (catégorie, instruments et niveau, distance, styles) et des réponses reçues (instrument recherché, niveau, styles, distance). Aucun effet juridique ni significatif au sens de l'art. 22                                                                                                                                                                                                                             |
 | Durée             | Annonces : en ligne 60 jours, conservées jusqu'à leur suppression ou celle du compte. Titre d'une annonce supprimée : gardé avec les réponses acceptées, au plus tard jusqu'à la suppression du compte de son auteur, du répondant ou de la personne qui a accepté ; non gardé si la modération retire l'annonce. Groupe : supprimé avec son dernier membre inscrit. Nom d'un membre sans compte : jusqu'à son retrait par un administrateur             |
 | Point d'attention | Le nom d'un membre sans compte est saisi par un tiers : à mentionner dans la politique de confidentialité (droit d'opposition auprès de l'éditeur)                                                                                                                                                                                                                                                                                                       |
+
+Lieu de recherche des annonces : une ville choisie, ou celle la plus proche de la position du membre (géolocalisation à
+sa demande et avec l'autorisation du navigateur, position arrondie à environ 1 km, utilisée puis non conservée). La
+ville de recherche figure dans l'adresse de la page, donc dans les journaux techniques (voir 5).
 
 ## 3. Messagerie
 

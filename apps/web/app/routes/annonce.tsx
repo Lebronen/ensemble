@@ -346,7 +346,8 @@ export default function Ad({ loaderData, actionData }: Route.ComponentProps) {
             {ad.city && (
               <span className="inline-flex items-center gap-1">
                 <MapPin size={14} /> {ad.city}
-                {ad.distance_km !== null && ` · ${fmt.km(ad.distance_km)}`}
+                {ad.distance_km !== null &&
+                  ` · ${fmt.km(ad.distance_km)} (${t("ads.detail.distanceFrom")})`}
               </span>
             )}
             <span>

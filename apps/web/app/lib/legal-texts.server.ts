@@ -17,7 +17,7 @@ const TEXTS = import.meta.glob<string>("../legal/*.md", {
 export type LegalDoc = "mentions-legales" | "conditions" | "confidentialite";
 
 /** Date de dernière mise à jour des textes (midi UTC, pour tomber le bon jour partout). */
-export const LEGAL_UPDATED = "2026-12-27T12:00:00Z";
+export const LEGAL_UPDATED = "2026-12-28T12:00:00Z";
 
 /** Texte d'une page légale dans la langue de la personne, ou en français avec `?langue=fr`. */
 export function loadLegalText(request: Request, doc: LegalDoc) {

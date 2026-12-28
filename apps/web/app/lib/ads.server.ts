@@ -15,6 +15,27 @@ export async function adFeed(
   return (data ?? []) as AdFeedRow[];
 }
 
+/**
+ * Même fil, mais autour d'un autre lieu que la ville du profil. Renvoie null tant que la migration
+ * qui crée « ad_feed_around » n'est pas appliquée.
+ */
+export async function adFeedAround(
+  supabase: SupabaseClient,
+  center: { longitude: number; latitude: number },
+  radiusKm: number | null,
+): Promise<AdFeedRow[] | null> {
+  const { data, error } = await supabase.rpc("ad_feed_around", {
+    p_longitude: center.longitude,
+    p_latitude: center.latitude,
+    p_radius_km: radiusKm,
+    p_limit: 300,
+  });
+  // PGRST202 : fonction inconnue de l'API.
+  if (error?.code === "PGRST202") return null;
+  if (error) throw error;
+  return (data ?? []) as AdFeedRow[];
+}
+
 /** Toutes les annonces, des plus pertinentes aux moins pertinentes pour le membre, avec leurs explications. */
 export function rankAdsFor(viewer: Viewer, rows: AdFeedRow[]): AdCardData[] {
   const byId = new Map(rows.map((r) => [r.id, r]));
