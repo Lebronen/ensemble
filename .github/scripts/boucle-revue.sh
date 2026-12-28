@@ -14,10 +14,18 @@ git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
 # --- Outils -------------------------------------------------------------------
 
+# Accès en écriture à GitHub, seulement le temps d'une commande git : le jeton n'est pas gardé dans la
+# configuration git (persist-credentials: false), donc le code que lancent les agents ne peut pas le lire.
+git_gh() {
+  local auth
+  auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+  git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" "$@"
+}
+
 # Vrai si quelqu'un a poussé sur dev depuis le début de ce tour : on laisse
 # alors la main au workflow suivant, déjà en file d'attente.
 dev_a_bouge() {
-  git fetch --quiet origin dev
+  git_gh fetch --quiet origin dev
   [ "$(git rev-parse origin/dev)" != "$(git rev-parse HEAD)" ]
 }
 
@@ -49,7 +57,7 @@ verifier() {
 
 # --- 1. Agent auteur : ouvrir ou retrouver la merge request -------------------
 
-git fetch --quiet origin main
+git_gh fetch --quiet origin main
 if [ "$(git rev-list --count origin/main..HEAD)" = "0" ]; then
   echo "dev n'a aucun commit de plus que main : rien à proposer."
   exit 0
@@ -73,7 +81,8 @@ for tour in $(seq 1 "$TOURS_MAX"); do
   if [ -f "$TRAVAIL/revue.md" ]; then mv "$TRAVAIL/revue.md" "$TRAVAIL/revue-precedente.md"; fi
   rm -f "$TRAVAIL/verdict.txt"
 
-  if ! claude -p "$(consignes "$AGENTS/relecteur.md")" \
+  # Sans GH_TOKEN : les agents n'ont pas à agir sur GitHub.
+  if ! env -u GH_TOKEN claude -p "$(consignes "$AGENTS/relecteur.md")" \
       --add-dir "$TRAVAIL" --max-turns 60 \
       --allowedTools "Read" "Glob" "Grep" "Write" "Bash(git diff:*)" "Bash(git log:*)" "Bash(git show:*)"; then
     statut error "L'agent relecteur a échoué"
@@ -109,8 +118,8 @@ for tour in $(seq 1 "$TOURS_MAX"); do
       statut success "Approuvée par l'agent relecteur (tour $tour)"
       gh pr merge "$PR" --merge --match-head-commit "$(git rev-parse HEAD)"
       # Réaligner dev sur main (avance rapide jusqu'au commit de fusion).
-      git fetch --quiet origin main
-      git push origin "origin/main:refs/heads/dev"
+      git_gh fetch --quiet origin main
+      git_gh push origin "origin/main:refs/heads/dev"
       echo "Merge request #$PR fusionnée dans main."
       exit 0
       ;;
@@ -131,7 +140,7 @@ for tour in $(seq 1 "$TOURS_MAX"); do
 
   echo "::group::Tour $tour / $TOURS_MAX — corrections"
   rm -f "$TRAVAIL/reponse.md"
-  if ! claude -p "$(consignes "$AGENTS/auteur.md")" \
+  if ! env -u GH_TOKEN claude -p "$(consignes "$AGENTS/auteur.md")" \
       --add-dir "$TRAVAIL" --max-turns 80 \
       --allowedTools "Read" "Glob" "Grep" "Edit" "MultiEdit" "Write" \
         "Bash(pnpm check:*)" "Bash(pnpm format:*)" "Bash(pnpm typecheck:*)" "Bash(pnpm test:*)" "Bash(pnpm build:*)" \
@@ -160,5 +169,5 @@ for tour in $(seq 1 "$TOURS_MAX"); do
   fi
   git add -A
   git commit --quiet -m "Corrections demandées par la revue automatique (tour $tour)"
-  git push origin HEAD:dev
+  git_gh push origin HEAD:dev
 done

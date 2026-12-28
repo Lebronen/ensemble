@@ -24,9 +24,11 @@ permissions:
   statuses: write
   issues: write
 
-# Même file d'attente que la boucle de revue : jamais deux agents sur dev en même temps.
+# Même file d'attente que la boucle de revue : jamais deux agents sur dev en même temps. Cette file ne
+# garde qu'une exécution en attente : les autres étiquettes (dont le job est ignoré) passent dans un
+# groupe à part, pour ne jamais remplacer une revue ou un traitement de tickets en attente.
 concurrency:
-  group: boucle-revue-dev-main
+  group: ${{ (github.event_name == 'issues' && github.event.label.name != 'à-faire') && format('ignore-{0}', github.run_id) || 'boucle-revue-dev-main' }}
   cancel-in-progress: false
 
 jobs:
@@ -40,6 +42,7 @@ jobs:
         with:
           ref: dev
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Vérifier l'accès à Claude
         env:

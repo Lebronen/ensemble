@@ -15,6 +15,14 @@ mkdir -p "$TRAVAIL"
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+# Accès en écriture à GitHub, seulement le temps d'une commande git : le jeton n'est pas gardé dans la
+# configuration git (persist-credentials: false), donc le code que lancent les agents ne peut pas le lire.
+git_gh() {
+  local auth
+  auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+  git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" "$@"
+}
+
 # Auteurs de confiance : le dépôt est public, n'importe qui peut ouvrir un ticket ou commenter.
 de_confiance() { # author_association
   case "$1" in OWNER | MEMBER | COLLABORATOR) return 0 ;; *) return 1 ;; esac
@@ -78,7 +86,7 @@ traiter() { # numéro du ticket
   echo "::group::Ticket #$n — $titre"
   TICKET_EN_COURS="oui"
   etiquette "$n" "$EN_COURS" "$A_FAIRE" "$QUESTION"
-  git fetch --quiet origin dev
+  git_gh fetch --quiet origin dev
   git reset --quiet --hard origin/dev
   git clean -fdq
   ecrire_ticket "$n" "$infos"
@@ -120,9 +128,9 @@ $(cat "$TRAVAIL/resume.md")
 
 Closes #$n
 MSG
-  if ! git push --quiet origin HEAD:dev; then
+  if ! git_gh push --quiet origin HEAD:dev; then
     # Quelqu'un a poussé sur dev entre-temps : on se replace par-dessus.
-    if ! git pull --quiet --rebase origin dev || ! git push --quiet origin HEAD:dev; then
+    if ! git_gh pull --quiet --rebase origin dev || ! git_gh push --quiet origin HEAD:dev; then
       git rebase --abort 2>/dev/null || true
       bloquer "$n" "Le travail de l'agent entre en conflit avec des modifications poussées sur dev pendant ce temps. Rien n'a été poussé ; remets l'étiquette « à-faire » pour qu'il reparte de la dernière version."
       echo "::endgroup::"
@@ -154,7 +162,7 @@ for n in "${tickets[@]}"; do
 done
 
 # Toujours : cette exécution a pu prendre la place d'une revue en attente dans la file.
-git fetch --quiet origin dev
+git_gh fetch --quiet origin dev
 git reset --quiet --hard origin/dev
 git clean -fdq
 bash .github/scripts/boucle-revue.sh

@@ -219,6 +219,8 @@ L'interface doit être **moderne et ergonomique**, avec beaucoup d'options toujo
   faire `git pull`. S'il lui manque une précision, l'agent pose sa question sur le ticket (étiquette
   `question`) : on répond en commentaire et on remet `à-faire`. Étiquettes suivantes : `en-cours`, `en-revue`.
   Seuls les tickets et commentaires du propriétaire et des collaborateurs sont pris en compte (dépôt public).
+  Les deux workflows partagent une même file d'attente : chaque exécution, même déclenchée par un simple push
+  sur `dev`, traite d'abord les tickets `à-faire` puis lance la revue, pour qu'aucun ticket ne soit oublié.
 - **Données à retirer du dépôt :** on réécrit l'historique (fixups) pour qu'elles disparaissent aussi des anciens
   commits, puis on pousse avec `--force-with-lease`.
 - **Commits :** un commit par changement de sens, message en français, compilable et testé seul.
