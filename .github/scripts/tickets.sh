@@ -56,6 +56,13 @@ bloquer() { # numéro, message : on annule tout changement et on attend une rép
   git clean -fdq
   gh issue comment "$1" --body "$2" >/dev/null
   etiquette "$1" "$QUESTION" "$EN_COURS" "$A_FAIRE"
+  TICKET_EN_COURS=""
+}
+
+signaler_interruption() { # numéro : le ticket ne doit pas rester « en-cours » sans explication
+  [ -n "$TICKET_EN_COURS" ] || return 0
+  gh issue comment "$1" --body "Le traitement de ce ticket s'est interrompu (voir les journaux du workflow). Vérifie si un commit « (#$1) » est arrivé sur dev ; sinon, remets l'étiquette « à-faire » pour réessayer." >/dev/null || true
+  etiquette "$1" "$QUESTION" "$EN_COURS" || true
 }
 
 traiter() { # numéro du ticket
@@ -69,17 +76,20 @@ traiter() { # numéro du ticket
   fi
 
   echo "::group::Ticket #$n — $titre"
+  TICKET_EN_COURS="oui"
   etiquette "$n" "$EN_COURS" "$A_FAIRE" "$QUESTION"
   git fetch --quiet origin dev
   git reset --quiet --hard origin/dev
+  git clean -fdq
   ecrire_ticket "$n" "$infos"
   rm -f "$TRAVAIL/resume.md" "$TRAVAIL/question.md"
 
-  if ! claude -p "$(sed -e "s|{{TRAVAIL}}|$TRAVAIL|g" -e "s|{{TICKET}}|$n|g" "$AGENTS/developpeur.md")" \
+  # Sans GH_TOKEN : l'agent n'a pas à agir sur GitHub.
+  if ! env -u GH_TOKEN claude -p "$(sed -e "s|{{TRAVAIL}}|$TRAVAIL|g" -e "s|{{TICKET}}|$n|g" "$AGENTS/developpeur.md")" \
       --add-dir "$TRAVAIL" --max-turns 200 \
       --allowedTools "Read" "Glob" "Grep" "Edit" "MultiEdit" "Write" \
         "Bash(pnpm check:*)" "Bash(pnpm format:*)" "Bash(pnpm typecheck:*)" "Bash(pnpm test:*)" \
-        "Bash(pnpm build:*)" "Bash(pnpm --filter:*)" "Bash(ls:*)" \
+        "Bash(pnpm build:*)" "Bash(ls:*)" \
         "Bash(git diff:*)" "Bash(git status:*)" "Bash(git log:*)" "Bash(git show:*)"; then
     bloquer "$n" "L'agent développeur a échoué sur ce ticket (voir les journaux du workflow « Tickets → dev »). Aucun changement n'a été poussé ; remets l'étiquette « à-faire » pour réessayer."
     echo "::endgroup::"
@@ -121,15 +131,31 @@ MSG
   fi
   gh issue comment "$n" --body "$(printf 'Implémenté sur `dev` (%s). La merge request `dev → main` va être relue puis fusionnée ; ce ticket se fermera tout seul à la fusion.\n\n### Résumé de l'\''agent développeur\n\n%s' "$(git rev-parse --short HEAD)" "$(cat "$TRAVAIL/resume.md")")" >/dev/null
   etiquette "$n" "$EN_REVUE" "$EN_COURS"
+  TICKET_EN_COURS=""
   echo "::endgroup::"
 }
 
 mapfile -t tickets < <(gh issue list --label "$A_FAIRE" --state open --limit 50 --json number,createdAt \
   --jq 'sort_by(.createdAt) | .[].number')
 echo "Tickets à traiter : ${tickets[*]:-aucun}"
-for n in "${tickets[@]}"; do traiter "$n"; done
+# Un sous-shell par ticket : une erreur sur l'un n'empêche ni les suivants ni la revue.
+echec=0
+for n in "${tickets[@]}"; do
+  set +e
+  (
+    set -e
+    TICKET_EN_COURS=""
+    trap 'signaler_interruption "$n"' EXIT
+    traiter "$n"
+  )
+  code=$?
+  set -e
+  if [ "$code" -ne 0 ]; then echec=1; fi
+done
 
 # Toujours : cette exécution a pu prendre la place d'une revue en attente dans la file.
 git fetch --quiet origin dev
 git reset --quiet --hard origin/dev
+git clean -fdq
 bash .github/scripts/boucle-revue.sh
+exit "$echec"

@@ -103,7 +103,7 @@ for tour in $(seq 1 "$TOURS_MAX"); do
       # même si le relecteur a approuvé.
       if grep -Eq '^→ code de sortie : [1-9]' "$TRAVAIL/verifications.txt"; then
         statut failure "Approuvée mais une vérification échoue (tour $tour)"
-        commenter "Fusion refusée : une vérification (check, typecheck ou test) a un code de sortie non nul, malgré l'approbation. La merge request reste ouverte."
+        commenter "Fusion refusée : une vérification (check, typecheck, test ou build) a un code de sortie non nul, malgré l'approbation. La merge request reste ouverte."
         exit 1
       fi
       statut success "Approuvée par l'agent relecteur (tour $tour)"
