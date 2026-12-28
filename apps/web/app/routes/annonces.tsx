@@ -7,7 +7,14 @@ import {
 } from "@app/shared";
 import { ListChecks, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { data, Form, Link, useSubmit } from "react-router";
+import {
+  data,
+  Form,
+  Link,
+  useLocation,
+  useNavigation,
+  useSubmit,
+} from "react-router";
 import { AdFeedItem } from "~/components/ad-feed-item";
 import { badgeLabel, CountBadge, useBadges } from "~/components/badge";
 import { buttonClass, EmptyState, PageHeader, Select } from "~/components/page";
@@ -138,6 +145,15 @@ export default function Ads({ loaderData }: Route.ComponentProps) {
   const { sort, radius, instrument, category, genre, ads, photos } = loaderData;
   const { source, placeCode, placeLabel, placeUnavailable } = loaderData;
   const submit = useSubmit();
+  // Lieu repris par le formulaire des filtres : celui en cours de chargement s'il y en a un.
+  const { pathname } = useLocation();
+  const pending = useNavigation().location;
+  const next =
+    pending?.pathname === pathname ? new URLSearchParams(pending.search) : null;
+  const formPlace = next ? next.get("lieu") : placeCode;
+  const fromPosition = next
+    ? next.get("position") === "1"
+    : source === "position";
   const [visible, setVisible] = useState(PAGE);
   const sentinel = useRef<HTMLDivElement>(null);
   const i18n = useI18n();
@@ -199,10 +215,8 @@ export default function Ads({ loaderData }: Route.ComponentProps) {
         }
         className="sticky top-0 z-10 -mx-2 mt-3 flex flex-wrap gap-2 bg-surface/95 px-2 py-2 text-sm backdrop-blur"
       >
-        {placeCode && <input type="hidden" name="lieu" value={placeCode} />}
-        {source === "position" && (
-          <input type="hidden" name="position" value="1" />
-        )}
+        {formPlace && <input type="hidden" name="lieu" value={formPlace} />}
+        {fromPosition && <input type="hidden" name="position" value="1" />}
         <Select label={t("ads.filter.sort")} name="tri" defaultValue={sort}>
           <option value="pertinence">{t("ads.filter.relevant")}</option>
           <option value="recentes">{t("ads.filter.recent")}</option>

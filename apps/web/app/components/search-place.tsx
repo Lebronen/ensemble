@@ -1,7 +1,7 @@
 import { roundPosition } from "@app/shared/geo";
 import { LocateFixed, MapPin, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
+import { useLocation, useNavigation, useSearchParams } from "react-router";
 import { CityField } from "~/components/city-field";
 import { buttonClass } from "~/components/page";
 import { useI18n } from "~/lib/i18n";
@@ -22,7 +22,9 @@ export function SearchPlace({
   label: string;
 }) {
   const { t } = useI18n();
-  const [, setParams] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const { pathname } = useLocation();
+  const pending = useNavigation().location;
   const [choosing, setChoosing] = useState(false);
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState<"denied" | "failed" | null>(null);
@@ -36,6 +38,11 @@ export function SearchPlace({
     [],
   );
 
+  // La réponse de géolocalisation arrive après d'autres rendus : on lit alors les paramètres les plus
+  // récents, pas ceux du moment du clic.
+  const latest = useRef({ params, setParams, pathname, pending });
+  latest.current = { params, setParams, pathname, pending };
+
   function cancelLocating() {
     attempt.current++;
     setLocating(false);
@@ -43,17 +50,16 @@ export function SearchPlace({
   }
 
   function go(code: string | null, fromPosition = false) {
-    setParams(
-      (params) => {
-        const next = new URLSearchParams(params);
-        next.delete("lieu");
-        next.delete("position");
-        if (code) next.set("lieu", code);
-        if (code && fromPosition) next.set("position", "1");
-        return next;
-      },
-      { replace: true, preventScrollReset: true },
-    );
+    const { params, setParams, pathname, pending } = latest.current;
+    // Une autre page est en cours de chargement : on ne ramène pas le membre ici.
+    if (pending && pending.pathname !== pathname) return;
+    // Un filtre peut être en cours de chargement : il fait partie des paramètres à garder.
+    const next = new URLSearchParams(pending?.search ?? params);
+    next.delete("lieu");
+    next.delete("position");
+    if (code) next.set("lieu", code);
+    if (code && fromPosition) next.set("position", "1");
+    setParams(next, { replace: true, preventScrollReset: true });
   }
 
   function locate() {
